@@ -1,0 +1,534 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using WebsiteContentManager.Application.Abstractions;
+using WebsiteContentManager.Application.Editing;
+using WebsiteContentManager.Desktop.Services;
+using WebsiteContentManager.Domain.Affaires;
+using WebsiteContentManager.Domain.Catalog;
+using WebsiteContentManager.Domain.Website;
+
+namespace WebsiteContentManager.Desktop.ViewModels;
+
+/// <summary>Dépendances communes à tous les éditeurs (regroupées pour garder un constructeur lisible).</summary>
+public sealed record EditorServices(
+    ProjectPublisher Publisher,
+    IPhotoLibrary Photos,
+    ImagePreviewLoader Previews,
+    IUserInteraction UserInteraction);
+
+/// <summary>
+/// Fiche d'une affaire / d'un projet : tout le contenu du site modifiable
+/// au même endroit, avec la note de présentation recalculée en direct.
+/// </summary>
+public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTileHost
+{
+    private static readonly HashSet<string> ImageExtensions =
+        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };
+
+    private readonly EditorServices services;
+    private readonly IReadOnlyList<Category> typeCategories;
+    private readonly IReadOnlyList<Category> materialCategories;
+    private ProjectDraft initialDraft = null!;
+    private bool isLoadingDraft;
+
+    public ProjectEditorViewModel(
+        CatalogEntry entry,
+        IReadOnlyList<Category> typeCategories,
+        IReadOnlyList<Category> materialCategories,
+        EditorServices services)
+    {
+        this.services = services;
+        this.typeCategories = typeCategories;
+        this.materialCategories = materialCategories;
+        this.entry = entry;
+        LoadDraft(DraftFactory.Create(entry));
+    }
+
+    /// <summary>Projet enregistré sur le site (création ou mise à jour).</summary>
+    public event EventHandler<WebProject>? PublishedToWebsite;
+
+    #region En-tête
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Heading), nameof(AffaireCode), nameof(HasAffaire), nameof(IsOnWebsite),
+        nameof(PageUrl), nameof(PublishLabel), nameof(WebsiteStateLabel))]
+    private CatalogEntry entry;
+
+    public string Heading => Entry.Affaire?.DisplayName ?? Entry.Project!.Content.Title;
+    public string? AffaireCode => Entry.Affaire?.Code.Value;
+    public bool HasAffaire => Entry.Affaire is not null;
+    public bool IsOnWebsite => Entry.Project is not null;
+    public string? PageUrl => Entry.Project?.PageUrl;
+    public string PublishLabel => IsOnWebsite ? "Enregistrer sur le site" : "Publier sur le site";
+    public string WebsiteStateLabel => Entry.Status switch
+    {
+        WebStatus.Online => "En ligne",
+        WebStatus.Hidden => "Masqué sur le site",
+        _ => "Pas encore sur le site",
+    };
+
+    #endregion
+
+    #region Contenu
+
+    [ObservableProperty]
+    private string title = string.Empty;
+
+    [ObservableProperty]
+    private decimal? year;
+
+    [ObservableProperty]
+    private bool published;
+
+    [ObservableProperty]
+    private bool inProgress;
+
+    [ObservableProperty]
+    private string mission = string.Empty;
+
+    [ObservableProperty]
+    private string cost = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DescriptionCounter))]
+    private string description = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LocationText), nameof(HasLocation))]
+    private GeoPoint? location;
+
+    public string DescriptionCounter => $"{Description.Length} / {ProjectLimits.Description}";
+    public bool HasLocation => Location is not null;
+    public string LocationText => Location is { } point
+        ? string.Create(CultureInfo.InvariantCulture, $"{point.Latitude:0.00000}, {point.Longitude:0.00000}")
+        : "Non renseignée : le projet n'apparaîtra pas sur la carte.";
+
+    public ObservableCollection<ImageTileViewModel> Gallery { get; } = [];
+    public ObservableCollection<PartnerGroupViewModel> PartnerGroups { get; } = [];
+    public ObservableCollection<ChoiceViewModel> TypeChoices { get; } = [];
+    public ObservableCollection<ChoiceViewModel> MaterialChoices { get; } = [];
+
+    /// <summary>Nouvelle image principale ; null : celle déjà en ligne est conservée.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNewCover), nameof(ShowCurrentCover))]
+    private ImageTileViewModel? coverTile;
+
+    [ObservableProperty]
+    private Bitmap? currentCoverPreview;
+
+    public bool HasNewCover => CoverTile is not null;
+    public bool ShowCurrentCover => CoverTile is null && IsOnWebsite;
+
+    #endregion
+
+    #region Qualité et état
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RatingLabel))]
+    private PresentabilityLevel rating;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMissingItems))]
+    private IReadOnlyList<string> missingItems = [];
+
+    public bool HasMissingItems => MissingItems.Count > 0;
+
+    public string RatingLabel => $"Présentation {Rating.Label().ToLowerInvariant()}";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PublishCommand), nameof(ResetCommand))]
+    private bool isDirty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasErrors))]
+    private IReadOnlyList<string> errors = [];
+
+    public bool HasErrors => Errors.Count > 0;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PublishCommand))]
+    private bool isPublishing;
+
+    [ObservableProperty]
+    private string publishStep = string.Empty;
+
+    [ObservableProperty]
+    private int publishPercent;
+
+    [ObservableProperty]
+    private string? successMessage;
+
+    #endregion
+
+    #region Photos du NAS
+
+    public ObservableCollection<ImageTileViewModel> NasPhotos { get; } = [];
+
+    [ObservableProperty]
+    private bool isNasLoading;
+
+    [ObservableProperty]
+    private string? nasMessage;
+
+    #endregion
+
+    /// <summary>Contenu actuel de la fiche, tel qu'il serait publié.</summary>
+    public ProjectDraft BuildDraft() => new()
+    {
+        Title = Title,
+        Year = (int)(Year ?? 0),
+        InProgress = InProgress,
+        Published = Published,
+        Mission = Mission,
+        Cost = Cost,
+        Description = Description,
+        Gallery = Gallery.Select(tile => tile.Image).ToList(),
+        Cover = CoverTile?.Image,
+        Types = TypeChoices.Where(c => c.IsSelected).Select(c => c.Value).ToHashSet(),
+        Materials = MaterialChoices.Where(c => c.IsSelected).Select(c => c.Value).ToHashSet(),
+        Partners = PartnerGroups
+            .SelectMany(group => group.Items.Select(item => new PartnerChoice(item.Value, group.Role, item.IsSelected, item.FromDatabase)))
+            .ToList(),
+        Location = Location,
+    };
+
+    #region Chargement et suivi des modifications
+
+    private void LoadDraft(ProjectDraft draft)
+    {
+        isLoadingDraft = true;
+        initialDraft = draft;
+        Title = draft.Title;
+        Year = draft.Year;
+        Published = draft.Published;
+        InProgress = draft.InProgress;
+        Mission = draft.Mission;
+        Cost = draft.Cost;
+        Description = draft.Description;
+        Location = draft.Location;
+
+        Gallery.Clear();
+        foreach (var image in draft.Gallery)
+        {
+            Gallery.Add(CreateTile(image));
+        }
+
+        CoverTile = null;
+        RebuildChoices(draft);
+        Errors = [];
+        isLoadingDraft = false;
+        IsDirty = false;
+        UpdateQuality();
+        _ = LoadCurrentCoverAsync();
+    }
+
+    private void RebuildChoices(ProjectDraft draft)
+    {
+        TypeChoices.Clear();
+        foreach (var category in typeCategories)
+        {
+            TypeChoices.Add(new ChoiceViewModel(category.Slug, category.Label, null, draft.Types.Contains(category.Slug), OnContentChanged));
+        }
+
+        MaterialChoices.Clear();
+        foreach (var category in materialCategories)
+        {
+            MaterialChoices.Add(new ChoiceViewModel(category.Slug, category.Label, null, draft.Materials.Contains(category.Slug), OnContentChanged));
+        }
+
+        PartnerGroups.Clear();
+        foreach (var role in Enum.GetValues<PartnerRole>())
+        {
+            var items = draft.Partners
+                .Where(partner => partner.Role == role)
+                .Select(partner => new PartnerItemViewModel(partner.Name, partner.FromDatabase, partner.Selected, OnContentChanged));
+            PartnerGroups.Add(new PartnerGroupViewModel(role, items));
+        }
+    }
+
+    private async Task LoadCurrentCoverAsync()
+    {
+        CurrentCoverPreview = Entry.Project is { } project
+            ? await services.Previews.LoadAsync(new DraftImage.Online(project.Content.Thumbnail))
+            : null;
+    }
+
+    private void OnContentChanged()
+    {
+        if (isLoadingDraft)
+        {
+            return;
+        }
+
+        IsDirty = true;
+        SuccessMessage = null;
+        UpdateQuality();
+    }
+
+    private void UpdateQuality()
+    {
+        var facts = BuildDraft().Facts(hasCurrentCover: IsOnWebsite);
+        Rating = Presentability.Evaluate(facts);
+        MissingItems = Presentability.MissingItems(facts);
+    }
+
+    partial void OnTitleChanged(string value) => OnContentChanged();
+    partial void OnYearChanged(decimal? value) => OnContentChanged();
+    partial void OnPublishedChanged(bool value) => OnContentChanged();
+    partial void OnInProgressChanged(bool value) => OnContentChanged();
+    partial void OnMissionChanged(string value) => OnContentChanged();
+    partial void OnCostChanged(string value) => OnContentChanged();
+    partial void OnDescriptionChanged(string value) => OnContentChanged();
+    partial void OnLocationChanged(GeoPoint? value) => OnContentChanged();
+
+    #endregion
+
+    #region Publication
+
+    private bool CanPublish() => IsDirty && !IsPublishing;
+
+    [RelayCommand(CanExecute = nameof(CanPublish))]
+    private async Task PublishAsync()
+    {
+        var draft = BuildDraft();
+        Errors = DraftValidator.Validate(draft, hasCurrentCover: IsOnWebsite);
+        if (HasErrors)
+        {
+            return;
+        }
+
+        IsPublishing = true;
+        var progress = new Progress<PublishProgress>(step =>
+        {
+            PublishStep = step.Step;
+            PublishPercent = step.Percent;
+        });
+        try
+        {
+            var project = await services.Publisher.PublishAsync(Entry, draft, progress, CancellationToken.None);
+            Entry = Entry.WithProject(project);
+            LoadDraft(DraftFactory.Create(Entry));
+            SuccessMessage = project.Content.Published ? "Publié : la fiche est en ligne." : "Enregistré : le projet est masqué sur le site.";
+            PublishedToWebsite?.Invoke(this, project);
+        }
+        catch (DraftInvalidException invalid)
+        {
+            Errors = invalid.Errors;
+        }
+        catch (Exception exception)
+        {
+            Errors = [$"Le site n'a pas enregistré la fiche : {exception.Message}"];
+        }
+        finally
+        {
+            IsPublishing = false;
+        }
+    }
+
+    private bool CanReset() => IsDirty;
+
+    [RelayCommand(CanExecute = nameof(CanReset))]
+    private void Reset() => LoadDraft(initialDraft);
+
+    #endregion
+
+    #region Aides à la saisie
+
+    [RelayCommand]
+    private void SuggestTitle()
+    {
+        if (Entry.Affaire is { } affaire)
+        {
+            Title = affaire.SuggestedWebTitle;
+        }
+    }
+
+    [RelayCommand]
+    private void UseDefaultMission()
+    {
+        if (Entry.Affaire is { } affaire)
+        {
+            Mission = affaire.DefaultMission;
+        }
+    }
+
+    [RelayCommand]
+    private void UseDatabaseCost()
+    {
+        if (Entry.Affaire is { Cost: > 0 } affaire)
+        {
+            Cost = CostFormatter.Format(affaire.Cost);
+        }
+    }
+
+    [RelayCommand]
+    private void UseAffaireLocation() => Location = Entry.Affaire?.Location;
+
+    [RelayCommand]
+    private void ClearLocation() => Location = null;
+
+    [RelayCommand]
+    private void ShowOnMap()
+    {
+        if (Location is { } point)
+        {
+            services.UserInteraction.OpenUrl(string.Create(
+                CultureInfo.InvariantCulture,
+                $"https://www.openstreetmap.org/?mlat={point.Latitude}&mlon={point.Longitude}#map=17/{point.Latitude}/{point.Longitude}"));
+        }
+    }
+
+    [RelayCommand]
+    private void OpenOnWebsite()
+    {
+        if (PageUrl is { } url)
+        {
+            services.UserInteraction.OpenUrl(url);
+        }
+    }
+
+    #endregion
+
+    #region Images
+
+    [RelayCommand]
+    private async Task AddFilesAsync()
+    {
+        var folder = Entry.Affaire is { } affaire ? services.Photos.FindPhotoFolder(affaire) : null;
+        AddLocalImages(await services.UserInteraction.PickImagesAsync(folder));
+    }
+
+    /// <summary>Photos choisies ou glissées depuis l'Explorateur.</summary>
+    public void AddLocalImages(IEnumerable<string> paths)
+    {
+        var known = Gallery.Select(tile => tile.Image.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var path in paths.Where(p => ImageExtensions.Contains(Path.GetExtension(p)) && known.Add(p)))
+        {
+            AddTileToGallery(CreateTile(new DraftImage.Local(path)));
+        }
+
+        RefreshNasMarks();
+    }
+
+    [RelayCommand]
+    private async Task LoadNasPhotosAsync()
+    {
+        if (Entry.Affaire is not { } affaire || IsNasLoading)
+        {
+            return;
+        }
+
+        IsNasLoading = true;
+        NasMessage = null;
+        NasPhotos.Clear();
+        try
+        {
+            var photos = await services.Photos.FindPhotosAsync(affaire, CancellationToken.None);
+            foreach (var photo in photos)
+            {
+                var caption = string.IsNullOrEmpty(photo.Folder) ? Path.GetFileName(photo.Path) : $"{photo.Folder} · {Path.GetFileName(photo.Path)}";
+                NasPhotos.Add(CreateTile(new DraftImage.Local(photo.Path), caption));
+            }
+
+            NasMessage = photos.Count == 0
+                ? "Aucune photo trouvée dans le dossier de l'affaire sur le NAS."
+                : $"{photos.Count} photo(s) dans le dossier de l'affaire. Cliquez sur « Ajouter » pour les mettre dans la galerie.";
+            RefreshNasMarks();
+        }
+        catch (Exception exception)
+        {
+            NasMessage = $"NAS inaccessible : {exception.Message}";
+        }
+        finally
+        {
+            IsNasLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenNasFolder()
+    {
+        if (Entry.Affaire is { } affaire && services.Photos.FindPhotoFolder(affaire) is { } folder)
+        {
+            services.UserInteraction.OpenFolder(folder);
+        }
+    }
+
+    public void SetCover(ImageTileViewModel tile)
+    {
+        var galleryTile = Gallery.FirstOrDefault(t => t.Image.Source == tile.Image.Source);
+        if (galleryTile is null)
+        {
+            galleryTile = CreateTile(tile.Image);
+            Gallery.Insert(0, galleryTile);
+        }
+
+        if (CoverTile is not null)
+        {
+            CoverTile.IsCover = false;
+        }
+
+        galleryTile.IsCover = true;
+        CoverTile = galleryTile;
+        RefreshNasMarks();
+        OnContentChanged();
+    }
+
+    public void Remove(ImageTileViewModel tile)
+    {
+        Gallery.Remove(tile);
+        if (CoverTile == tile)
+        {
+            CoverTile = null;
+        }
+
+        RefreshNasMarks();
+        OnContentChanged();
+    }
+
+    public void Move(ImageTileViewModel tile, int offset)
+    {
+        var index = Gallery.IndexOf(tile);
+        var target = index + offset;
+        if (index >= 0 && target >= 0 && target < Gallery.Count)
+        {
+            Gallery.Move(index, target);
+            OnContentChanged();
+        }
+    }
+
+    public void AddToGallery(ImageTileViewModel tile) => AddLocalImages([tile.Image.Source]);
+
+    private void AddTileToGallery(ImageTileViewModel tile)
+    {
+        Gallery.Add(tile);
+        // Première image d'un nouveau projet : elle devient l'image principale.
+        if (CoverTile is null && !IsOnWebsite)
+        {
+            SetCover(tile);
+        }
+
+        OnContentChanged();
+    }
+
+    private void RefreshNasMarks()
+    {
+        var inGallery = Gallery.Select(tile => tile.Image.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var photo in NasPhotos)
+        {
+            photo.IsInGallery = inGallery.Contains(photo.Image.Source);
+        }
+    }
+
+    private ImageTileViewModel CreateTile(DraftImage image, string? caption = null)
+    {
+        var tile = new ImageTileViewModel(image, caption ?? Path.GetFileName(image.Source), this);
+        _ = tile.LoadPreviewAsync(services.Previews);
+        return tile;
+    }
+
+    #endregion
+}

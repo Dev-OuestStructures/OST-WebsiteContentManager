@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+# Réglages locaux (secrets : chaîne de connexion, jeton d'API)
+appsettings.Local.json

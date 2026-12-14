@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
+             xmlns:aff="using:WebsiteContentManager.Domain.Affaires"
+             x:Class="WebsiteContentManager.Desktop.Views.MatchingView"
+             x:DataType="vm:MatchingViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="card">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="h1" Text="Relier les projets du site à leur affaire" />
+          <TextBlock Classes="muted" MaxWidth="900" HorizontalAlignment="Left"
+                     Text="Les projets repris de l'ancien site ne connaissent pas leur numéro d'affaire. Une affaire est proposée pour chacun ; les propositions sûres sont déjà cochées. Vérifiez, corrigez si besoin en cherchant une autre affaire, puis enregistrez. Une fois reliés, les projets se modifient depuis l'onglet Projets avec les données de l'affaire." />
+          <TextBlock Text="{Binding Message}" FontWeight="SemiBold" Margin="0,6,0,0"
+                     IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+          <Button Content="Cocher les propositions sûres" Command="{Binding CheckAllCertainCommand}" />
+          <Button Classes="accent" Content="Relier les projets cochés" Command="{Binding LinkCheckedCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsLinking}" Margin="0,0,0,8" />
+
+    <ListBox Classes="plain" ItemsSource="{Binding Rows}" Background="Transparent">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:MatchRowViewModel">
+          <Border Classes="card" Margin="0,0,0,8" Padding="14,10">
+            <Grid ColumnDefinitions="Auto,2*,Auto,3*,Auto">
+              <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding HasAffaire}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0">
+                <TextBlock Text="{Binding ProjectTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{Binding ProjectYear, StringFormat='Projet du site · {0}'}" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Text="→" FontSize="18" VerticalAlignment="Center" Margin="12,0" />
+              <StackPanel Grid.Column="3" Spacing="4">
+                <TextBlock Text="{Binding AffaireLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{Binding Reason}" />
+                <TextBlock Classes="danger" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBox Watermark="Autre affaire : numéro, nom ou ville…" Text="{Binding SearchText}" MaxWidth="420" HorizontalAlignment="Left" />
+                <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedResult}" MaxHeight="180" MaxWidth="420"
+                         HorizontalAlignment="Left" IsVisible="{Binding HasSearchResults}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="aff:Affaire">
+                      <TextBlock Text="{Binding DisplayName}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+              <Border Grid.Column="4" Classes="pill" Background="#163D76" VerticalAlignment="Top">
+                <TextBlock Text="{Binding ScoreLabel}" />
+              </Border>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

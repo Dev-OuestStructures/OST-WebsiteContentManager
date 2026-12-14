@@ -1,0 +1,301 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
+             xmlns:conv="using:WebsiteContentManager.Desktop.Converters"
+             x:Class="WebsiteContentManager.Desktop.Views.ProjectEditorView"
+             x:DataType="vm:ProjectEditorViewModel">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding PublishCommand}" />
+  </UserControl.KeyBindings>
+
+  <UserControl.DataTemplates>
+    <!-- Vignette de la galerie : étoile = image principale, flèches = ordre, croix = retirer. -->
+    <DataTemplate x:DataType="vm:ImageTileViewModel">
+      <Border Classes="tile" Classes.cover="{Binding IsCover}" ToolTip.Tip="{Binding Image.Source}">
+        <Panel>
+          <Image Source="{Binding Preview}" Stretch="UniformToFill" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Center" Margin="20,0" />
+          <Border Classes="pill" Background="#F2B300" Margin="6" VerticalAlignment="Top" IsVisible="{Binding IsCover}">
+            <TextBlock Text="Principale" />
+          </Border>
+          <Border Classes="pill" Background="#0086CB" Margin="6" VerticalAlignment="Top" HorizontalAlignment="Right"
+                  IsVisible="{Binding !IsOnline}">
+            <TextBlock Text="À envoyer" />
+          </Border>
+          <Border Classes="tileBar">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+              <Button Content="★" ToolTip.Tip="Image principale (vignette et en-tête)" Command="{Binding SetCoverCommand}" />
+              <Button Content="◀" ToolTip.Tip="Avancer" Command="{Binding MoveLeftCommand}" />
+              <Button Content="▶" ToolTip.Tip="Reculer" Command="{Binding MoveRightCommand}" />
+              <Button Content="✕" ToolTip.Tip="Retirer de la fiche" Command="{Binding RemoveCommand}" />
+            </StackPanel>
+          </Border>
+        </Panel>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid RowDefinitions="Auto,*">
+    <!-- En-tête : identité, note, actions principales -->
+    <Border Classes="card" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h1" Text="{Binding Heading}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Classes="pill" Background="{Binding Rating, Converter={x:Static conv:Converters.RatingBrush}}">
+              <TextBlock Text="{Binding RatingLabel}" />
+            </Border>
+            <TextBlock Text="{Binding WebsiteStateLabel}" VerticalAlignment="Center" />
+            <Button Classes="link" Content="Voir la fiche sur le site ↗" Command="{Binding OpenOnWebsiteCommand}"
+                    IsVisible="{Binding IsOnWebsite}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+          <Button Content="Annuler les modifications" Command="{Binding ResetCommand}" />
+          <Button Classes="accent" Command="{Binding PublishCommand}" ToolTip.Tip="Ctrl+S">
+            <TextBlock Text="{Binding PublishLabel}" />
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0" Spacing="4" IsVisible="{Binding IsPublishing}">
+          <TextBlock Text="{Binding PublishStep}" Classes="muted" />
+          <ProgressBar Minimum="0" Maximum="100" Value="{Binding PublishPercent}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Padding="0,0,12,0">
+      <StackPanel>
+        <Border Classes="banner error" IsVisible="{Binding HasErrors}">
+          <ItemsControl ItemsSource="{Binding Errors}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Classes="danger" Text="{Binding StringFormat='• {0}'}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <Border Classes="banner success" IsVisible="{Binding SuccessMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Text="{Binding SuccessMessage}" />
+        </Border>
+        <Border Classes="banner info" IsVisible="{Binding HasMissingItems}">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Pour une meilleure présentation :" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding MissingItems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding StringFormat='○ {0}'}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Visibilité -->
+        <Border Classes="card">
+          <StackPanel>
+            <TextBlock Classes="cardTitle" Text="Sur le site" />
+            <WrapPanel>
+              <ToggleSwitch IsChecked="{Binding Published}" OnContent="Visible sur le site" OffContent="Masqué" Margin="0,0,32,8" />
+              <ToggleSwitch IsChecked="{Binding InProgress}" OnContent="Chantier en cours" OffContent="Projet livré" Margin="0,0,32,8" />
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="Année" VerticalAlignment="Center" />
+                <NumericUpDown Value="{Binding Year}" Minimum="1900" Maximum="2100" Increment="1" FormatString="0" Width="130" />
+              </StackPanel>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Textes -->
+        <Border Classes="card">
+          <StackPanel>
+            <TextBlock Classes="cardTitle" Text="Textes" />
+            <TextBlock Classes="label" Text="Titre affiché sur le site" Margin="0,0,0,4" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding Title}" Watermark="Ex. : Collège Public MELESSE (35)" />
+              <Button Grid.Column="1" Classes="link" Content="Proposer" Margin="8,0,0,0" Command="{Binding SuggestTitleCommand}"
+                      IsVisible="{Binding HasAffaire}" ToolTip.Tip="Nom de l'affaire + ville" />
+            </Grid>
+            <Grid ColumnDefinitions="*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="Mission" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding Mission}" Watermark="Ex. : APD/PRO + EXE" />
+                  <Button Grid.Column="1" Classes="link" Content="Par défaut" Margin="8,0,0,0" Command="{Binding UseDefaultMissionCommand}"
+                          IsVisible="{Binding HasAffaire}" />
+                </Grid>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="Coût de l'opération" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding Cost}" Watermark="Ex. : 12 000 000 €" />
+                  <Button Grid.Column="1" Classes="link" Content="Depuis l'affaire" Margin="8,0,0,0" Command="{Binding UseDatabaseCostCommand}"
+                          IsVisible="{Binding HasAffaire}" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="label" Text="Texte descriptif" />
+              <TextBlock Grid.Column="1" Classes="muted" Text="{Binding DescriptionCounter}" VerticalAlignment="Bottom" />
+            </Grid>
+            <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="150" MaxHeight="420"
+                     Watermark="Présentez le projet : programme, surfaces, particularités techniques, équipe…" />
+          </StackPanel>
+        </Border>
+
+        <!-- Images -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="cardTitle" Text="Images" Margin="0" />
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="tile" Width="200" Height="150" IsVisible="{Binding ShowCurrentCover}">
+                <Image Source="{Binding CurrentCoverPreview}" Stretch="UniformToFill" />
+              </Border>
+              <Border Classes="tile cover" Width="200" Height="150" IsVisible="{Binding HasNewCover}">
+                <Image Source="{Binding CoverTile.Preview}" Stretch="UniformToFill" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Image principale" FontWeight="SemiBold" />
+                <TextBlock Classes="muted" Text="Elle sert de vignette dans la page Projets et d'en-tête sur la fiche ; elle est recadrée automatiquement. Cliquez sur ★ sous une photo pour la choisir." />
+              </StackPanel>
+            </Grid>
+
+            <Border x:Name="DropZone" Classes="dropZone" DragDrop.AllowDrop="True">
+              <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                <TextBlock Text="Glissez des photos ici, ou" VerticalAlignment="Center" />
+                <Button Content="Parcourir…" Command="{Binding AddFilesCommand}" />
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="muted" Text="Photos de la fiche, dans l'ordre d'affichage. Elles sont allégées automatiquement avant l'envoi." />
+            <ItemsControl ItemsSource="{Binding Gallery}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <Expander Header="Photos de l'affaire sur le NAS" IsVisible="{Binding HasAffaire}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="Afficher les photos du dossier" Command="{Binding LoadNasPhotosCommand}" />
+                  <Button Content="Ouvrir le dossier" Command="{Binding OpenNasFolderCommand}" />
+                </StackPanel>
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsNasLoading}" />
+                <TextBlock Classes="muted" Text="{Binding NasMessage}" />
+                <ItemsControl ItemsSource="{Binding NasPhotos}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ImageTileViewModel">
+                      <Border Classes="tile" ToolTip.Tip="{Binding Caption}">
+                        <Panel>
+                          <Image Source="{Binding Preview}" Stretch="UniformToFill" />
+                          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Center" Margin="20,0" />
+                          <Border Classes="pill" Background="#1E7D32" Margin="6" VerticalAlignment="Top" IsVisible="{Binding IsInGallery}">
+                            <TextBlock Text="Dans la fiche" />
+                          </Border>
+                          <Border Classes="tileBar">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                              <Button Content="＋ Ajouter" Command="{Binding AddToGalleryCommand}" IsVisible="{Binding !IsInGallery}" />
+                              <Button Content="★ Principale" Command="{Binding SetCoverCommand}" />
+                            </StackPanel>
+                          </Border>
+                        </Panel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Expander>
+          </StackPanel>
+        </Border>
+
+        <!-- Partenaires -->
+        <Border Classes="card">
+          <StackPanel>
+            <TextBlock Classes="cardTitle" Text="Partenaires affichés" />
+            <TextBlock Classes="muted" Margin="0,-6,0,8"
+                       Text="Seules les sociétés qui ont accepté d'apparaître sur le site sont proposées (fiche société dans OST-Gestion)." />
+            <ItemsControl ItemsSource="{Binding PartnerGroups}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="3" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PartnerGroupViewModel">
+                  <StackPanel Margin="0,0,16,0">
+                    <TextBlock Classes="label" Text="{Binding Title}" Margin="0,0,0,4" />
+                    <TextBlock Classes="muted" Text="Aucun" IsVisible="{Binding IsEmpty}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PartnerItemViewModel">
+                          <CheckBox IsChecked="{Binding IsSelected}">
+                            <StackPanel>
+                              <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                              <TextBlock Classes="muted" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                          </CheckBox>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Catégories -->
+        <Border Classes="card">
+          <StackPanel>
+            <TextBlock Classes="cardTitle" Text="Catégories (filtres de la page Projets)" />
+            <TextBlock Classes="label" Text="Types de projet" Margin="0,0,0,4" />
+            <ItemsControl ItemsSource="{Binding TypeChoices}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChoiceViewModel">
+                  <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,18,0" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="label" Text="Matériaux et techniques" />
+            <ItemsControl ItemsSource="{Binding MaterialChoices}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChoiceViewModel">
+                  <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,18,0" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Localisation -->
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="cardTitle" Text="Localisation (carte des projets)" Margin="0" />
+            <TextBlock Text="{Binding LocationText}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Reprendre la géolocalisation de l'affaire" Command="{Binding UseAffaireLocationCommand}" IsVisible="{Binding HasAffaire}" />
+              <Button Content="Voir sur la carte ↗" Command="{Binding ShowOnMapCommand}" IsVisible="{Binding HasLocation}" />
+              <Button Content="Retirer de la carte" Command="{Binding ClearLocationCommand}" IsVisible="{Binding HasLocation}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

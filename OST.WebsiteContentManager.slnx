@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WebsiteContentManager.Domain/WebsiteContentManager.Domain.csproj" />
+    <Project Path="src/WebsiteContentManager.Application/WebsiteContentManager.Application.csproj" />
+    <Project Path="src/WebsiteContentManager.Infrastructure/WebsiteContentManager.Infrastructure.csproj" />
+    <Project Path="src/WebsiteContentManager.Desktop/WebsiteContentManager.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WebsiteContentManager.Domain.Tests/WebsiteContentManager.Domain.Tests.csproj" />
+    <Project Path="tests/WebsiteContentManager.Application.Tests/WebsiteContentManager.Application.Tests.csproj" />
+    <Project Path="tests/WebsiteContentManager.Infrastructure.Tests/WebsiteContentManager.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>

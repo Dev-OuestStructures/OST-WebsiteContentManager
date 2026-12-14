@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Cas d'utilisation : orchestrent le domaine à travers des interfaces (ports). -->
+  <ItemGroup>
+    <ProjectReference Include="..\WebsiteContentManager.Domain\WebsiteContentManager.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WebsiteContentManager.Application.Tests" />
+  </ItemGroup>
+</Project>

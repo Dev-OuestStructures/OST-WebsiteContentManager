@@ -1,0 +1,116 @@
+# OST Website Content Manager
+
+Application de bureau (Windows, .NET 10, Avalonia) qui remplace l'écran
+« Gestion du site Web » d'OST-Gestion pour le **nouveau site**
+(provisoirement https://poc.ouest-structures.com/).
+
+- Les **affaires** (exécutions, conceptions, sociétés, contenu web saisi dans
+  OST-Gestion) sont lues dans la base de gestion, **en lecture seule**.
+- Le **contenu du site** (titre, textes, images, partenaires, catégories,
+  localisation, visibilité) est enregistré **sur le site**, par son API de
+  contenu (`/api/v1`, voir le dépôt OSTWebSite, `src/content-api/`).
+
+## Ce que fait l'application
+
+| Besoin | Écran |
+| --- | --- |
+| Retrouver une affaire ou un projet | Liste de gauche : recherche instantanée (numéro, nom, ville, titre, année), pastilles de filtre avec compteurs (En ligne, À améliorer, Masqués, Pas sur le site, Sans affaire, Modifiés), tri par colonne |
+| Juger la qualité d'une fiche | Pastille « Présentation » (même règle qu'OST-Gestion) et liste de ce qui manque, recalculées à chaque saisie |
+| Publier / modifier une fiche | Fiche de droite : visibilité, chantier en cours, année, titre (proposé), mission (par défaut), coût (depuis l'affaire), texte, images, partenaires, catégories, localisation ; **Ctrl+S** publie |
+| Images | Glisser-déposer, Parcourir…, photos du dossier de l'affaire sur le NAS, images déjà en ligne ; ★ = image principale (vignette et en-tête recadrés automatiquement) ; ordre par flèches |
+| Relier les 349 projets repris de l'ancien site | Onglet « Rapprochement » : propositions automatiques (sûres pré-cochées), recherche d'une autre affaire, validation en lot |
+
+Les modifications non publiées restent en mémoire (pastille ● dans la liste)
+et une confirmation est demandée avant de quitter.
+
+## Architecture
+
+Clean Architecture : les dépendances pointent vers le domaine.
+
+```
+Desktop (Avalonia, MVVM) ──► Application (cas d'utilisation) ──► Domain (règles)
+        │                          ▲
+        └──► Infrastructure ───────┘  (implémente les interfaces d'Application)
+```
+
+| Projet | Contenu | Dépend de |
+| --- | --- | --- |
+| `WebsiteContentManager.Domain` | Affaire, partenaires, projet du site, note de présentation, rapprochement (`ProjectMatcher`) | rien |
+| `WebsiteContentManager.Application` | Chargement du catalogue, brouillons, publication (`ProjectPublisher`), rapprochement ; interfaces `IAffaireReader`, `IWebsiteGateway`, `IPhotoLibrary`, `IImageProcessor`, `IImageReader` | Domain |
+| `WebsiteContentManager.Infrastructure` | MySQL en lecture seule (`MySqlAffaireReader`, toutes les requêtes dans `AffaireSql.cs`), client de l'API du site, NAS, SkiaSharp | Application |
+| `WebsiteContentManager.Desktop` | Vues Avalonia, vues-modèles (CommunityToolkit.Mvvm), composition (`CompositionRoot.cs`) | Infrastructure |
+| `tests/*` | xUnit, un projet de tests par couche | la couche testée |
+
+Points clés :
+
+- **Lecture seule garantie par le serveur** : chaque connexion exécute
+  `SET SESSION TRANSACTION READ ONLY` ; le code ne contient que des `SELECT`.
+- **Schéma de la base en un seul fichier** : `Infrastructure/Database/AffaireSql.cs`.
+- **Rien à moitié** : si l'enregistrement échoue, les images déjà envoyées
+  sont retirées du site.
+
+## Performances (par rapport à OST-Gestion)
+
+| OST-Gestion | Ici |
+| --- | --- |
+| Chargement paresseux du contenu web, une requête par affaire | 4 requêtes en parallèle, assemblage en mémoire |
+| Comptage des images en téléchargeant un manifeste FTP par projet | Une seule requête à l'API du site |
+| Coloration des lignes cellule par cellule, avec pauses | Liaisons de données, tableau virtualisé |
+| Filtre sur Entrée, en parcourant les lignes de la grille | Recherche instantanée sur une clé normalisée précalculée |
+| Images envoyées telles quelles | Images allégées (2000 px), décodage réduit des grosses photos, 3 envois en parallèle |
+| Aperçus chargés dans le fil de l'interface | Aperçus redressés (EXIF), chargés en arrière-plan, mis en cache |
+
+## Configuration
+
+`src/WebsiteContentManager.Desktop/appsettings.json` contient les valeurs non
+secrètes. Les secrets vont dans **`appsettings.Local.json`** (ignoré par Git),
+à créer à côté à partir de `appsettings.Local.example.json` :
+
+```json
+{
+  "Database": { "ConnectionString": "server=…;port=3307;database=hypergestion;user=…;pwd=…;" },
+  "Website": { "ApiToken": "même valeur que CONTENT_API_TOKEN sur le site" }
+}
+```
+
+Variables d'environnement possibles à la place : `OSTWCM_Database__ConnectionString`,
+`OSTWCM_Website__ApiToken`, `OSTWCM_Photos__AffairesRoot` (par défaut
+`NAS_AffairesRoot`, sinon `X:\`).
+
+Côté site : définir `CONTENT_API_TOKEN` (32 caractères minimum ; sans valeur,
+l'API est désactivée).
+
+## Compiler et lancer
+
+Prérequis : SDK .NET 10, Visual Studio 2022 17.14+ / 2026 ou Rider.
+
+```powershell
+dotnet build OST.WebsiteContentManager.slnx
+dotnet test OST.WebsiteContentManager.slnx
+dotnet run --project src/WebsiteContentManager.Desktop
+```
+
+Publication autonome (un dossier à copier sur les postes) :
+
+```powershell
+dotnet publish src/WebsiteContentManager.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
+```
+
+## Règles reprises d'OST-Gestion
+
+- **Présentation** (`Domain/Catalog/Presentability.cs`) : Nulle sans titre,
+  Mauvaise sans image, Moyenne sans texte ou sans partenaire, Bonne avec
+  1 image, Excellente au-delà.
+- **Chantier en cours** : facturation < 90 %.
+- **Mission par défaut** : « EXE » (exécution), « APD/PRO » (conception),
+  « APD/PRO + EXE » si l'affaire est liée. Note : OST-Gestion contient deux
+  règles contradictoires (formulaire et export XML) ; celle du formulaire est
+  reprise.
+- **Partenaires** : principaux (architectes, maîtres d'ouvrage, gros œuvre)
+  et « autres intervenants » retrouvés par nom ou ancien nom ; seules les
+  sociétés avec `Web_Afficher` sont proposées. Les activités sans liste sur
+  le site sont rangées avec les entreprises.
+- **Dossier photos** : `{racine}\Executions|Conceptions\{année}…\{numéro}…\photo…`.
+
+Non repris : le « niveau de valorisation » (le nouveau site ordonne les projets
+par position) ; l'écriture de la durée, de la surface et du coût dans la base.

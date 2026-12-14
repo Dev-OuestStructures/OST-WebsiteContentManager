@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adaptateurs : base MySQL (lecture seule), API du site, NAS, traitement d'images. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WebsiteContentManager.Application\WebsiteContentManager.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MySqlConnector" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WebsiteContentManager.Infrastructure.Tests" />
+  </ItemGroup>
+</Project>

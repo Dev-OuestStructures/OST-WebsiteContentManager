@@ -1,0 +1,82 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
+        xmlns:views="using:WebsiteContentManager.Desktop.Views"
+        x:Class="WebsiteContentManager.Desktop.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Ouest Structures · Contenu du site web"
+        Width="1480" Height="920" MinWidth="1100" MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="F5" Command="{Binding LoadCommand}" />
+  </Window.KeyBindings>
+
+  <DockPanel>
+    <!-- Barre du haut -->
+    <Border DockPanel.Dock="Top" Classes="topbar">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="OUEST STRUCTURES" FontWeight="Bold" FontSize="16" />
+          <TextBlock Text="Contenu du site web" Opacity="0.8" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Opacity="0.85" />
+          <Button Content="Actualiser (F5)" Command="{Binding LoadCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Avertissements (base ou site indisponible) -->
+    <Border DockPanel.Dock="Top" Classes="banner warning" Margin="16,12,16,0" IsVisible="{Binding HasWarnings}">
+      <ItemsControl ItemsSource="{Binding Warnings}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+
+    <!-- Barre d'état -->
+    <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="16,6">
+      <StackPanel Orientation="Horizontal" Spacing="18">
+        <TextBlock Classes="muted" Text="Base de gestion : lecture seule (aucune modification possible)" />
+        <TextBlock Classes="muted" Text="Raccourcis : Ctrl+F rechercher · Ctrl+S publier la fiche · F5 actualiser" />
+      </StackPanel>
+    </Border>
+
+    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="3" IsVisible="{Binding IsLoading}" />
+
+    <TabControl SelectedIndex="{Binding SelectedTab}" Margin="12,4,12,0">
+      <TabItem Header="Projets">
+        <Grid ColumnDefinitions="520,6,*">
+          <views:CatalogView x:Name="CatalogPanel" DataContext="{Binding Catalog}" Margin="4,8,4,8" />
+          <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+          <Panel Grid.Column="2" Margin="4,8,4,8">
+            <TextBlock Text="Sélectionnez une affaire ou un projet dans la liste."
+                       Classes="muted" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNull}}" />
+            <ContentControl Content="{Binding Editor}">
+              <ContentControl.DataTemplates>
+                <DataTemplate x:DataType="vm:ProjectEditorViewModel">
+                  <views:ProjectEditorView />
+                </DataTemplate>
+              </ContentControl.DataTemplates>
+            </ContentControl>
+          </Panel>
+        </Grid>
+      </TabItem>
+      <TabItem>
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Rapprochement" VerticalAlignment="Center" />
+            <Border Classes="pill" Background="{StaticResource BrandBrush}" IsVisible="{Binding Matching.HasPending}">
+              <TextBlock Text="{Binding Matching.PendingCount}" />
+            </Border>
+          </StackPanel>
+        </TabItem.Header>
+        <views:MatchingView DataContext="{Binding Matching}" Margin="4,8,4,8" />
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

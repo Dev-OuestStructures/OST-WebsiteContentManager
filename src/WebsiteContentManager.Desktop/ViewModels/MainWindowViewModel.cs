@@ -1,0 +1,200 @@
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using WebsiteContentManager.Application.Catalog;
+using WebsiteContentManager.Desktop.Services;
+using WebsiteContentManager.Domain.Website;
+
+namespace WebsiteContentManager.Desktop.ViewModels;
+
+/// <summary>
+/// Fenêtre principale : liste à gauche, fiche à droite, onglet de
+/// rapprochement. Garde en mémoire les fiches modifiées non publiées.
+/// </summary>
+public sealed partial class MainWindowViewModel : ObservableObject
+{
+    private readonly CatalogLoader loader;
+    private readonly EditorFactory editorFactory;
+    private readonly IUserInteraction userInteraction;
+    /// <summary>Fiches modifiées et pas encore publiées, par clé de ligne.</summary>
+    private readonly Dictionary<string, ProjectEditorViewModel> pendingEditors = [];
+    private IReadOnlyList<Category> types = [];
+    private IReadOnlyList<Category> materials = [];
+    private string? editorKey;
+
+    public MainWindowViewModel(
+        CatalogLoader loader,
+        EditorFactory editorFactory,
+        MatchingViewModel matching,
+        IUserInteraction userInteraction)
+    {
+        this.loader = loader;
+        this.editorFactory = editorFactory;
+        this.userInteraction = userInteraction;
+        Matching = matching;
+        Matching.Linked += async (_, _) => await LoadAsync();
+        Catalog.PropertyChanged += OnCatalogPropertyChanged;
+    }
+
+    public CatalogViewModel Catalog { get; } = new();
+    public MatchingViewModel Matching { get; }
+
+    [ObservableProperty]
+    private ProjectEditorViewModel? editor;
+
+    /// <summary>0 : projets ; 1 : rapprochement.</summary>
+    [ObservableProperty]
+    private int selectedTab;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(LoadCommand))]
+    private bool isLoading;
+
+    [ObservableProperty]
+    private string statusText = "Chargement…";
+
+    [ObservableProperty]
+    private IReadOnlyList<string> warnings = [];
+
+    [ObservableProperty]
+    private bool isWebsiteAvailable = true;
+
+    public bool HasWarnings => Warnings.Count > 0;
+    public bool HasPendingChanges => pendingEditors.Values.Any(editor => editor.IsDirty);
+
+    partial void OnWarningsChanged(IReadOnlyList<string> value) => OnPropertyChanged(nameof(HasWarnings));
+
+    private bool CanLoad() => !IsLoading;
+
+    /// <summary>Charge (ou recharge) la base et le site, en conservant les fiches en cours de modification.</summary>
+    [RelayCommand(CanExecute = nameof(CanLoad))]
+    private async Task LoadAsync()
+    {
+        IsLoading = true;
+        StatusText = "Chargement des affaires et du site…";
+        try
+        {
+            var snapshot = await loader.LoadAsync(CancellationToken.None);
+            types = snapshot.Types;
+            materials = snapshot.Materials;
+            Warnings = snapshot.Warnings;
+            IsWebsiteAvailable = snapshot.IsWebsiteAvailable;
+            if (Editor is { IsDirty: false })
+            {
+                // Fiche sans modification : recréée à partir des données fraîches.
+                Editor = null;
+                editorKey = null;
+            }
+
+            Catalog.Load(snapshot.Entries);
+            MarkPendingRows();
+            Matching.Load(snapshot);
+            StatusText = Summary(snapshot);
+        }
+        catch (Exception exception)
+        {
+            Warnings = [exception.Message];
+            StatusText = "Chargement impossible.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    /// <summary>Appelé à la fermeture : confirmation si des modifications n'ont pas été publiées.</summary>
+    public async Task<bool> CanCloseAsync()
+    {
+        if (!HasPendingChanges)
+        {
+            return true;
+        }
+
+        var count = pendingEditors.Values.Count(editor => editor.IsDirty);
+        return await userInteraction.ConfirmAsync(
+            "Modifications non publiées",
+            $"{count} fiche(s) contiennent des modifications qui ne sont pas encore sur le site. Quitter quand même ?",
+            "Quitter sans publier");
+    }
+
+    private static string Summary(CatalogSnapshot snapshot)
+    {
+        var affaires = snapshot.Entries.Count(e => e.Affaire is not null);
+        var projects = snapshot.Entries.Count(e => e.Project is not null);
+        return $"{affaires:N0} affaires · {projects:N0} projets sur le site · chargé en {snapshot.LoadDuration.TotalSeconds:0.0} s";
+    }
+
+    private void OnCatalogPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        // Sélection vidée (filtre, rechargement) : la fiche affichée reste ouverte.
+        if (args.PropertyName == nameof(CatalogViewModel.SelectedRow) && Catalog.SelectedRow is { } row)
+        {
+            Editor = EditorFor(row);
+            editorKey = row.Key;
+        }
+    }
+
+    private ProjectEditorViewModel EditorFor(CatalogRowViewModel row)
+    {
+        if (Editor is { } current && editorKey == row.Key)
+        {
+            return current;
+        }
+
+        if (pendingEditors.TryGetValue(row.Key, out var pending))
+        {
+            return pending;
+        }
+
+        var editor = editorFactory.Create(row.Entry, types, materials);
+        editor.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ProjectEditorViewModel.IsDirty))
+            {
+                TrackDirtyState(row.Key, editor);
+            }
+        };
+        editor.PublishedToWebsite += (_, project) => OnPublished(row.Key, editor);
+        return editor;
+    }
+
+    private void TrackDirtyState(string key, ProjectEditorViewModel editor)
+    {
+        if (editor.IsDirty)
+        {
+            pendingEditors[key] = editor;
+        }
+        else
+        {
+            pendingEditors.Remove(key);
+        }
+
+        if (Catalog.Find(key) is { } row)
+        {
+            row.IsModified = editor.IsDirty;
+        }
+
+        OnPropertyChanged(nameof(HasPendingChanges));
+    }
+
+    private void OnPublished(string key, ProjectEditorViewModel editor)
+    {
+        if (Catalog.Find(key) is { } row)
+        {
+            row.Entry = editor.Entry;
+        }
+
+        Catalog.ApplyFilter();
+    }
+
+    private void MarkPendingRows()
+    {
+        foreach (var (key, editor) in pendingEditors)
+        {
+            if (Catalog.Find(key) is { } row)
+            {
+                row.IsModified = editor.IsDirty;
+            }
+        }
+    }
+}
