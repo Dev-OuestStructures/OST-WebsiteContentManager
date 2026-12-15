@@ -1,51 +1,66 @@
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using WebsiteContentManager.Application.Editing;
+using WebsiteContentManager.Desktop.Services;
 using WebsiteContentManager.Domain.Affaires;
 using WebsiteContentManager.Domain.Catalog;
 using WebsiteContentManager.Domain.Matching;
 
 namespace WebsiteContentManager.Desktop.ViewModels;
 
-/// <summary>Ligne du tableau : une affaire et/ou un projet du site.</summary>
+/// <summary>Ligne de la liste : une affaire et/ou un projet du site.</summary>
 public sealed partial class CatalogRowViewModel : ObservableObject
 {
+    private readonly ImagePreviewLoader previews;
+    /// <summary>Adresse de la vignette chargée ou en cours de chargement.</summary>
+    private string? requestedThumbnail;
+    private Bitmap? thumbnail;
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Code), nameof(Name), nameof(WebTitle), nameof(Year), nameof(Status),
-        nameof(StatusLabel), nameof(StatusOrder), nameof(Rating), nameof(RatingLabel), nameof(IsWithoutAffaire),
-        nameof(IsConception), nameof(KindLabel))]
+    [NotifyPropertyChangedFor(nameof(Code), nameof(Title), nameof(Subtitle), nameof(Year), nameof(Status), nameof(IsHidden),
+        nameof(IsOnWebsite), nameof(Rating), nameof(RatingLabel), nameof(IsWithoutAffaire), nameof(IsConception),
+        nameof(KindLabel), nameof(Thumbnail))]
     private CatalogEntry entry;
 
     /// <summary>Modifications en cours, pas encore publiées.</summary>
     [ObservableProperty]
     private bool isModified;
 
-    public CatalogRowViewModel(CatalogEntry entry)
+    /// <summary>Rang sur le site (0 = premier), déplacements en cours compris ; null : absent du site.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RankLabel))]
+    private int? position;
+
+    public CatalogRowViewModel(CatalogEntry entry, ImagePreviewLoader previews)
     {
         this.entry = entry;
+        this.previews = previews;
         SearchKey = BuildSearchKey(entry);
     }
 
     public string Key => Entry.Key;
-    public string Code => Entry.Affaire?.Code.Value ?? "—";
-    public string Name => Entry.Affaire is { } affaire
-        ? $"{affaire.Name} · {affaire.CityWithoutDistrict.ToUpperInvariant()}".TrimEnd(' ', '·')
-        : Entry.Project!.Content.Title;
-    public string WebTitle => Entry.WebTitle ?? "—";
+    public string? Slug => Entry.Project?.Slug;
+    public string Code => Entry.Affaire?.Code.Value ?? string.Empty;
+    public string RankLabel => Position is { } rank ? $"{rank + 1}" : string.Empty;
+
+    /// <summary>Titre affiché sur le site, sinon nom de l'affaire.</summary>
+    public string Title => Entry.WebTitle ?? AffaireName(Entry.Affaire!);
+
+    /// <summary>Numéro, année, et nom de l'affaire quand le titre affiché est celui du site.</summary>
+    public string Subtitle => Entry.Affaire is { } affaire
+        ? $"{affaire.Code.Value}  ·  {Year}  ·  {(IsOnWebsite ? AffaireName(affaire) : "pas sur le site")}"
+        : $"{Year}  ·  sans affaire";
+
     public int Year => Entry.Year;
     public WebStatus Status => Entry.Status;
-    /// <summary>Tri par défaut : en ligne, masqués, puis absents du site.</summary>
-    public int StatusOrder => Status switch { WebStatus.Online => 0, WebStatus.Hidden => 1, _ => 2 };
-    public string StatusLabel => Status switch
-    {
-        WebStatus.Online => "En ligne",
-        WebStatus.Hidden => "Masqué",
-        _ => "Absent",
-    };
+    public bool IsOnWebsite => Entry.Project is not null;
+    public bool IsHidden => Status == WebStatus.Hidden;
     public PresentabilityLevel Rating => Entry.Rating;
     public string RatingLabel => Rating.Label();
     public bool IsWithoutAffaire => Entry.IsUnlinkedProject;
     public bool IsConception => Entry.Affaire?.Kind == AffaireKind.Conception;
 
-    /// <summary>Pastille de type : exécution, conception, ou projet du site seul.</summary>
+    /// <summary>Repère de type, affiché à défaut de vignette.</summary>
     public string KindLabel => Entry.Affaire?.Kind switch
     {
         AffaireKind.Execution => "EXE",
@@ -53,10 +68,37 @@ public sealed partial class CatalogRowViewModel : ObservableObject
         _ => "WEB",
     };
 
+    /// <summary>
+    /// Vignette du site. Demandée à la lecture : la liste étant virtualisée,
+    /// seules les lignes affichées chargent une image.
+    /// </summary>
+    public Bitmap? Thumbnail
+    {
+        get
+        {
+            if (Entry.Project?.Content.Thumbnail is { } image && image.Url != requestedThumbnail)
+            {
+                requestedThumbnail = image.Url;
+                _ = LoadThumbnailAsync(new DraftImage.Online(image));
+            }
+
+            return thumbnail;
+        }
+    }
+
     /// <summary>Texte normalisé (sans accents) pour une recherche instantanée.</summary>
     public string SearchKey { get; private set; }
 
     partial void OnEntryChanged(CatalogEntry value) => SearchKey = BuildSearchKey(value);
+
+    private async Task LoadThumbnailAsync(DraftImage image)
+    {
+        thumbnail = await previews.LoadAsync(image);
+        OnPropertyChanged(nameof(Thumbnail));
+    }
+
+    private static string AffaireName(Affaire affaire) =>
+        $"{affaire.Name} {affaire.CityWithoutDistrict.ToUpperInvariant()}".Trim();
 
     private static string BuildSearchKey(CatalogEntry entry) => TextNormalizer.Normalize(string.Join(' ',
         entry.Affaire?.Code.Value,

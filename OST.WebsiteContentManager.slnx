@@ -9,6 +9,7 @@
     <Project Path="tests/WebsiteContentManager.Domain.Tests/WebsiteContentManager.Domain.Tests.csproj" />
     <Project Path="tests/WebsiteContentManager.Application.Tests/WebsiteContentManager.Application.Tests.csproj" />
     <Project Path="tests/WebsiteContentManager.Infrastructure.Tests/WebsiteContentManager.Infrastructure.Tests.csproj" />
+    <Project Path="tests/WebsiteContentManager.Desktop.Tests/WebsiteContentManager.Desktop.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />

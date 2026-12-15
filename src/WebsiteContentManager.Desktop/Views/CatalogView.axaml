@@ -2,90 +2,145 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
              xmlns:conv="using:WebsiteContentManager.Desktop.Converters"
+             xmlns:b="using:WebsiteContentManager.Desktop.Behaviors"
              x:Class="WebsiteContentManager.Desktop.Views.CatalogView"
              x:DataType="vm:CatalogViewModel">
   <DockPanel>
-    <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Classes="search"
-             Watermark="Rechercher : numéro, nom, ville, titre web, année…  (Ctrl+F)"
-             Text="{Binding SearchText}" Margin="0,0,0,12">
-      <TextBox.InnerLeftContent>
-        <PathIcon Data="{StaticResource IconSearch}" />
-      </TextBox.InnerLeftContent>
-    </TextBox>
+    <StackPanel DockPanel.Dock="Top" Margin="20,0,20,0">
+      <TextBox x:Name="SearchBox" Classes="search" Text="{Binding SearchText}"
+               Watermark="Rechercher un numéro, un nom, une ville…" ToolTip.Tip="Ctrl+F">
+        <TextBox.KeyBindings>
+          <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}" />
+        </TextBox.KeyBindings>
+        <TextBox.InnerLeftContent>
+          <PathIcon Classes="lead" Data="{StaticResource IconSearch}" />
+        </TextBox.InnerLeftContent>
+        <TextBox.InnerRightContent>
+          <Button Classes="icon" Command="{Binding ClearSearchCommand}" IsVisible="{Binding HasSearchText}" ToolTip.Tip="Effacer (Échap)">
+            <PathIcon Data="{StaticResource IconClose}" />
+          </Button>
+        </TextBox.InnerRightContent>
+      </TextBox>
 
-    <ListBox DockPanel.Dock="Top" Classes="chips" ItemsSource="{Binding Filters}"
-             SelectedItem="{Binding SelectedFilter}" SelectionMode="AlwaysSelected" Margin="0,0,0,6">
-      <ListBox.ItemsPanel>
-        <ItemsPanelTemplate>
-          <WrapPanel />
-        </ItemsPanelTemplate>
-      </ListBox.ItemsPanel>
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="vm:FilterOption">
-          <StackPanel Orientation="Horizontal" Spacing="7" ToolTip.Tip="{Binding Tooltip}">
-            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-            <Border Classes="count">
-              <TextBlock Text="{Binding Count}" />
-            </Border>
-          </StackPanel>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+      <ListBox Classes="chips" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
+               SelectionMode="AlwaysSelected" Margin="0,12,0,0">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:FilterOption">
+            <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Tooltip}">
+              <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+              <TextBlock Classes="count" Text="{Binding Count}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
 
-    <TextBlock DockPanel.Dock="Bottom" Classes="muted" Text="{Binding Summary}" Margin="4,8,0,0" />
+      <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,6,0,8">
+        <TextBlock Classes="muted" Text="{Binding Summary}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" MinWidth="170" ToolTip.Tip="Trier la liste">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SortOption">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ToggleButton Grid.Column="2" Classes="icon" IsChecked="{Binding IsDescending}" IsVisible="{Binding !IsSiteOrder}"
+                      ToolTip.Tip="Inverser le sens du tri" Margin="2,0,0,0">
+          <PathIcon Data="{StaticResource IconArrowUp}" />
+        </ToggleButton>
+      </Grid>
+    </StackPanel>
 
-    <Border Classes="card" Padding="0" Margin="0" ClipToBounds="True">
-      <DataGrid x:Name="CatalogGrid" ItemsSource="{Binding VisibleRows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
-                IsReadOnly="True" CanUserSortColumns="True" CanUserResizeColumns="True" SelectionMode="Single"
-                GridLinesVisibility="Horizontal" HeadersVisibility="Column" BorderThickness="0">
-        <DataGrid.Columns>
-          <DataGridTemplateColumn Header="Affaire / projet" SortMemberPath="Code" Width="*">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate x:DataType="vm:CatalogRowViewModel">
-                <Grid ColumnDefinitions="Auto,*" Margin="12,9">
-                  <Border Classes="kind" Classes.conception="{Binding IsConception}" Classes.site="{Binding IsWithoutAffaire}">
-                    <TextBlock Text="{Binding KindLabel}" />
-                  </Border>
-                  <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock Text="{Binding Code}" FontWeight="SemiBold" />
-                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                      <Ellipse Width="7" Height="7" Fill="#F5B400" VerticalAlignment="Center"
-                               IsVisible="{Binding IsModified}" ToolTip.Tip="Modifications non publiées" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding WebTitle}" Classes="muted" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                </Grid>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="Année" SortMemberPath="Year" Width="66">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate x:DataType="vm:CatalogRowViewModel">
-                <TextBlock Text="{Binding Year}" VerticalAlignment="Center" Margin="12,0" Foreground="#4B5563" />
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="Site" SortMemberPath="StatusOrder" Width="92">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate x:DataType="vm:CatalogRowViewModel">
-                <Border Classes="pill" Margin="8,0" Background="{Binding Status, Converter={x:Static conv:Converters.StatusBackground}}">
-                  <TextBlock Text="{Binding StatusLabel}" Foreground="{Binding Status, Converter={x:Static conv:Converters.StatusForeground}}" />
+    <Panel>
+      <ListBox x:Name="Rows" Classes="catalog" Classes.reorderable="{Binding IsSiteOrder}"
+               ItemsSource="{Binding VisibleRows}" SelectedItem="{Binding SelectedRow}"
+               b:DragReorder.Host="{Binding}">
+        <ListBox.KeyBindings>
+          <KeyBinding Gesture="Alt+Up" Command="{Binding MoveUpCommand}" />
+          <KeyBinding Gesture="Alt+Down" Command="{Binding MoveDownCommand}" />
+          <KeyBinding Gesture="Alt+Home" Command="{Binding MoveFirstCommand}" />
+          <KeyBinding Gesture="Alt+End" Command="{Binding MoveLastCommand}" />
+        </ListBox.KeyBindings>
+        <ListBox.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Monter" InputGesture="Alt+Up" Command="{Binding MoveUpCommand}" />
+            <MenuItem Header="Descendre" InputGesture="Alt+Down" Command="{Binding MoveDownCommand}" />
+            <MenuItem Header="Placer en premier" InputGesture="Alt+Home" Command="{Binding MoveFirstCommand}" />
+            <MenuItem Header="Placer en dernier" InputGesture="Alt+End" Command="{Binding MoveLastCommand}" />
+            <MenuItem Header="Placer à une position…" Command="{Binding MoveToPositionCommand}" />
+            <Separator />
+            <MenuItem Header="Voir sur le site" Command="{Binding OpenOnWebsiteCommand}" />
+          </ContextMenu>
+        </ListBox.ContextMenu>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:CatalogRowViewModel">
+            <Grid ColumnDefinitions="38,Auto,*,Auto" Background="Transparent">
+              <Panel Classes.ranked="{Binding IsOnWebsite}">
+                <TextBlock Classes="rank" Text="{Binding RankLabel}" />
+                <PathIcon Classes="grip" Data="{StaticResource IconGrip}" />
+              </Panel>
+              <Border Grid.Column="1" Classes="thumb" Classes.conception="{Binding IsConception}" VerticalAlignment="Center">
+                <Panel>
+                  <TextBlock Text="{Binding KindLabel}" />
+                  <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                </Panel>
+              </Border>
+              <StackPanel Grid.Column="2" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="3">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                <TextBlock Classes="muted" Text="{Binding Subtitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="0,0,12,0">
+                <Ellipse Width="8" Height="8" Fill="{StaticResource HighlightBrush}" VerticalAlignment="Center"
+                         IsVisible="{Binding IsModified}" ToolTip.Tip="Modifications non publiées" />
+                <Border Classes="pill" IsVisible="{Binding IsHidden}" ToolTip.Tip="Présent sur le site, mais pas visible des visiteurs">
+                  <TextBlock Text="Masqué" Foreground="{StaticResource SecondaryBrush}" />
                 </Border>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="Présentation" SortMemberPath="Rating" Width="112">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate x:DataType="vm:CatalogRowViewModel">
-                <Border Classes="pill" Margin="8,0" Background="{Binding Rating, Converter={x:Static conv:Converters.RatingBackground}}">
+                <Border Classes="pill" IsVisible="{Binding IsOnWebsite}" ToolTip.Tip="Qualité de la présentation"
+                        Background="{Binding Rating, Converter={x:Static conv:Converters.RatingBackground}}">
                   <TextBlock Text="{Binding RatingLabel}" Foreground="{Binding Rating, Converter={x:Static conv:Converters.RatingForeground}}" />
                 </Border>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-        </DataGrid.Columns>
-      </DataGrid>
-    </Border>
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <!-- Aucun résultat -->
+      <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="24,72,24,0" Spacing="8">
+        <TextBlock Classes="cardTitle" Text="Aucun résultat" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" Text="Aucune affaire ne correspond à cette recherche et à ce filtre." TextAlignment="Center" />
+        <Button Content="Tout afficher" Command="{Binding ShowAllCommand}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+      </StackPanel>
+
+      <!-- Ordre modifié : à enregistrer -->
+      <StackPanel VerticalAlignment="Bottom" Margin="16" Spacing="8">
+        <Border Classes="banner error" IsVisible="{Binding Order.HasError}">
+          <DockPanel>
+            <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />
+            <Button DockPanel.Dock="Right" Classes="ghost" Content="Fermer" Command="{Binding Order.DismissErrorCommand}" VerticalAlignment="Top" />
+            <TextBlock Classes="danger" Text="{Binding Order.Error}" />
+          </DockPanel>
+        </Border>
+        <Border Classes="actionBar" IsVisible="{Binding Order.IsModified}">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Order.Summary}" Foreground="White" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                <Button Classes="icon" Command="{Binding Order.UndoCommand}" ToolTip.Tip="Annuler le dernier déplacement (Ctrl+Z dans la liste)">
+                  <PathIcon Data="{StaticResource IconUndo}" />
+                </Button>
+                <Button Content="Tout annuler" Command="{Binding Order.ResetCommand}" />
+                <Button Classes="accent" Content="Enregistrer l'ordre" Command="{Binding Order.SaveCommand}" />
+              </StackPanel>
+            </Grid>
+            <ProgressBar Classes="thin" IsIndeterminate="True" IsVisible="{Binding Order.IsSaving}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Panel>
   </DockPanel>
 </UserControl>

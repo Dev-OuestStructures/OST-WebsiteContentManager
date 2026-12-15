@@ -58,6 +58,8 @@ internal sealed record UpdateProjectRequest(ProjectPayloadDto Project);
 
 internal sealed record LinkAffaireRequest(string? AffaireCode);
 
+internal sealed record ReorderProjectsRequest(IReadOnlyList<string> Slugs, IReadOnlyList<string> PreviousSlugs);
+
 internal sealed record UploadedImageDto(string Ref, string Url);
 
 internal sealed record ErrorDto(string? Message);

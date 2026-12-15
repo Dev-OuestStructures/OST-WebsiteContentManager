@@ -16,6 +16,12 @@ public interface IWebsiteGateway
     /// <summary>Relie un projet à une affaire (null : délie).</summary>
     Task<WebProject> LinkAffaireAsync(string slug, AffaireCode? affaireCode, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Enregistre l'ordre de la page Projets (listes complètes). Refusé par le site
+    /// si son ordre n'est plus <paramref name="previousSlugs"/> (modifié par quelqu'un d'autre).
+    /// </summary>
+    Task ReorderProjectsAsync(IReadOnlyList<string> slugs, IReadOnlyList<string> previousSlugs, CancellationToken cancellationToken);
+
     /// <summary>Envoie une image prête à l'emploi (JPEG) ; elle sera référencée par l'enregistrement qui suit.</summary>
     Task<ImageRef> UploadImageAsync(byte[] jpeg, CancellationToken cancellationToken);
 

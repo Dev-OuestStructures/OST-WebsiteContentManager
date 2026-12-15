@@ -35,6 +35,9 @@ internal sealed class FakeWebsite : IWebsiteGateway
     public Task<WebProject> LinkAffaireAsync(string slug, AffaireCode? affaireCode, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
+    public Task ReorderProjectsAsync(IReadOnlyList<string> slugs, IReadOnlyList<string> previousSlugs, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<ImageRef> UploadImageAsync(byte[] jpeg, CancellationToken cancellationToken)
     {
         var image = new ImageRef($"/uploads/projects/{Interlocked.Increment(ref nextImage)}.jpg", "https://site/x.jpg");

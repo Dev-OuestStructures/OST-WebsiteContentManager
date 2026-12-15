@@ -25,18 +25,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(
         CatalogLoader loader,
         EditorFactory editorFactory,
+        CatalogViewModel catalog,
         MatchingViewModel matching,
         IUserInteraction userInteraction)
     {
         this.loader = loader;
         this.editorFactory = editorFactory;
         this.userInteraction = userInteraction;
+        Catalog = catalog;
         Matching = matching;
         Matching.Linked += async (_, _) => await LoadAsync();
         Catalog.PropertyChanged += OnCatalogPropertyChanged;
     }
 
-    public CatalogViewModel Catalog { get; } = new();
+    public CatalogViewModel Catalog { get; }
     public MatchingViewModel Matching { get; }
 
     [ObservableProperty]
@@ -44,12 +46,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>0 : projets ; 1 : rapprochement.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsProjectsSection), nameof(IsMatchingSection), nameof(SectionTitle))]
+    [NotifyPropertyChangedFor(nameof(IsProjectsSection), nameof(IsMatchingSection))]
     private int selectedTab;
 
     public bool IsProjectsSection => SelectedTab == 0;
     public bool IsMatchingSection => SelectedTab == 1;
-    public string SectionTitle => IsMatchingSection ? "Rapprochement" : "Projets";
 
     [ObservableProperty]
     private bool isDatabaseAvailable = true;
@@ -68,7 +69,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool isWebsiteAvailable = true;
 
     public bool HasWarnings => Warnings.Count > 0;
-    public bool HasPendingChanges => pendingEditors.Values.Any(editor => editor.IsDirty);
+    public bool HasPendingChanges => Catalog.Order.IsModified || pendingEditors.Values.Any(editor => editor.IsDirty);
 
     partial void OnWarningsChanged(IReadOnlyList<string> value) => OnPropertyChanged(nameof(HasWarnings));
 
@@ -95,7 +96,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 editorKey = null;
             }
 
-            Catalog.Load(snapshot.Entries);
+            Catalog.Load(snapshot.Entries, snapshot.IsWebsiteAvailable);
             MarkPendingRows();
             Matching.Load(snapshot);
             StatusText = Summary(snapshot);
@@ -121,18 +122,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return true;
         }
 
-        var count = pendingEditors.Values.Count(editor => editor.IsDirty);
+        var pending = new List<string>();
+        if (pendingEditors.Values.Count(editor => editor.IsDirty) is var count and > 0)
+        {
+            pending.Add(count == 1 ? "1 fiche modifiée" : $"{count} fiches modifiées");
+        }
+
+        if (Catalog.Order.IsModified)
+        {
+            pending.Add("le nouvel ordre des projets");
+        }
+
         return await userInteraction.ConfirmAsync(
-            "Modifications non publiées",
-            $"{count} fiche(s) contiennent des modifications qui ne sont pas encore sur le site. Quitter quand même ?",
-            "Quitter sans publier");
+            "Modifications non enregistrées",
+            $"Pas encore sur le site : {string.Join(" et ", pending)}. Quitter quand même ?",
+            "Quitter sans enregistrer");
     }
 
     private static string Summary(CatalogSnapshot snapshot)
     {
         var affaires = snapshot.Entries.Count(e => e.Affaire is not null);
         var projects = snapshot.Entries.Count(e => e.Project is not null);
-        return $"{affaires:N0} affaires · {projects:N0} projets sur le site · chargé en {snapshot.LoadDuration.TotalSeconds:0.0} s";
+        return $"{affaires:N0} affaires · {projects:N0} projets sur le site";
     }
 
     private void OnCatalogPropertyChanged(object? sender, PropertyChangedEventArgs args)
@@ -193,6 +204,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (Catalog.Find(key) is { } row)
         {
             row.Entry = editor.Entry;
+        }
+
+        if (editor.Entry.Project is { } project)
+        {
+            // Sans effet pour un projet déjà connu ; un nouveau projet prend son rang.
+            Catalog.Order.Insert(project.Slug, project.Position);
         }
 
         Catalog.ApplyFilter();

@@ -23,7 +23,7 @@ public sealed record EditorServices(
 /// Fiche d'une affaire / d'un projet : tout le contenu du site modifiable
 /// au même endroit, avec la note de présentation recalculée en direct.
 /// </summary>
-public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTileHost
+public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTileHost, IReorderHost
 {
     private static readonly HashSet<string> ImageExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };
@@ -145,7 +145,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     #region Qualité et état
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(RatingLabel))]
+    [NotifyPropertyChangedFor(nameof(RatingLabel), nameof(RatingPercent))]
     private PresentabilityLevel rating;
 
     [ObservableProperty]
@@ -154,7 +154,10 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     public bool HasMissingItems => MissingItems.Count > 0;
 
-    public string RatingLabel => $"Présentation {Rating.Label().ToLowerInvariant()}";
+    /// <summary>Jauge de la carte « Qualité » : un cinquième par niveau.</summary>
+    public int RatingPercent => (int)Rating * 100 / (int)PresentabilityLevel.Excellente;
+
+    public string RatingLabel => Rating.Label();
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PublishCommand), nameof(ResetCommand))]
@@ -507,14 +510,30 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         OnContentChanged();
     }
 
-    public void Move(ImageTileViewModel tile, int offset)
+    public void Move(ImageTileViewModel tile, int offset) => MoveTo(tile, Gallery.IndexOf(tile) + offset);
+
+    private void MoveTo(ImageTileViewModel tile, int target)
     {
         var index = Gallery.IndexOf(tile);
-        var target = index + offset;
-        if (index >= 0 && target >= 0 && target < Gallery.Count)
+        if (index >= 0 && target >= 0 && target < Gallery.Count && target != index)
         {
             Gallery.Move(index, target);
             OnContentChanged();
+        }
+    }
+
+    bool IReorderHost.CanDrag(object item) => !IsPublishing;
+
+    bool IReorderHost.CanDrop(object item, object target) => true;
+
+    void IReorderHost.Reorder(object item, object target, bool after)
+    {
+        if (item is ImageTileViewModel tile && target is ImageTileViewModel targetTile)
+        {
+            var from = Gallery.IndexOf(tile);
+            var to = Gallery.IndexOf(targetTile);
+            // Le retrait de la photo décale d'un rang celles qui la suivaient.
+            MoveTo(tile, to + (after ? 1 : 0) - (from < to ? 1 : 0));
         }
     }
 

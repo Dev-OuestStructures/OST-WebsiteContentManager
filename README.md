@@ -14,14 +14,15 @@ Application de bureau (Windows, .NET 10, Avalonia) qui remplace l'écran
 
 | Besoin | Écran |
 | --- | --- |
-| Retrouver une affaire ou un projet | Liste de gauche : recherche instantanée (numéro, nom, ville, titre, année), pastilles de filtre avec compteurs (En ligne, À améliorer, Masqués, Pas sur le site, Sans affaire, Modifiés), tri par colonne |
+| Retrouver une affaire ou un projet | Liste de gauche : recherche instantanée (numéro, nom, ville, titre, année), pastilles de filtre avec compteurs (En ligne, À améliorer, Masqués, Pas sur le site, Sans affaire, Modifiés), tri (ordre du site, numéro, nom, année, présentation) |
+| Choisir l'ordre des projets sur le site | Tri « Ordre du site » : glisser une ligne, Alt+↑ / Alt+↓, ou clic droit (premier, dernier, position précise). Les déplacements s'annulent un par un (Ctrl+Z) et ne sont en ligne qu'après « Enregistrer l'ordre » |
 | Juger la qualité d'une fiche | Pastille « Présentation » (même règle qu'OST-Gestion) et liste de ce qui manque, recalculées à chaque saisie |
 | Publier / modifier une fiche | Fiche de droite : visibilité, chantier en cours, année, titre (proposé), mission (par défaut), coût (depuis l'affaire), texte, images, partenaires, catégories, localisation ; **Ctrl+S** publie |
-| Images | Glisser-déposer, Parcourir…, photos du dossier de l'affaire sur le NAS, images déjà en ligne ; ★ = image principale (vignette et en-tête recadrés automatiquement) ; ordre par flèches |
+| Images | Glisser-déposer, Parcourir…, photos du dossier de l'affaire sur le NAS, images déjà en ligne ; ★ = image principale (vignette et en-tête recadrés automatiquement) ; ordre par glisser-déposer ou flèches |
 | Relier les 349 projets repris de l'ancien site | Onglet « Rapprochement » : propositions automatiques (sûres pré-cochées), recherche d'une autre affaire, validation en lot |
 
-Les modifications non publiées restent en mémoire (pastille ● dans la liste)
-et une confirmation est demandée avant de quitter.
+Les modifications non publiées restent en mémoire (pastille ● dans la liste,
+barre « Enregistrer l'ordre ») et une confirmation est demandée avant de quitter.
 
 ## Architecture
 
@@ -46,6 +47,12 @@ Points clés :
 - **Lecture seule garantie par le serveur** : chaque connexion exécute
   `SET SESSION TRANSACTION READ ONLY` ; le code ne contient que des `SELECT`.
 - **Schéma de la base en un seul fichier** : `Infrastructure/Database/AffaireSql.cs`.
+- **Ordre du site** : `Domain/Website/ProjectOrder.cs` garde l'ordre enregistré et
+  l'ordre en préparation. L'application envoie les deux (`PUT /api/v1/projets/ordre`) ;
+  si quelqu'un a changé l'ordre entre-temps, le site refuse (409) au lieu d'écraser.
+  Nécessite un site à jour : sinon l'application l'indique à l'enregistrement.
+- **Glisser-déposer** : `Desktop/Behaviors/DragReorder`, commun à la liste et aux
+  photos ; la vue-modèle décide par `IReorderHost`.
 - **Rien à moitié** : si l'enregistrement échoue, les images déjà envoyées
   sont retirées du site.
 
@@ -112,5 +119,5 @@ dotnet publish src/WebsiteContentManager.Desktop -c Release -r win-x64 --self-co
   le site sont rangées avec les entreprises.
 - **Dossier photos** : `{racine}\Executions|Conceptions\{année}…\{numéro}…\photo…`.
 
-Non repris : le « niveau de valorisation » (le nouveau site ordonne les projets
-par position) ; l'écriture de la durée, de la surface et du coût dans la base.
+Non repris : le « niveau de valorisation » (remplacé par l'ordre du site,
+modifiable dans la liste) ; l'écriture de la durée, de la surface et du coût dans la base.

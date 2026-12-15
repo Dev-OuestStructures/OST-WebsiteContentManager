@@ -44,6 +44,20 @@ internal sealed class WebsiteApiClient(HttpClient http, WebsiteOptions options) 
         return ProjectMapper.ToDomain(dto, options.BaseUrl);
     }
 
+    public async Task ReorderProjectsAsync(IReadOnlyList<string> slugs, IReadOnlyList<string> previousSlugs, CancellationToken cancellationToken)
+    {
+        var body = JsonContent.Create(new ReorderProjectsRequest(slugs, previousSlugs), options: Json);
+        using var request = ApiRequest(HttpMethod.Put, "api/v1/projets/ordre", body);
+        using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            // Route absente : la version en ligne du site est antérieure à cette fonction.
+            throw new WebsiteApiException(response.StatusCode, "La version en ligne du site ne permet pas encore de changer l'ordre : elle doit être mise à jour.");
+        }
+
+        await EnsureSuccess(response, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<ImageRef> UploadImageAsync(byte[] jpeg, CancellationToken cancellationToken)
     {
         var file = new ByteArrayContent(jpeg);
