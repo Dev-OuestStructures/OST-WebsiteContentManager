@@ -310,9 +310,13 @@ internal sealed class DragReorderController
         return null;
     }
 
-    /// <summary>Partie visible de l'élément, sans la marge qui sépare les vignettes.</summary>
+    /// <summary>
+    /// Partie visible de l'élément, sans la marge qui sépare les vignettes. Jamais
+    /// le conteneur lui-même : sa copie serait vide, car Avalonia la décale de la
+    /// place du conteneur dans la liste.
+    /// </summary>
     private static Control ContentOf(Control container) =>
-        container is ContentPresenter { Child: { } child } ? child : container;
+        container.GetVisualChildren().OfType<Control>().FirstOrDefault() ?? container;
 
     private static void MarkContainer(Control container, bool isDragged) => container.Classes.Set(DraggedClass, isDragged);
 

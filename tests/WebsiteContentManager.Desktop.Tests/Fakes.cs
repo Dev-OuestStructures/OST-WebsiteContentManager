@@ -36,8 +36,21 @@ internal sealed class FakeWebsite : IWebsiteGateway
         return Task.FromResult(Catalog);
     }
 
-    public Task<WebProject> CreateProjectAsync(ProjectContent content, AffaireCode? affaireCode, int position, CancellationToken cancellationToken) =>
-        throw new NotSupportedException();
+    /// <summary>Appelé pendant la création : le site l'annonce avant de répondre.</summary>
+    public Func<WebProject, Task>? OnCreated { get; set; }
+
+    public async Task<WebProject> CreateProjectAsync(ProjectContent content, AffaireCode? affaireCode, int position, CancellationToken cancellationToken)
+    {
+        LastContent = content;
+        var project = new WebProject("nouveau-projet", position, affaireCode, "https://site/projet/nouveau-projet/", content) { Id = 100 };
+        Catalog = Catalog with { Projects = [project, .. Catalog.Projects.Select(other => other with { Position = other.Position + 1 })], Version = "apres-creation" };
+        if (OnCreated is not null)
+        {
+            await OnCreated(project);
+        }
+
+        return project;
+    }
 
     public Task<WebProject> UpdateProjectAsync(string slug, ProjectContent content, CancellationToken cancellationToken)
     {
@@ -63,11 +76,47 @@ internal sealed class FakeWebsite : IWebsiteGateway
 /// <summary>Annonces du site, envoyées à la demande du test.</summary>
 internal sealed class FakeWebsiteEvents : IWebsiteEvents
 {
-    private readonly Channel<string> versions = Channel.CreateUnbounded<string>();
+    private readonly Channel<WebsiteChange> changes = Channel.CreateUnbounded<WebsiteChange>();
 
-    public void Announce(string version) => versions.Writer.TryWrite(version);
+    public void Announce(string version, WebsiteContent content = WebsiteContent.Projects) =>
+        changes.Writer.TryWrite(new WebsiteChange(content, version));
 
-    public IAsyncEnumerable<string> ListenAsync(CancellationToken cancellationToken) => versions.Reader.ReadAllAsync(cancellationToken);
+    public IAsyncEnumerable<WebsiteChange> ListenAsync(CancellationToken cancellationToken) => changes.Reader.ReadAllAsync(cancellationToken);
+}
+
+/// <summary>Diaporama simulé : le site refuse un enregistrement fait sur une ancienne version.</summary>
+internal sealed class FakeHomeCarousel : IHomeCarouselGateway
+{
+    private int uploads;
+
+    public HomeCarousel Carousel { get; set; } = new(true, [], 12, "d0", "https://site/");
+    public string? Failure { get; set; }
+    public int Reads { get; private set; }
+
+    public Task<HomeCarousel> GetCarouselAsync(CancellationToken cancellationToken)
+    {
+        Reads++;
+        return Failure is null ? Task.FromResult(Carousel) : throw new InvalidOperationException(Failure);
+    }
+
+    public Task<HomeCarousel> SaveCarouselAsync(bool isVisible, IReadOnlyList<HomeSlide> slides, string previousVersion, CancellationToken cancellationToken)
+    {
+        if (previousVersion != Carousel.Version)
+        {
+            throw new InvalidOperationException("Le diaporama a été modifié entre-temps.");
+        }
+
+        Carousel = Carousel with { IsVisible = isVisible, Slides = slides, Version = previousVersion + "+" };
+        return Task.FromResult(Carousel);
+    }
+
+    public Task<ImageRef> UploadSlideImageAsync(byte[] jpeg, CancellationToken cancellationToken)
+    {
+        var name = $"diapo-{Interlocked.Increment(ref uploads)}";
+        return Task.FromResult(new ImageRef(name, $"https://site/{name}.jpg"));
+    }
+
+    public Task DiscardSlideImageAsync(ImageRef image, CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
 internal sealed class FakeAffaires : IAffaireReader
@@ -100,12 +149,13 @@ internal sealed class NoImages : IImageReader, IImageProcessor
 internal sealed class FakeUserInteraction : IUserInteraction
 {
     public int? Number { get; set; }
+    public IReadOnlyList<string> Images { get; set; } = [];
 
     public Task<bool> ConfirmAsync(string title, string message, string confirmLabel) => Task.FromResult(true);
 
     public Task<int?> AskNumberAsync(string title, string message, int value, int minimum, int maximum, string confirmLabel) => Task.FromResult(Number);
 
-    public Task<IReadOnlyList<string>> PickImagesAsync(string? startFolder) => Task.FromResult<IReadOnlyList<string>>([]);
+    public Task<IReadOnlyList<string>> PickImagesAsync(string? startFolder) => Task.FromResult(Images);
 
     public void OpenUrl(string url)
     {

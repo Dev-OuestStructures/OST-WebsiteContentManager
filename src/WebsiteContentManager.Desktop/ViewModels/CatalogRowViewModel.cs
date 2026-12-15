@@ -19,12 +19,17 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Code), nameof(Title), nameof(Details), nameof(Subtitle), nameof(Year), nameof(Status), nameof(IsHidden),
         nameof(IsOnWebsite), nameof(Rating), nameof(RatingLabel), nameof(IsWithoutAffaire), nameof(IsConception),
-        nameof(KindLabel), nameof(Thumbnail))]
+        nameof(KindLabel), nameof(Thumbnail), nameof(IsNewProject))]
     private CatalogEntry entry;
 
     /// <summary>Modifications en cours, pas encore publiées.</summary>
     [ObservableProperty]
     private bool isModified;
+
+    /// <summary>Titre en cours de saisie d'un nouveau projet, pour le reconnaître dans la liste.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(Details))]
+    private string? draftTitle;
 
     /// <summary>Rang sur le site (0 = premier), déplacements en cours compris ; null : absent du site.</summary>
     [ObservableProperty]
@@ -44,7 +49,7 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     public string RankLabel => Position is { } rank ? $"{rank + 1}" : string.Empty;
 
     /// <summary>Titre affiché sur le site, sinon nom de l'affaire.</summary>
-    public string Title => Entry.WebTitle ?? AffaireName(Entry.Affaire!);
+    public string Title => Entry.WebTitle ?? (Entry.Affaire is { } affaire ? AffaireName(affaire) : string.IsNullOrWhiteSpace(DraftTitle) ? Entry.DisplayName : DraftTitle);
 
     /// <summary>Info-bulle : titre complet, et nom de l'affaire quand le titre affiché est celui du site.</summary>
     public string Details => Entry is { Affaire: { } affaire, Project: not null }
@@ -57,7 +62,7 @@ public sealed partial class CatalogRowViewModel : ObservableObject
         // Déjà dans le titre des affaires qui ne sont pas sur le site.
         IsOnWebsite ? Entry.Affaire?.CityWithoutDistrict : null,
         $"{Year}",
-        IsOnWebsite ? null : "pas sur le site",
+        IsOnWebsite ? null : IsNewProject ? "à publier" : "pas sur le site",
     }.Where(part => !string.IsNullOrEmpty(part)));
 
     public int Year => Entry.Year;
@@ -66,6 +71,8 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     public bool IsHidden => Status == WebStatus.Hidden;
     public PresentabilityLevel Rating => Entry.Rating;
     public string RatingLabel => $"Présentation {Rating.Label().ToLowerInvariant()}";
+    /// <summary>Projet sans affaire en cours de création, pas encore sur le site.</summary>
+    public bool IsNewProject => Entry.IsNewProject;
     public bool IsWithoutAffaire => Entry.IsUnlinkedProject;
     public bool IsConception => Entry.Affaire?.Kind == AffaireKind.Conception;
 
@@ -97,6 +104,12 @@ public sealed partial class CatalogRowViewModel : ObservableObject
 
     /// <summary>Texte normalisé (sans accents) pour une recherche instantanée.</summary>
     public string SearchKey { get; private set; }
+
+    /// <summary>Mots d'une recherche, à comparer avec <see cref="Contains"/>.</summary>
+    public static IReadOnlyList<string> SearchWords(string text) =>
+        TextNormalizer.Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    public bool Contains(IReadOnlyList<string> words) => words.All(word => SearchKey.Contains(word, StringComparison.Ordinal));
 
     partial void OnEntryChanged(CatalogEntry value) => SearchKey = BuildSearchKey(value);
 

@@ -11,6 +11,9 @@ public static class ImageSizes
     /// <summary>En-tête de la fiche projet (affichée en 1183 × 622).</summary>
     public static readonly CropSize Hero = new(2366, 1244);
 
+    /// <summary>Diaporama de l'accueil : plus grand côté (recadré par le navigateur selon l'écran).</summary>
+    public const int SlideMaxSide = 1920;
+
     /// <summary>Photos de la galerie : plus grand côté.</summary>
     public const int GalleryMaxSide = 2000;
 }

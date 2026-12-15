@@ -7,14 +7,17 @@ namespace WebsiteContentManager.Application.Editing;
 /// <summary>
 /// Brouillon de départ d'une ligne du catalogue : le contenu du site s'il
 /// existe, sinon une proposition construite à partir de l'affaire et de ce
-/// qui avait été saisi dans OST-Gestion.
+/// qui avait été saisi dans OST-Gestion ; vide pour un projet sans affaire.
 /// </summary>
 public static class DraftFactory
 {
-    public static ProjectDraft Create(CatalogEntry entry) =>
-        entry.Project is { } project
-            ? FromProject(project.Content, entry.Affaire)
-            : FromAffaire(entry.Affaire!);
+    public static ProjectDraft Create(CatalogEntry entry) => entry switch
+    {
+        { Project: { } project } => FromProject(project.Content, entry.Affaire),
+        { Affaire: { } affaire } => FromAffaire(affaire),
+        // Même point de départ que « Nouveau projet » dans l'administration du site.
+        _ => new ProjectDraft { Title = string.Empty, Year = entry.Year, InProgress = true },
+    };
 
     private static ProjectDraft FromProject(ProjectContent content, Affaire? affaire) => new()
     {

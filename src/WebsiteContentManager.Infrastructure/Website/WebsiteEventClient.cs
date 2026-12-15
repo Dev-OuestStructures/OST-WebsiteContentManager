@@ -13,10 +13,16 @@ namespace WebsiteContentManager.Infrastructure.Website;
 /// </summary>
 internal sealed class WebsiteEventClient(HttpClient http, WebsiteOptions options) : IWebsiteEvents
 {
-    internal const string CatalogEvent = "catalogue";
+    /// <summary>Événements suivis ; les autres (« ping ») ne servent qu'à prouver que la connexion vit.</summary>
+    private static readonly Dictionary<string, WebsiteContent> Contents = new()
+    {
+        ["catalogue"] = WebsiteContent.Projects,
+        ["diaporama"] = WebsiteContent.HomeCarousel,
+    };
+
     private static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(60);
 
-    public async IAsyncEnumerable<string> ListenAsync([EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<WebsiteChange> ListenAsync([EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using var silence = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         silence.CancelAfter(LongestSilence);
@@ -30,9 +36,10 @@ internal sealed class WebsiteEventClient(HttpClient http, WebsiteOptions options
         while (await Guard(() => items.MoveNextAsync().AsTask(), cancellationToken).ConfigureAwait(false))
         {
             silence.CancelAfter(LongestSilence);
-            if (items.Current.EventType == CatalogEvent)
+            if (Contents.TryGetValue(items.Current.EventType, out var content))
             {
-                yield return JsonSerializer.Deserialize<CatalogChangedDto>(items.Current.Data, JsonSerializerOptions.Web)!.Version;
+                var change = JsonSerializer.Deserialize<ContentChangedDto>(items.Current.Data, JsonSerializerOptions.Web)!;
+                yield return new WebsiteChange(content, change.Version);
             }
         }
     }

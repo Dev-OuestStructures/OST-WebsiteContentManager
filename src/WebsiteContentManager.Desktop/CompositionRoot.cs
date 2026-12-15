@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WebsiteContentManager.Application.Catalog;
 using WebsiteContentManager.Application.Editing;
+using WebsiteContentManager.Application.Home;
 using WebsiteContentManager.Application.Matching;
 using WebsiteContentManager.Desktop.Services;
 using WebsiteContentManager.Desktop.ViewModels;
@@ -31,6 +32,7 @@ internal static class CompositionRoot
         services.AddSingleton<CatalogLoader>();
         services.AddSingleton<WebsiteWatcher>();
         services.AddSingleton<ProjectPublisher>();
+        services.AddSingleton<CarouselPublisher>();
         services.AddSingleton<MatchingService>();
 
         services.AddSingleton(userInteraction);
@@ -39,6 +41,7 @@ internal static class CompositionRoot
         services.AddSingleton<EditorFactory>();
         services.AddSingleton<SiteOrderViewModel>();
         services.AddSingleton<CatalogViewModel>();
+        services.AddSingleton<CarouselViewModel>();
         services.AddSingleton<MatchingViewModel>();
         services.AddSingleton<MainWindowViewModel>();
         return services.BuildServiceProvider();

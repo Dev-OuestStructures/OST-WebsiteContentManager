@@ -5,10 +5,14 @@ namespace WebsiteContentManager.Domain.Catalog;
 
 /// <summary>
 /// Ligne du catalogue : une affaire de la base, son projet sur le site, ou
-/// les deux quand ils sont reliés. Au moins l'un des deux est présent.
+/// les deux quand ils sont reliés. Aucun des deux seulement pour un projet en
+/// cours de création sans affaire (<see cref="ForNewProject"/>).
 /// </summary>
 public sealed record CatalogEntry
 {
+    private readonly string? newProjectKey;
+    private readonly int newProjectYear;
+
     public CatalogEntry(Affaire? affaire, WebProject? project)
     {
         if (affaire is null && project is null)
@@ -20,20 +24,33 @@ public sealed record CatalogEntry
         Project = project;
     }
 
+    private CatalogEntry(int year)
+    {
+        newProjectKey = $"nouveau:{Guid.NewGuid():N}";
+        newProjectYear = year;
+    }
+
+    /// <summary>Projet sans affaire, pas encore enregistré sur le site.</summary>
+    public static CatalogEntry ForNewProject(int year) => new(year);
+
     public Affaire? Affaire { get; }
     public WebProject? Project { get; }
+
+    /// <summary>Projet sans affaire en cours de création.</summary>
+    public bool IsNewProject => newProjectKey is not null;
 
     /// <summary>
     /// Identifiant stable et unique : affaire dans la base, sinon slug du projet.
     /// Jamais le numéro d'affaire : la base contient des numéros en double.
     /// </summary>
-    public string Key => Affaire is { } affaire ? $"{affaire.Kind}:{affaire.DatabaseId}" : $"site:{Project!.Slug}";
+    public string Key => newProjectKey
+        ?? (Affaire is { } affaire ? $"{affaire.Kind}:{affaire.DatabaseId}" : $"site:{Project!.Slug}");
 
-    public string DisplayName => Affaire?.DisplayName ?? Project!.Content.Title;
+    public string DisplayName => Affaire?.DisplayName ?? Project?.Content.Title ?? "Nouveau projet";
 
     public string? WebTitle => Project?.Content.Title;
 
-    public int Year => Project?.Content.Year ?? Affaire!.Year;
+    public int Year => Project?.Content.Year ?? Affaire?.Year ?? newProjectYear;
 
     public WebStatus Status => Project switch
     {
@@ -43,7 +60,7 @@ public sealed record CatalogEntry
     };
 
     /// <summary>Projet présent sur le site sans affaire reliée.</summary>
-    public bool IsUnlinkedProject => Affaire is null;
+    public bool IsUnlinkedProject => Affaire is null && Project is not null;
 
     public PresentabilityFacts Facts => Project is { } project
         ? new PresentabilityFacts(
@@ -53,11 +70,11 @@ public sealed record CatalogEntry
             PartnerCount: project.Content.PartnerCount,
             HasLocation: project.Content.Location is not null)
         : new PresentabilityFacts(
-            HasTitle: Affaire!.LegacyContent?.HasTitle == true,
+            HasTitle: Affaire?.LegacyContent?.HasTitle == true,
             ImageCount: 0,
-            HasDescription: !string.IsNullOrWhiteSpace(Affaire.LegacyContent?.Description),
-            PartnerCount: Affaire.LegacyContent?.VisiblePartnerIds.Count ?? 0,
-            HasLocation: Affaire.Location is not null);
+            HasDescription: !string.IsNullOrWhiteSpace(Affaire?.LegacyContent?.Description),
+            PartnerCount: Affaire?.LegacyContent?.VisiblePartnerIds.Count ?? 0,
+            HasLocation: Affaire?.Location is not null);
 
     public PresentabilityLevel Rating => Presentability.Evaluate(Facts);
 
@@ -90,7 +107,7 @@ public sealed record CatalogEntry
         }
 
         // Même adresse mais autre projet (supprimé puis recréé) : ce n'est pas la même ligne.
-        return sameProject ?? (entry.Affaire is null ? null : sameKey);
+        return sameProject ?? (entry.IsUnlinkedProject ? null : sameKey);
     }
 
     public CatalogEntry WithProject(WebProject? project) => new(Affaire, project);

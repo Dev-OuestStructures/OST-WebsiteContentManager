@@ -50,7 +50,7 @@ public sealed class ProjectPublisher(IWebsiteGateway website, IImageReader image
         }
         catch
         {
-            await DiscardQuietly(uploaded).ConfigureAwait(false);
+            await UploadCleanup.DiscardQuietly(uploaded, website.DiscardImageAsync).ConfigureAwait(false);
             throw;
         }
     }
@@ -151,20 +151,4 @@ public sealed class ProjectPublisher(IWebsiteGateway website, IImageReader image
     };
 
     private static string? NullIfBlank(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
-
-    /// <summary>Nettoyage au mieux : une image orpheline n'est pas grave, l'erreur d'origine l'est.</summary>
-    private async Task DiscardQuietly(IEnumerable<ImageRef> images)
-    {
-        foreach (var image in images)
-        {
-            try
-            {
-                await website.DiscardImageAsync(image, CancellationToken.None).ConfigureAwait(false);
-            }
-            catch (Exception)
-            {
-                // Ignorée volontairement (voir ci-dessus).
-            }
-        }
-    }
 }

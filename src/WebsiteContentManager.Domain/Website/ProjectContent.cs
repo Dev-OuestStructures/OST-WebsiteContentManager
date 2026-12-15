@@ -25,6 +25,9 @@ public sealed record ProjectContent
     public IReadOnlyList<string> Contractors { get; init; } = [];
     public GeoPoint? Location { get; init; }
 
+    /// <summary>Meilleure grande photo disponible.</summary>
+    public ImageRef LargestPhoto => Hero ?? Gallery.FirstOrDefault() ?? Thumbnail;
+
     public int PartnerCount => Architects.Count + Owners.Count + Contractors.Count;
 
     /// <summary>Images visibles sur la fiche : la galerie, ou à défaut la vignette.</summary>

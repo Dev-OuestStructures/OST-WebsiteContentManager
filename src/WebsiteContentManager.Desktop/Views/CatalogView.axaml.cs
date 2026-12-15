@@ -18,14 +18,14 @@ public sealed partial class CatalogView : UserControl
         {
             if (catalog is not null)
             {
-                catalog.RowMoved -= OnRowMoved;
+                catalog.RowRevealed -= OnRowRevealed;
                 catalog.CriteriaChanged -= OnCriteriaChanged;
             }
 
             catalog = DataContext as CatalogViewModel;
             if (catalog is not null)
             {
-                catalog.RowMoved += OnRowMoved;
+                catalog.RowRevealed += OnRowRevealed;
                 catalog.CriteriaChanged += OnCriteriaChanged;
             }
         };
@@ -52,12 +52,15 @@ public sealed partial class CatalogView : UserControl
         () => Rows.FindDescendantOfType<ScrollViewer>()?.ScrollToHome(),
         DispatcherPriority.Background);
 
-    /// <summary>La ligne déplacée reste visible et active, pour enchaîner les Alt+↑ / Alt+↓.</summary>
-    private void OnRowMoved(object? sender, CatalogRowViewModel row) => Dispatcher.UIThread.Post(
+    /// <summary>
+    /// Ligne visible et active, pour enchaîner les Alt+↑ / Alt+↓. Même priorité que
+    /// le retour en haut de liste, qui la précède quand les filtres sont effacés.
+    /// </summary>
+    private void OnRowRevealed(object? sender, CatalogRowViewModel row) => Dispatcher.UIThread.Post(
         () =>
         {
             Rows.ScrollIntoView(row);
             Rows.ContainerFromItem(row)?.Focus();
         },
-        DispatcherPriority.Loaded);
+        DispatcherPriority.Background);
 }

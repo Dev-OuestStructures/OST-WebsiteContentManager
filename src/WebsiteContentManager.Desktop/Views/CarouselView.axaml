@@ -1,0 +1,230 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
+             xmlns:b="using:WebsiteContentManager.Desktop.Behaviors"
+             xmlns:views="using:WebsiteContentManager.Desktop.Views"
+             x:Class="WebsiteContentManager.Desktop.Views.CarouselView"
+             x:DataType="vm:CarouselViewModel"
+             DragDrop.AllowDrop="True">
+  <Panel>
+    <!-- Diaporama pas encore lu, ou site qui ne répond pas -->
+    <StackPanel IsVisible="{Binding !IsAvailable}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="460">
+      <Border Classes="sectionIcon" Width="60" Height="60" CornerRadius="18" HorizontalAlignment="Center" Margin="0,0,0,6">
+        <PathIcon Data="{StaticResource IconHome}" Width="26" Height="26" />
+      </Border>
+      <TextBlock Classes="cardTitle" Text="Diaporama de l'accueil indisponible" HorizontalAlignment="Center"
+                 IsVisible="{Binding UnavailableReason, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="muted" Text="{Binding UnavailableReason, TargetNullValue='Lecture du diaporama…'}" TextAlignment="Center" />
+      <Button Content="Réessayer" Command="{Binding LoadCommand}" HorizontalAlignment="Center" Margin="0,8,0,0"
+              IsVisible="{Binding UnavailableReason, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+
+    <Grid IsVisible="{Binding IsAvailable}" ColumnDefinitions="420,*" RowDefinitions="*,Auto">
+      <!-- ===== Projets à la une ===== -->
+      <Border Classes="listPane">
+        <DockPanel IsEnabled="{Binding !IsSaving}">
+          <StackPanel DockPanel.Dock="Top" Margin="18,14,18,10" Spacing="12">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Classes="pageTitle" Text="Accueil" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="muted" Text="{Binding CountLabel}" VerticalAlignment="Center" Margin="10,4,0,0" />
+            </Grid>
+            <TextBlock Classes="muted" Text="Projets à la une dans le diaporama de la page d'accueil. Faites-les glisser pour changer leur ordre." />
+            <ToggleSwitch IsChecked="{Binding IsVisible}" OnContent="Diaporama affiché sur l'accueil" OffContent="Diaporama masqué sur l'accueil" MinHeight="0" />
+            <Button x:Name="AddButton" Classes="accent" IsEnabled="{Binding CanAdd}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconAdd}" Width="14" Height="14" />
+                <TextBlock Text="Ajouter un projet" />
+              </StackPanel>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <views:RowPickerView DataContext="{Binding Picker}" />
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+          <Panel>
+            <ListBox x:Name="SlideList" Classes="catalog reorderable slides" ItemsSource="{Binding Slides}" SelectedItem="{Binding SelectedSlide}"
+                     b:DragReorder.Host="{Binding}">
+              <ListBox.KeyBindings>
+                <KeyBinding Gesture="Alt+Up" Command="{Binding MoveUpCommand}" />
+                <KeyBinding Gesture="Alt+Down" Command="{Binding MoveDownCommand}" />
+                <KeyBinding Gesture="Delete" Command="{Binding RemoveCommand}" />
+              </ListBox.KeyBindings>
+              <ListBox.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Monter" InputGesture="Alt+Up" Command="{Binding MoveUpCommand}" />
+                  <MenuItem Header="Descendre" InputGesture="Alt+Down" Command="{Binding MoveDownCommand}" />
+                  <Separator />
+                  <MenuItem Header="Retirer du diaporama" InputGesture="Delete" Command="{Binding RemoveCommand}" />
+                </ContextMenu>
+              </ListBox.ContextMenu>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SlideViewModel">
+                  <Grid ColumnDefinitions="34,Auto,*,Auto,Auto" Background="Transparent">
+                    <Panel Classes="ranked">
+                      <TextBlock Classes="rank" Text="{Binding Rank}" />
+                      <PathIcon Classes="grip" Data="{StaticResource IconGrip}" />
+                    </Panel>
+                    <Border Grid.Column="1" Classes="thumb" VerticalAlignment="Center">
+                      <Image Source="{Binding Preview}" Stretch="UniformToFill" />
+                    </Border>
+                    <StackPanel Grid.Column="2" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="3">
+                      <TextBlock Text="{Binding Title}" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                      <TextBlock Classes="muted" Text="{Binding Subtitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Border Grid.Column="3" Classes="mark modified" IsVisible="{Binding HasWarning}" ToolTip.Tip="{Binding Warning}"
+                            AutomationProperties.Name="{Binding Warning}">
+                      <PathIcon Data="{StaticResource IconWarning}" />
+                    </Border>
+                    <Button Grid.Column="4" Classes="icon" Margin="0,0,6,0" ToolTip.Tip="Retirer du diaporama (le projet reste sur le site)"
+                            AutomationProperties.Name="Retirer du diaporama"
+                            Command="{Binding $parent[ListBox].((vm:CarouselViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}">
+                      <PathIcon Data="{StaticResource IconClose}" Width="12" Height="12" Foreground="{DynamicResource MutedBrush}" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="24,48,24,0" Spacing="8">
+              <TextBlock Classes="cardTitle" Text="Aucun projet à la une" HorizontalAlignment="Center" />
+              <TextBlock Classes="muted" Text="Sans projet, l'accueil s'affiche sans diaporama." TextAlignment="Center" />
+            </StackPanel>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <!-- ===== Diapositive choisie ===== -->
+      <Panel Grid.Column="1" Background="{DynamicResource CardBrush}" IsEnabled="{Binding !IsSaving}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                      IsVisible="{Binding SelectedSlide, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <StackPanel Margin="28,18,28,28" Spacing="10" DataContext="{Binding SelectedSlide}" x:DataType="vm:SlideViewModel">
+            <!-- Aperçu, disposé comme sur le site -->
+            <Border x:Name="Preview" Classes="slidePreview">
+              <Grid ColumnDefinitions="39*,61*">
+                <Image Grid.Column="1" Source="{Binding LargePhoto}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <StackPanel VerticalAlignment="Center" Margin="28,16,20,16" Spacing="16">
+                  <TextBlock Classes="slideTitle" Text="{Binding Title}" />
+                  <Border Classes="slideLink">
+                    <TextBlock Text="EN SAVOIR PLUS" />
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Classes="banner warning" IsVisible="{Binding HasWarning}">
+              <DockPanel>
+                <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />
+                <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" />
+              </DockPanel>
+            </Border>
+
+            <StackPanel>
+              <TextBlock Classes="label" Text="Titre affiché sur la photo" />
+              <TextBox Text="{Binding Title}" MaxLength="{x:Static views:CarouselView.MaxTitle}" />
+            </StackPanel>
+            <WrapPanel>
+              <TextBlock Classes="muted" Text="{Binding Subtitle}" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <Button Classes="ghost" IsVisible="{Binding HasProject}"
+                      Command="{Binding $parent[UserControl].((vm:CarouselViewModel)DataContext).OpenProjectPageCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="Voir la fiche sur le site" />
+                  <PathIcon Data="{StaticResource IconOpenInNew}" Width="13" Height="13" />
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,2">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Photo" FontWeight="SemiBold" />
+                <TextBlock Classes="muted" Text="Cliquez sur une photo de la fiche, ou glissez-en une depuis l'Explorateur. Préférez un format paysage." />
+              </StackPanel>
+              <Button Grid.Column="1" Content="Parcourir…" VerticalAlignment="Center" Margin="16,0,0,0"
+                      Command="{Binding $parent[UserControl].((vm:CarouselViewModel)DataContext).BrowsePhotoCommand}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Photos}" Margin="0,0,-12,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SlidePhotoViewModel">
+                  <Button Classes="tileButton" Command="{Binding UseCommand}" AutomationProperties.Name="Utiliser cette photo">
+                    <Border Classes="tile" Classes.used="{Binding IsUsed}" Margin="0">
+                      <Panel>
+                        <PathIcon Data="{StaticResource IconImage}" Width="28" Height="28" Foreground="{DynamicResource PlaceholderIconBrush}" />
+                        <Image Source="{Binding Preview}" Stretch="UniformToFill" />
+                        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Center" Margin="24,0" />
+                        <Border Classes="tileBadge" Background="{DynamicResource BrandStrongBrush}" HorizontalAlignment="Left" IsVisible="{Binding IsUsed}">
+                          <TextBlock Text="✓ Utilisée" />
+                        </Border>
+                      </Panel>
+                    </Border>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Panel>
+
+      <!-- ===== Messages et enregistrement ===== -->
+      <StackPanel Grid.Row="1" Grid.ColumnSpan="2">
+        <Border Classes="banner warning" Margin="28,10" IsVisible="{Binding HasConflict}">
+          <DockPanel>
+            <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />
+            <StackPanel Spacing="10">
+              <TextBlock TextWrapping="Wrap"
+                         Text="Le diaporama a été modifié sur le site pendant que vous le prépariez. Choisissez la version à garder avant d'enregistrer." />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Prendre la version du site" Command="{Binding ResetCommand}" ToolTip.Tip="Vos modifications non enregistrées seront perdues" />
+                <Button Content="Garder ma version" Command="{Binding KeepMineCommand}" ToolTip.Tip="L'enregistrement remplacera la version du site" />
+              </StackPanel>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Border Classes="banner error" Margin="28,10" IsVisible="{Binding HasErrors}">
+          <DockPanel>
+            <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />
+            <ItemsControl ItemsSource="{Binding Errors}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="danger" Text="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+        </Border>
+        <Border Classes="saveBar">
+          <Grid ColumnDefinitions="*,Auto">
+            <Panel VerticalAlignment="Center" Margin="0,0,16,0">
+              <StackPanel Spacing="6" IsVisible="{Binding IsSaving}">
+                <TextBlock Text="{Binding SaveStep}" Classes="muted" />
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding SavePercent}" Height="6" CornerRadius="3" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsSaving}">
+                <PathIcon Data="{StaticResource IconCheckCircle}" Width="17" Height="17" Foreground="{DynamicResource SuccessBrush}"
+                          IsVisible="{Binding SuccessMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{Binding SuccessMessage}" IsVisible="{Binding SuccessMessage, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" />
+                <PathIcon Data="{StaticResource IconEdit}" Width="14" Height="14" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding IsModified}" />
+                <TextBlock Text="{Binding ChangesLabel}" VerticalAlignment="Center"
+                           IsVisible="{Binding SuccessMessage, Converter={x:Static ObjectConverters.IsNull}}" />
+                <TextBlock Classes="muted" Text="{Binding ChangesDetails}" TextWrapping="NoWrap" VerticalAlignment="Center" />
+              </StackPanel>
+            </Panel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Classes="ghost" Command="{Binding OpenHomePageCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="Voir l'accueil" />
+                  <PathIcon Data="{StaticResource IconOpenInNew}" Width="13" Height="13" />
+                </StackPanel>
+              </Button>
+              <Button Content="Annuler" Command="{Binding ResetCommand}" ToolTip.Tip="Revenir au diaporama du site" />
+              <Button Classes="accent" Content="Enregistrer sur le site" Command="{Binding SaveCommand}" ToolTip.Tip="Ctrl+S" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </Panel>
+</UserControl>

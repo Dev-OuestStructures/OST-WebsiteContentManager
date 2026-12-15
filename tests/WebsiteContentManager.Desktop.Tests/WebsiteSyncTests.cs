@@ -1,7 +1,3 @@
-using WebsiteContentManager.Application.Catalog;
-using WebsiteContentManager.Application.Editing;
-using WebsiteContentManager.Application.Matching;
-using WebsiteContentManager.Desktop.Services;
 using WebsiteContentManager.Desktop.ViewModels;
 using WebsiteContentManager.Domain.Affaires;
 using WebsiteContentManager.Domain.Website;
@@ -9,41 +5,10 @@ using WebsiteContentManager.Domain.Website;
 namespace WebsiteContentManager.Desktop.Tests;
 
 /// <summary>Changements du site reportés dans l'application, sans jamais perdre une saisie en cours.</summary>
-public sealed class WebsiteSyncTests
+public sealed class WebsiteSyncTests : MainWindowTests
 {
-    private static readonly Affaire College = new()
-    {
-        Code = AffaireCode.Parse("21-407"),
-        Kind = AffaireKind.Execution,
-        DatabaseId = 1,
-        Name = "Collège Public",
-        City = "MELESSE",
-        Year = 2010,
-    };
-
     /// <summary>La base contient des affaires différentes sous le même numéro.</summary>
     private static readonly Affaire Homonym = College with { DatabaseId = 2, Name = "Autre affaire, même numéro" };
-
-    private readonly FakeAffaires affaires = new() { Affaires = [College] };
-    private readonly FakeWebsite website = new();
-    private readonly FakeWebsiteEvents events = new();
-    private readonly MainWindowViewModel main;
-
-    public WebsiteSyncTests()
-    {
-        var images = new NoImages();
-        var previews = new ImagePreviewLoader(images, images);
-        var userInteraction = new FakeUserInteraction();
-        main = new MainWindowViewModel(
-            new CatalogLoader(affaires, website),
-            new WebsiteWatcher(events),
-            new EditorFactory(new ProjectPublisher(website, images, images), new FakePhotos(), previews, userInteraction),
-            new CatalogViewModel(new SiteOrderViewModel(website), previews, userInteraction),
-            new MatchingViewModel(new MatchingService(website)),
-            new Appearance(Path.Combine(Path.GetTempPath(), "ost-affichage-absent.json")),
-            userInteraction);
-        Online("v1", Project(1, "a"), Project(2, "b"));
-    }
 
     [Fact]
     public async Task Une_saisie_ramenee_au_contenu_du_site_n_est_plus_une_modification()
@@ -235,41 +200,4 @@ public sealed class WebsiteSyncTests
         Assert.Contains(row, main.Matching.Rows);
         Assert.True(row.IsChecked);
     }
-
-    private Task Load() => main.LoadCommand.ExecuteAsync(null);
-
-    private void Online(string version, params WebProject[] projects) => website.Catalog =
-        new WebsiteCatalog([], [], projects.Select((project, index) => project with { Position = index }).ToList()) { Version = version };
-
-    private CatalogRowViewModel Row(string slug) => main.Catalog.AllRows.Single(row => row.Slug == slug);
-
-    private ProjectEditorViewModel Open(string slug)
-    {
-        main.Catalog.SelectedRow = Row(slug);
-        return main.Editor!;
-    }
-
-    private static async Task Until(Func<bool> condition)
-    {
-        var limit = DateTime.UtcNow.AddSeconds(5);
-        while (!condition())
-        {
-            Assert.True(DateTime.UtcNow < limit, "Délai dépassé.");
-            await Task.Delay(10);
-        }
-    }
-
-    private static WebProject Project(int id, string slug, string? title = null, string[]? gallery = null) => new(
-        slug, 0, null, $"https://site/projet/{slug}/",
-        new ProjectContent
-        {
-            Title = title ?? $"Projet {id}",
-            Year = 2020,
-            Published = true,
-            Thumbnail = new ImageRef("t", "https://site/t.jpg"),
-            Gallery = (gallery ?? []).Select(name => new ImageRef(name, $"https://site/{name}.jpg")).ToList(),
-        })
-    {
-        Id = id,
-    };
 }

@@ -33,9 +33,19 @@ public sealed partial class MainWindow : Window
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.F && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (e.KeyModifiers != KeyModifiers.Control || DataContext is not MainWindowViewModel { IsProjectsSection: true })
+        {
+            return;
+        }
+
+        if (e.Key == Key.F)
         {
             CatalogPanel.FocusSearch();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.N)
+        {
+            NewProjectButton.Flyout?.ShowAt(NewProjectButton);
             e.Handled = true;
         }
     }

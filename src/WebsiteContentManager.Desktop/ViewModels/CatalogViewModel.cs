@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WebsiteContentManager.Desktop.Services;
 using WebsiteContentManager.Domain.Catalog;
-using WebsiteContentManager.Domain.Matching;
 
 namespace WebsiteContentManager.Desktop.ViewModels;
 
@@ -41,8 +40,8 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     public ObservableCollection<FilterOption> Filters { get; }
     public IReadOnlyList<SortOption> SortOptions { get; } = SortOption.CreateAll();
 
-    /// <summary>Ligne déplacée au clavier ou au menu : la vue la garde visible et active.</summary>
-    public event EventHandler<CatalogRowViewModel>? RowMoved;
+    /// <summary>Ligne déplacée au clavier ou au menu, ou choisie ailleurs que dans la liste : la vue la rend visible et active.</summary>
+    public event EventHandler<CatalogRowViewModel>? RowRevealed;
 
     /// <summary>Recherche, filtre ou tri changé : la vue revient en haut de la liste.</summary>
     public event EventHandler? CriteriaChanged;
@@ -135,6 +134,64 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         return row;
     }
 
+    /// <summary>Choisit une ligne et la montre, quitte à effacer la recherche et le filtre qui la cachent.</summary>
+    public void Reveal(CatalogRowViewModel row)
+    {
+        if (!VisibleRows.Contains(row))
+        {
+            ShowAll();
+            // La recherche s'efface normalement après une courte pause.
+            pendingSearch?.Cancel();
+            ApplyFilter();
+        }
+
+        SelectedRow = row;
+        RowRevealed?.Invoke(this, row);
+    }
+
+    /// <summary>Ajoute un projet en cours de création, en tête de liste.</summary>
+    public CatalogRowViewModel Add(CatalogEntry entry)
+    {
+        var row = new CatalogRowViewModel(entry, previews);
+        allRows.Insert(0, row);
+        ApplyFilter();
+        return row;
+    }
+
+    public void Remove(string key)
+    {
+        if (Find(key) is { } row)
+        {
+            allRows.Remove(row);
+            lastSelected = lastSelected == row ? null : lastSelected;
+            SelectedRow = SelectedRow == row ? null : SelectedRow;
+            ApplyFilter();
+        }
+    }
+
+    /// <summary>La fiche de cette ligne vient d'être enregistrée : un projet créé sans affaire change de clé.</summary>
+    public void Replace(string previousKey, CatalogEntry entry)
+    {
+        var row = Find(previousKey);
+        if (entry.Key != previousKey && row is not null && Find(entry.Key) is { } announced)
+        {
+            // Le site a annoncé le nouveau projet avant de répondre : il a déjà sa ligne.
+            allRows.Remove(row);
+            if (SelectedRow == row)
+            {
+                SelectedRow = announced;
+            }
+
+            row = announced;
+        }
+
+        if (row is not null)
+        {
+            row.Entry = entry;
+            row.IsModified = false;
+        }
+    }
+
     /// <summary>Recalcule les compteurs des filtres, sans toucher à la liste affichée.</summary>
     public void RefreshCounts()
     {
@@ -169,11 +226,10 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
 
     private List<CatalogRowViewModel> ComputeVisibleRows()
     {
-        var words = TextNormalizer.Normalize(SearchText).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var rows = allRows
-            .Where(SelectedFilter.Matches)
-            .Where(row => words.All(word => row.SearchKey.Contains(word, StringComparison.Ordinal)));
-        return [.. SelectedSort.Apply(rows, IsDescending)];
+        var words = CatalogRowViewModel.SearchWords(SearchText);
+        var rows = allRows.Where(row => !row.IsNewProject && SelectedFilter.Matches(row) && row.Contains(words));
+        // Un projet en cours de création reste en tête, quels que soient la recherche, le filtre et le tri.
+        return [.. allRows.Where(row => row.IsNewProject), .. SelectedSort.Apply(rows, IsDescending)];
     }
 
     partial void OnSelectedRowChanged(CatalogRowViewModel? value) => lastSelected = value ?? lastSelected;
@@ -305,7 +361,7 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     {
         if (SelectedRow is { Slug: { } slug } row && move(slug))
         {
-            RowMoved?.Invoke(this, row);
+            RowRevealed?.Invoke(this, row);
         }
     }
 

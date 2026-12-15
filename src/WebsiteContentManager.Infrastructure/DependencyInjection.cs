@@ -18,7 +18,9 @@ public static class DependencyInjection
 
         services.AddSingleton<ReadOnlyConnectionFactory>();
         services.AddSingleton<IAffaireReader, MySqlAffaireReader>();
-        services.AddHttpClient<IWebsiteGateway, WebsiteApiClient>(http => http.Timeout = TimeSpan.FromMinutes(2));
+        services.AddHttpClient<WebsiteApi>(http => http.Timeout = TimeSpan.FromMinutes(2));
+        services.AddTransient<IWebsiteGateway, WebsiteApiClient>();
+        services.AddTransient<IHomeCarouselGateway, HomeCarouselClient>();
         // Connexion gardée ouverte : le client surveille lui-même le silence du site.
         services.AddHttpClient<IWebsiteEvents, WebsiteEventClient>(http => http.Timeout = Timeout.InfiniteTimeSpan);
         services.AddSingleton<IPhotoLibrary, NasPhotoLibrary>();

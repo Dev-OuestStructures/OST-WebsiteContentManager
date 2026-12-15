@@ -4,8 +4,8 @@ namespace WebsiteContentManager.Infrastructure.Website;
 
 internal sealed record CatalogDto(List<CategoryDto> Types, List<CategoryDto> Materials, List<ProjectDto> Projects, string? Version = null);
 
-/// <summary>Événement « catalogue » du flux du site.</summary>
-internal sealed record CatalogChangedDto(string Version);
+/// <summary>Événement du flux du site annonçant la nouvelle version d'un contenu.</summary>
+internal sealed record ContentChangedDto(string Version);
 
 internal sealed record CategoryDto(string Slug, string Label);
 
@@ -63,6 +63,12 @@ internal sealed record UpdateProjectRequest(ProjectPayloadDto Project);
 internal sealed record LinkAffaireRequest(string? AffaireCode);
 
 internal sealed record ReorderProjectsRequest(IReadOnlyList<string> Slugs, IReadOnlyList<string> PreviousSlugs);
+
+internal sealed record SlideDto(string Title, string Path, string ImageSrc);
+
+internal sealed record CarouselDto(bool Visible, List<SlideDto> Slides, int MaxSlides, string Version);
+
+internal sealed record SaveCarouselRequest(bool Visible, IReadOnlyList<SlideDto> Slides, string PreviousVersion);
 
 internal sealed record UploadedImageDto(string Ref, string Url);
 

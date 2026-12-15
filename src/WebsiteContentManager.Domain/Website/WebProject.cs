@@ -11,6 +11,9 @@ public sealed record WebProject(string Slug, int Position, AffaireCode? AffaireC
     /// <summary>Identifiant donné par le site : stable même si l'adresse (slug) change. 0 : inconnu.</summary>
     public int Id { get; init; }
 
+    /// <summary>Adresse de la fiche, relative au site (« /projet/feval-rennes-35/ »).</summary>
+    public string Path => new Uri(PageUrl).AbsolutePath;
+
     /// <summary>Même projet, même renommé ou relié à une affaire entre-temps.</summary>
     public bool IsSameProjectAs(WebProject other) => Id > 0 && other.Id > 0 ? Id == other.Id : Slug == other.Slug;
 }

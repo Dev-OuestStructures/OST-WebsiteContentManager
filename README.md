@@ -15,10 +15,13 @@ Application de bureau (Windows, .NET 10, Avalonia) qui remplace l'écran
 | Besoin | Écran |
 | --- | --- |
 | Retrouver une affaire ou un projet | Liste de gauche : recherche instantanée (numéro, nom, ville, titre, année), filtres courants au-dessus de la liste (Tout, En ligne, À améliorer) ; le bouton « Filtrer et trier » donne les autres (Masqués, Pas sur le site, Sans affaire, Modifiés), les compteurs et le tri (ordre du site, numéro, nom, année, présentation) |
+| Ajouter un projet au site | Bouton « Nouveau » (Ctrl+N) : chercher l'affaire à publier parmi celles qui ne sont pas sur le site (fiche préremplie), ou « Créer un projet sans affaire » (fiche vide, en tête de liste jusqu'à sa publication) |
+| Choisir les projets à la une de l'accueil | Rubrique « Accueil » : ajouter un projet en ligne, le retirer, glisser pour changer l'ordre (ou Alt+↑ / Alt+↓), modifier le titre et la photo avec un aperçu, afficher ou masquer le diaporama. En ligne après « Enregistrer sur le site » (Ctrl+S) |
 | Choisir l'ordre des projets sur le site | Tri « Ordre du site » : glisser une ligne, Alt+↑ / Alt+↓, ou clic droit (premier, dernier, position précise). Les déplacements s'annulent un par un (Ctrl+Z) et ne sont en ligne qu'après « Enregistrer l'ordre » |
 | Juger la qualité d'une fiche | Point de couleur dans la liste (libellé au survol) ; dans la fiche, « Présentation … » ouvre la liste de ce qui manque, recalculée à chaque saisie (même règle qu'OST-Gestion) |
 | Publier / modifier une fiche | Fiche de droite : image principale et visibilité en tête, puis cinq onglets (Textes, Images, Partenaires, Catégories, Lieu). La barre du bas, toujours visible, compte et nomme ce qui a changé ; **Ctrl+S** publie |
 | Images | Glisser-déposer n'importe où sur la fiche, Parcourir…, photos du dossier de l'affaire sur le NAS, images déjà en ligne ; ★ = image principale (vignette et en-tête recadrés automatiquement) ; ordre par glisser-déposer ou flèches |
+| Compléter à la main | Onglet « Partenaires » : ajouter un nom absent de l'affaire ; onglet « Lieu » : coller des coordonnées |
 | Relier les 349 projets repris de l'ancien site | Onglet « Rapprochement » : propositions automatiques (sûres pré-cochées), recherche d'une autre affaire, validation en lot |
 | Voir les changements faits sur le site | Automatique : ce qui change dans l'administration du site ou sur un autre poste apparaît sans actualiser (globe au point vert en bas du menu, « Site web · en direct » au survol). Le bouton Actualiser (F5) relit aussi la base de gestion |
 | Travailler en clair ou en sombre | Lune / soleil en bas du menu ; choix propre à chaque poste, gardé dans `%LOCALAPPDATA%\Ouest Structures\WebsiteContentManager\affichage.json` |
@@ -39,7 +42,7 @@ Desktop (Avalonia, MVVM) ──► Application (cas d'utilisation) ──► Dom
 | Projet | Contenu | Dépend de |
 | --- | --- | --- |
 | `WebsiteContentManager.Domain` | Affaire, partenaires, projet du site, note de présentation, rapprochement (`ProjectMatcher`) | rien |
-| `WebsiteContentManager.Application` | Chargement du catalogue, brouillons, publication (`ProjectPublisher`), rapprochement ; interfaces `IAffaireReader`, `IWebsiteGateway`, `IWebsiteEvents`, `IPhotoLibrary`, `IImageProcessor`, `IImageReader` | Domain |
+| `WebsiteContentManager.Application` | Chargement du catalogue, brouillons, publication (`ProjectPublisher`, `CarouselPublisher`), rapprochement ; interfaces `IAffaireReader`, `IWebsiteGateway`, `IHomeCarouselGateway`, `IWebsiteEvents`, `IPhotoLibrary`, `IImageProcessor`, `IImageReader` | Domain |
 | `WebsiteContentManager.Infrastructure` | MySQL en lecture seule (`MySqlAffaireReader`, toutes les requêtes dans `AffaireSql.cs`), client de l'API du site, NAS, SkiaSharp | Application |
 | `WebsiteContentManager.Desktop` | Vues Avalonia, vues-modèles (CommunityToolkit.Mvvm), composition (`CompositionRoot.cs`) | Infrastructure |
 | `tests/*` | xUnit, un projet de tests par couche | la couche testée |
@@ -55,12 +58,16 @@ Points clés :
   Nécessite un site à jour : sinon l'application l'indique à l'enregistrement.
 - **Synchronisation** : `WebsiteWatcher` écoute le flux SSE du site (`GET /api/v1/evenements`,
   client `WebsiteEventClient`) et se reconnecte seul, en espaçant ses essais jusqu'à une minute.
-  Le site annonce la version de son catalogue ; l'application ne relit les projets que si elle
-  diffère, jamais la base. Nécessite un site à jour : sinon, F5 comme avant.
+  Le site annonce la version de chaque contenu (projets, diaporama de l'accueil) ; l'application
+  ne relit que celui dont la version diffère, jamais la base. Nécessite un site à jour : sinon, F5 comme avant.
 - **Aucune saisie écrasée** : une fiche en cours dont le projet change sur le site demande
   quelle version garder avant de pouvoir être enregistrée ; les déplacements en préparation sont
   rejoués sur le nouvel ordre (`ProjectOrder.RebasedOn`) ; les rapprochements cochés restent.
-- **Glisser-déposer** : `Desktop/Behaviors/DragReorder`, commun à la liste et aux
+- **Diaporama de l'accueil** : `Application/Home`, `CarouselViewModel`, API `/api/v1/accueil`.
+  La photo d'une diapositive est une copie : modifier ensuite la fiche du projet ne change pas
+  l'accueil. L'application envoie la version de départ ; si le diaporama a changé entre-temps, le
+  site refuse (409). Nécessite un site à jour : sinon la rubrique l'indique, le reste fonctionne.
+- **Glisser-déposer** : `Desktop/Behaviors/DragReorder`, commun à la liste, au diaporama et aux
   photos ; la vue-modèle décide par `IReorderHost`.
 - **Couleurs** : toutes dans `Desktop/Styles/Palette.axaml`, en clair et en sombre, avec les
   teintes de l'administration du site. Les vues utilisent `DynamicResource` ; un état métier

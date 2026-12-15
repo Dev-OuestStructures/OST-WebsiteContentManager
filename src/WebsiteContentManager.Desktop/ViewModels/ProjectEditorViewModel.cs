@@ -35,9 +35,6 @@ public enum WebsiteConflict
 /// </summary>
 public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTileHost, IReorderHost
 {
-    private static readonly HashSet<string> ImageExtensions =
-        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };
-
     private readonly EditorServices services;
     private IReadOnlyList<Category> typeCategories;
     private IReadOnlyList<Category> materialCategories;
@@ -59,23 +56,27 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         LoadDraft(DraftFactory.Create(entry));
     }
 
-    /// <summary>Projet enregistré sur le site (création ou mise à jour).</summary>
-    public event EventHandler<WebProject>? PublishedToWebsite;
+    /// <summary>Projet enregistré sur le site (création ou mise à jour) ; transmet la ligne d'avant, sa clé a pu changer.</summary>
+    public event EventHandler<CatalogEntry>? PublishedToWebsite;
 
-    /// <summary>Fiche d'un projet qui n'existe plus : à fermer.</summary>
+    /// <summary>Fiche d'un projet qui n'existe plus, ou création abandonnée : à fermer.</summary>
     public event EventHandler? Abandoned;
 
     #region En-tête
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Heading), nameof(AffaireCode), nameof(HasAffaire), nameof(IsOnWebsite),
-        nameof(PageUrl), nameof(PublishLabel), nameof(WebsiteStateLabel), nameof(Status), nameof(KindLabel), nameof(Subtitle), nameof(HeaderTitle), nameof(HasCover))]
+        nameof(PageUrl), nameof(PublishLabel), nameof(WebsiteStateLabel), nameof(Status), nameof(KindLabel), nameof(Subtitle), nameof(HeaderTitle), nameof(HasCover),
+        nameof(IsNewProject), nameof(ResetLabel), nameof(ResetDetails))]
+    [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     private CatalogEntry entry;
 
-    public string Heading => Entry.Affaire?.DisplayName ?? Entry.Project!.Content.Title;
+    public string Heading => Entry.DisplayName;
     public string? AffaireCode => Entry.Affaire?.Code.Value;
     public bool HasAffaire => Entry.Affaire is not null;
     public bool IsOnWebsite => Entry.Project is not null;
+    /// <summary>Projet sans affaire en cours de création.</summary>
+    public bool IsNewProject => Entry.IsNewProject;
     public string? PageUrl => Entry.Project?.PageUrl;
     public string PublishLabel => IsOnWebsite ? "Enregistrer sur le site" : "Publier sur le site";
     public WebStatus Status => Entry.Status;
@@ -84,7 +85,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     {
         AffaireKind.Execution => "Exécution",
         AffaireKind.Conception => "Conception",
-        _ => "Projet du site sans affaire",
+        _ => IsNewProject ? "Nouveau projet sans affaire" : "Projet du site sans affaire",
     };
 
     /// <summary>Ligne sous le titre : type, année, ville.</summary>
@@ -203,7 +204,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     public bool HasErrors => Errors.Count > 0;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PublishCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PublishCommand), nameof(ResetCommand))]
     private bool isPublishing;
 
     [ObservableProperty]
@@ -263,6 +264,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         Cost = draft.Cost;
         Description = draft.Description;
         Location = draft.Location;
+        Coordinates = string.Empty;
 
         Gallery.Clear();
         foreach (var image in draft.Gallery)
@@ -302,7 +304,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
             var items = draft.Partners
                 .Where(partner => partner.Role == role)
                 .Select(partner => new PartnerItemViewModel(partner.Name, partner.FromDatabase, partner.Selected, OnContentChanged));
-            PartnerGroups.Add(new PartnerGroupViewModel(role, items));
+            PartnerGroups.Add(new PartnerGroupViewModel(role, items, OnContentChanged));
         }
     }
 
@@ -394,10 +396,11 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         {
             var project = await services.Publisher.PublishAsync(Entry, draft, progress, CancellationToken.None);
             RememberUploads(draft.Gallery, project.Content.Gallery);
+            var previous = Entry;
             Entry = Entry.WithProject(project);
             LoadDraft(DraftFactory.Create(Entry));
             SuccessMessage = project.Content.Published ? "Publié : la fiche est en ligne." : "Enregistré : le projet est masqué sur le site.";
-            PublishedToWebsite?.Invoke(this, project);
+            PublishedToWebsite?.Invoke(this, previous);
         }
         catch (DraftInvalidException invalid)
         {
@@ -425,13 +428,16 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         }
     }
 
-    private bool CanReset() => IsDirty;
+    private bool CanReset() => (IsDirty || IsNewProject) && !IsPublishing;
 
-    /// <summary>Revient au contenu du site, éventuellement modifié entre-temps.</summary>
+    public string ResetLabel => IsNewProject ? "Abandonner" : "Annuler";
+    public string ResetDetails => IsNewProject ? "Ne pas créer ce projet" : "Revenir au contenu du site";
+
+    /// <summary>Revient au contenu du site, éventuellement modifié entre-temps ; abandonne un projet en cours de création.</summary>
     [RelayCommand(CanExecute = nameof(CanReset))]
     private void Reset()
     {
-        if (IsGone)
+        if (IsGone || IsNewProject)
         {
             IsDirty = false;
             Abandoned?.Invoke(this, EventArgs.Empty);
@@ -576,6 +582,23 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     [RelayCommand]
     private void UseAffaireLocation() => Location = Entry.Affaire?.Location;
 
+    /// <summary>Coordonnées collées depuis une carte : « 48.1173, -1.6778 ».</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasInvalidCoordinates))]
+    [NotifyCanExecuteChangedFor(nameof(UseCoordinatesCommand))]
+    private string coordinates = string.Empty;
+
+    public bool HasInvalidCoordinates => !string.IsNullOrWhiteSpace(Coordinates) && !CanUseCoordinates();
+
+    private bool CanUseCoordinates() => GeoPoint.TryParse(Coordinates) is not null;
+
+    [RelayCommand(CanExecute = nameof(CanUseCoordinates))]
+    private void UseCoordinates()
+    {
+        Location = GeoPoint.TryParse(Coordinates);
+        Coordinates = string.Empty;
+    }
+
     [RelayCommand]
     private void ClearLocation() => Location = null;
 
@@ -614,7 +637,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     public void AddLocalImages(IEnumerable<string> paths)
     {
         var known = GallerySources();
-        foreach (var path in paths.Where(p => ImageExtensions.Contains(Path.GetExtension(p)) && known.Add(p)))
+        foreach (var path in paths.Where(p => ImageFiles.IsImage(p) && known.Add(p)))
         {
             AddTileToGallery(CreateTile(new DraftImage.Local(path)));
         }
