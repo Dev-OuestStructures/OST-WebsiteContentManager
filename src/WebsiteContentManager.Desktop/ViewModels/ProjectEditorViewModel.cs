@@ -43,6 +43,8 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     private IReadOnlyList<Category> materialCategories;
     private ProjectDraft initialDraft = null!;
     private bool isLoadingDraft;
+    /// <summary>Fichier d'origine des photos envoyées depuis cette fiche, par référence sur le site.</summary>
+    private readonly Dictionary<string, string> uploadedFrom = [];
 
     public ProjectEditorViewModel(
         CatalogEntry entry,
@@ -251,6 +253,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         }
 
         CoverTile = null;
+        RefreshNasMarks();
         RebuildChoices(draft);
         Errors = [];
         Conflict = WebsiteConflict.None;
@@ -345,6 +348,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         try
         {
             var project = await services.Publisher.PublishAsync(Entry, draft, progress, CancellationToken.None);
+            RememberUploads(draft.Gallery, project.Content.Gallery);
             Entry = Entry.WithProject(project);
             LoadDraft(DraftFactory.Create(Entry));
             SuccessMessage = project.Content.Published ? "Publié : la fiche est en ligne." : "Enregistré : le projet est masqué sur le site.";
@@ -361,6 +365,18 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         finally
         {
             IsPublishing = false;
+        }
+    }
+
+    /// <summary>La galerie enregistrée garde l'ordre du brouillon.</summary>
+    private void RememberUploads(IReadOnlyList<DraftImage> sent, IReadOnlyList<ImageRef> saved)
+    {
+        foreach (var (image, reference) in sent.Zip(saved))
+        {
+            if (image is DraftImage.Local local)
+            {
+                uploadedFrom[reference.Ref] = local.Path;
+            }
         }
     }
 
@@ -550,7 +566,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     /// <summary>Photos choisies ou glissées depuis l'Explorateur.</summary>
     public void AddLocalImages(IEnumerable<string> paths)
     {
-        var known = Gallery.Select(tile => tile.Image.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var known = GallerySources();
         foreach (var path in paths.Where(p => ImageExtensions.Contains(Path.GetExtension(p)) && known.Add(p)))
         {
             AddTileToGallery(CreateTile(new DraftImage.Local(path)));
@@ -605,7 +621,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     public void SetCover(ImageTileViewModel tile)
     {
-        var galleryTile = Gallery.FirstOrDefault(t => t.Image.Source == tile.Image.Source);
+        var galleryTile = Gallery.FirstOrDefault(t => SourceOf(t) == SourceOf(tile));
         if (galleryTile is null)
         {
             galleryTile = CreateTile(tile.Image);
@@ -678,12 +694,18 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     private void RefreshNasMarks()
     {
-        var inGallery = Gallery.Select(tile => tile.Image.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var inGallery = GallerySources();
         foreach (var photo in NasPhotos)
         {
             photo.IsInGallery = inGallery.Contains(photo.Image.Source);
         }
     }
+
+    private HashSet<string> GallerySources() => Gallery.Select(SourceOf).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Une photo envoyée depuis cette fiche reste reconnue par son fichier d'origine.</summary>
+    private string SourceOf(ImageTileViewModel tile) =>
+        tile.Image is DraftImage.Online online && uploadedFrom.TryGetValue(online.Image.Ref, out var path) ? path : tile.Image.Source;
 
     private ImageTileViewModel CreateTile(DraftImage image, string? caption = null)
     {

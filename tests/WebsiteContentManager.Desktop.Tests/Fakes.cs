@@ -47,7 +47,13 @@ internal sealed class FakeWebsite : IWebsiteGateway
 
     public Task<WebProject> LinkAffaireAsync(string slug, AffaireCode? affaireCode, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-    public Task<ImageRef> UploadImageAsync(byte[] jpeg, CancellationToken cancellationToken) => throw new NotSupportedException();
+    private int uploads;
+
+    public Task<ImageRef> UploadImageAsync(byte[] jpeg, CancellationToken cancellationToken)
+    {
+        var name = $"envoi-{Interlocked.Increment(ref uploads)}";
+        return Task.FromResult(new ImageRef(name, $"https://site/{name}.jpg"));
+    }
 
     public Task DiscardImageAsync(ImageRef image, CancellationToken cancellationToken) => throw new NotSupportedException();
 
@@ -71,18 +77,20 @@ internal sealed class FakeAffaires : IAffaireReader
     public Task<IReadOnlyList<Affaire>> ReadAllAsync(CancellationToken cancellationToken) => Task.FromResult(Affaires);
 }
 
-internal sealed class NoPhotos : IPhotoLibrary
+internal sealed class FakePhotos : IPhotoLibrary
 {
+    public IReadOnlyList<LocalPhoto> Photos { get; set; } = [];
+
     public string? FindPhotoFolder(Affaire affaire) => null;
 
     public Task<IReadOnlyList<LocalPhoto>> FindPhotosAsync(Affaire affaire, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<LocalPhoto>>([]);
+        Task.FromResult(Photos);
 }
 
-/// <summary>Aucune image : ces tests ne portent pas sur les aperçus.</summary>
+/// <summary>Images vides : ces tests ne portent pas sur les aperçus.</summary>
 internal sealed class NoImages : IImageReader, IImageProcessor
 {
-    public Task<byte[]> ReadAsync(DraftImage image, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<byte[]> ReadAsync(DraftImage image, CancellationToken cancellationToken) => Task.FromResult<byte[]>([]);
 
     public byte[] Shrink(byte[] source, int maxSide) => source;
 

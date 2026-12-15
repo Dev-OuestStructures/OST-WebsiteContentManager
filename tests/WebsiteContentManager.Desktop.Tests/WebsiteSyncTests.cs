@@ -37,7 +37,7 @@ public sealed class WebsiteSyncTests
         main = new MainWindowViewModel(
             new CatalogLoader(affaires, website),
             new WebsiteWatcher(events),
-            new EditorFactory(new ProjectPublisher(website, images, images), new NoPhotos(), previews, userInteraction),
+            new EditorFactory(new ProjectPublisher(website, images, images), new FakePhotos(), previews, userInteraction),
             new CatalogViewModel(new SiteOrderViewModel(website), previews, userInteraction),
             new MatchingViewModel(new MatchingService(website)),
             userInteraction);
