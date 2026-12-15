@@ -5,9 +5,13 @@
              x:Class="WebsiteContentManager.Desktop.Views.CatalogView"
              x:DataType="vm:CatalogViewModel">
   <DockPanel>
-    <TextBox x:Name="SearchBox" DockPanel.Dock="Top"
-             Watermark="Rechercher : numéro, nom, ville, titre web, année…"
-             Text="{Binding SearchText}" Margin="0,0,0,10" />
+    <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Classes="search"
+             Watermark="Rechercher : numéro, nom, ville, titre web, année…  (Ctrl+F)"
+             Text="{Binding SearchText}" Margin="0,0,0,12">
+      <TextBox.InnerLeftContent>
+        <PathIcon Data="{StaticResource IconSearch}" />
+      </TextBox.InnerLeftContent>
+    </TextBox>
 
     <ListBox DockPanel.Dock="Top" Classes="chips" ItemsSource="{Binding Filters}"
              SelectedItem="{Binding SelectedFilter}" SelectionMode="AlwaysSelected" Margin="0,0,0,6">
@@ -18,61 +22,70 @@
       </ListBox.ItemsPanel>
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="vm:FilterOption">
-          <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Tooltip}">
-            <TextBlock Text="{Binding Label}" />
-            <TextBlock Text="{Binding Count}" Opacity="0.7" />
+          <StackPanel Orientation="Horizontal" Spacing="7" ToolTip.Tip="{Binding Tooltip}">
+            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+            <Border Classes="count">
+              <TextBlock Text="{Binding Count}" />
+            </Border>
           </StackPanel>
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
 
-    <TextBlock DockPanel.Dock="Bottom" Classes="muted" Text="{Binding Summary}" Margin="2,6,0,0" />
+    <TextBlock DockPanel.Dock="Bottom" Classes="muted" Text="{Binding Summary}" Margin="4,8,0,0" />
 
-    <DataGrid x:Name="CatalogGrid" ItemsSource="{Binding VisibleRows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
-              IsReadOnly="True" CanUserSortColumns="True" CanUserResizeColumns="True" SelectionMode="Single"
-              GridLinesVisibility="Horizontal" HeadersVisibility="Column" Background="White"
-              BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8">
-      <DataGrid.Columns>
-        <DataGridTemplateColumn Header="Affaire / projet" SortMemberPath="Code" Width="*">
-          <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate x:DataType="vm:CatalogRowViewModel">
-              <StackPanel Margin="8,6" Spacing="1">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="●" Foreground="#F2A900" IsVisible="{Binding IsModified}" ToolTip.Tip="Modifications non publiées" />
-                  <TextBlock Text="{Binding Code}" FontWeight="SemiBold" />
-                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <TextBlock Text="{Binding WebTitle}" Classes="muted" TextTrimming="CharacterEllipsis" />
-              </StackPanel>
-            </DataTemplate>
-          </DataGridTemplateColumn.CellTemplate>
-        </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="Année" SortMemberPath="Year" Width="64">
-          <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate x:DataType="vm:CatalogRowViewModel">
-              <TextBlock Text="{Binding Year}" VerticalAlignment="Center" Margin="8,0" />
-            </DataTemplate>
-          </DataGridTemplateColumn.CellTemplate>
-        </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="Site" SortMemberPath="StatusOrder" Width="84">
-          <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate x:DataType="vm:CatalogRowViewModel">
-              <Border Classes="pill" Margin="6,0" Background="{Binding Status, Converter={x:Static conv:Converters.StatusBrush}}">
-                <TextBlock Text="{Binding StatusLabel}" />
-              </Border>
-            </DataTemplate>
-          </DataGridTemplateColumn.CellTemplate>
-        </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="Présentation" SortMemberPath="Rating" Width="104">
-          <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate x:DataType="vm:CatalogRowViewModel">
-              <Border Classes="pill" Margin="6,0" Background="{Binding Rating, Converter={x:Static conv:Converters.RatingBrush}}">
-                <TextBlock Text="{Binding RatingLabel}" />
-              </Border>
-            </DataTemplate>
-          </DataGridTemplateColumn.CellTemplate>
-        </DataGridTemplateColumn>
-      </DataGrid.Columns>
-    </DataGrid>
+    <Border Classes="card" Padding="0" Margin="0" ClipToBounds="True">
+      <DataGrid x:Name="CatalogGrid" ItemsSource="{Binding VisibleRows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                IsReadOnly="True" CanUserSortColumns="True" CanUserResizeColumns="True" SelectionMode="Single"
+                GridLinesVisibility="Horizontal" HeadersVisibility="Column" BorderThickness="0">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Header="Affaire / projet" SortMemberPath="Code" Width="*">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:CatalogRowViewModel">
+                <Grid ColumnDefinitions="Auto,*" Margin="12,9">
+                  <Border Classes="kind" Classes.conception="{Binding IsConception}" Classes.site="{Binding IsWithoutAffaire}">
+                    <TextBlock Text="{Binding KindLabel}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{Binding Code}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <Ellipse Width="7" Height="7" Fill="#F5B400" VerticalAlignment="Center"
+                               IsVisible="{Binding IsModified}" ToolTip.Tip="Modifications non publiées" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding WebTitle}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Année" SortMemberPath="Year" Width="66">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:CatalogRowViewModel">
+                <TextBlock Text="{Binding Year}" VerticalAlignment="Center" Margin="12,0" Foreground="#4B5563" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Site" SortMemberPath="StatusOrder" Width="92">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:CatalogRowViewModel">
+                <Border Classes="pill" Margin="8,0" Background="{Binding Status, Converter={x:Static conv:Converters.StatusBackground}}">
+                  <TextBlock Text="{Binding StatusLabel}" Foreground="{Binding Status, Converter={x:Static conv:Converters.StatusForeground}}" />
+                </Border>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Présentation" SortMemberPath="Rating" Width="112">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:CatalogRowViewModel">
+                <Border Classes="pill" Margin="8,0" Background="{Binding Rating, Converter={x:Static conv:Converters.RatingBackground}}">
+                  <TextBlock Text="{Binding RatingLabel}" Foreground="{Binding Rating, Converter={x:Static conv:Converters.RatingForeground}}" />
+                </Border>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
   </DockPanel>
 </UserControl>

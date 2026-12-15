@@ -44,7 +44,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>0 : projets ; 1 : rapprochement.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsProjectsSection), nameof(IsMatchingSection), nameof(SectionTitle))]
     private int selectedTab;
+
+    public bool IsProjectsSection => SelectedTab == 0;
+    public bool IsMatchingSection => SelectedTab == 1;
+    public string SectionTitle => IsMatchingSection ? "Rapprochement" : "Projets";
+
+    [ObservableProperty]
+    private bool isDatabaseAvailable = true;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(LoadCommand))]
@@ -79,6 +87,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             materials = snapshot.Materials;
             Warnings = snapshot.Warnings;
             IsWebsiteAvailable = snapshot.IsWebsiteAvailable;
+            IsDatabaseAvailable = snapshot.IsDatabaseAvailable;
             if (Editor is { IsDirty: false })
             {
                 // Fiche sans modification : recréée à partir des données fraîches.
@@ -95,6 +104,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             Warnings = [exception.Message];
             StatusText = "Chargement impossible.";
+            IsDatabaseAvailable = false;
+            IsWebsiteAvailable = false;
         }
         finally
         {

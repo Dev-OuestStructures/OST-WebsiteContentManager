@@ -54,7 +54,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Heading), nameof(AffaireCode), nameof(HasAffaire), nameof(IsOnWebsite),
-        nameof(PageUrl), nameof(PublishLabel), nameof(WebsiteStateLabel))]
+        nameof(PageUrl), nameof(PublishLabel), nameof(WebsiteStateLabel), nameof(Status), nameof(KindLabel), nameof(Subtitle), nameof(HeaderTitle))]
     private CatalogEntry entry;
 
     public string Heading => Entry.Affaire?.DisplayName ?? Entry.Project!.Content.Title;
@@ -63,6 +63,20 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     public bool IsOnWebsite => Entry.Project is not null;
     public string? PageUrl => Entry.Project?.PageUrl;
     public string PublishLabel => IsOnWebsite ? "Enregistrer sur le site" : "Publier sur le site";
+    public WebStatus Status => Entry.Status;
+
+    public string KindLabel => Entry.Affaire?.Kind switch
+    {
+        AffaireKind.Execution => "Exécution",
+        AffaireKind.Conception => "Conception",
+        _ => "Projet du site sans affaire",
+    };
+
+    /// <summary>Ligne sous le titre : type, année, ville.</summary>
+    public string Subtitle => Entry.Affaire is { } affaire
+        ? $"{KindLabel} · {affaire.Year} · {affaire.CityWithoutDistrict}".TrimEnd(' ', '·')
+        : KindLabel;
+
     public string WebsiteStateLabel => Entry.Status switch
     {
         WebStatus.Online => "En ligne",
@@ -75,7 +89,11 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     #region Contenu
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HeaderTitle))]
     private string title = string.Empty;
+
+    /// <summary>Titre web en cours de saisie, sinon le nom de l'affaire.</summary>
+    public string HeaderTitle => string.IsNullOrWhiteSpace(Title) ? Heading : Title;
 
     [ObservableProperty]
     private decimal? year;

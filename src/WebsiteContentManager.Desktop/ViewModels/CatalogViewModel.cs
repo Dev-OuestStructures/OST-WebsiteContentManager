@@ -37,6 +37,8 @@ public sealed partial class CatalogViewModel : ObservableObject
 
     public string Summary => $"{VisibleRows.Count:N0} ligne(s) affichée(s) sur {allRows.Count:N0}";
 
+    public int TotalCount => allRows.Count;
+
     public void Load(IEnumerable<CatalogEntry> entries)
     {
         var selectedKey = SelectedRow?.Key;
@@ -72,6 +74,7 @@ public sealed partial class CatalogViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(TotalCount));
     }
 
     partial void OnSelectedFilterChanged(FilterOption value) => ApplyFilter();

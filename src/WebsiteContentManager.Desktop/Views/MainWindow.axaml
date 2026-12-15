@@ -5,57 +5,112 @@
         x:Class="WebsiteContentManager.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Ouest Structures · Contenu du site web"
-        Width="1480" Height="920" MinWidth="1100" MinHeight="640"
+        Width="1520" Height="940" MinWidth="1150" MinHeight="660"
         WindowStartupLocation="CenterScreen">
   <Window.KeyBindings>
     <KeyBinding Gesture="F5" Command="{Binding LoadCommand}" />
   </Window.KeyBindings>
 
-  <DockPanel>
-    <!-- Barre du haut -->
-    <Border DockPanel.Dock="Top" Classes="topbar">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <TextBlock Text="OUEST STRUCTURES" FontWeight="Bold" FontSize="16" />
-          <TextBlock Text="Contenu du site web" Opacity="0.8" VerticalAlignment="Center" />
+  <Grid ColumnDefinitions="232,*">
+    <!-- ===== Menu latéral ===== -->
+    <Border Classes="sidebar">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="4,0,0,28">
+          <Border Classes="logo">
+            <TextBlock Text="OS" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Ouest Structures" FontWeight="Bold" FontSize="15" />
+            <TextBlock Classes="muted" Text="Contenu du site web" />
+          </StackPanel>
         </StackPanel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Opacity="0.85" />
-          <Button Content="Actualiser (F5)" Command="{Binding LoadCommand}" />
+
+        <!-- État des connexions et actualisation -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="10">
+          <Border Background="#14FFFFFF" CornerRadius="10" Padding="12,10">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Ellipse Classes="dot" Classes.ok="{Binding IsDatabaseAvailable}" />
+                <TextBlock Text="Base de gestion" FontSize="12" />
+                <TextBlock Classes="muted" Text="lecture seule" FontSize="11" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Ellipse Classes="dot" Classes.ok="{Binding IsWebsiteAvailable}" />
+                <TextBlock Text="Site web" FontSize="12" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Button Classes="sidebarButton" Command="{Binding LoadCommand}" ToolTip.Tip="F5">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconRefresh}" />
+              <TextBlock Text="Actualiser" />
+            </StackPanel>
+          </Button>
         </StackPanel>
+
+        <StackPanel>
+          <TextBlock Classes="overline" Text="GESTION" Margin="8,0,0,8" Foreground="#7F93B5" />
+          <ListBox Classes="nav" SelectedIndex="{Binding SelectedTab}">
+            <ListBoxItem>
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <PathIcon Data="{StaticResource IconProjects}" />
+                <TextBlock Grid.Column="1" Text="Projets" Margin="12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Catalog.TotalCount}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
+              </Grid>
+            </ListBoxItem>
+            <ListBoxItem>
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <PathIcon Data="{StaticResource IconLink}" />
+                <TextBlock Grid.Column="1" Text="Rapprochement" Margin="12,0" VerticalAlignment="Center" />
+                <Border Grid.Column="2" Classes="navBadge" IsVisible="{Binding Matching.HasPending}">
+                  <TextBlock Text="{Binding Matching.PendingCount}" />
+                </Border>
+              </Grid>
+            </ListBoxItem>
+          </ListBox>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ===== Contenu ===== -->
+    <DockPanel Grid.Column="1" Margin="28,22,28,0">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+        <StackPanel>
+          <TextBlock Classes="pageTitle" Text="{Binding SectionTitle}" />
+          <TextBlock Classes="muted" FontSize="13" Text="{Binding StatusText}" />
+        </StackPanel>
+        <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="160" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" />
       </Grid>
-    </Border>
 
-    <!-- Avertissements (base ou site indisponible) -->
-    <Border DockPanel.Dock="Top" Classes="banner warning" Margin="16,12,16,0" IsVisible="{Binding HasWarnings}">
-      <ItemsControl ItemsSource="{Binding Warnings}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="x:String">
-            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </Border>
+      <Border DockPanel.Dock="Top" Classes="banner warning" IsVisible="{Binding HasWarnings}">
+        <DockPanel>
+          <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />
+          <ItemsControl ItemsSource="{Binding Warnings}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </Border>
 
-    <!-- Barre d'état -->
-    <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="16,6">
-      <StackPanel Orientation="Horizontal" Spacing="18">
-        <TextBlock Classes="muted" Text="Base de gestion : lecture seule (aucune modification possible)" />
-        <TextBlock Classes="muted" Text="Raccourcis : Ctrl+F rechercher · Ctrl+S publier la fiche · F5 actualiser" />
-      </StackPanel>
-    </Border>
-
-    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="3" IsVisible="{Binding IsLoading}" />
-
-    <TabControl SelectedIndex="{Binding SelectedTab}" Margin="12,4,12,0">
-      <TabItem Header="Projets">
-        <Grid ColumnDefinitions="520,6,*">
-          <views:CatalogView x:Name="CatalogPanel" DataContext="{Binding Catalog}" Margin="4,8,4,8" />
+      <Panel>
+        <!-- Projets : liste à gauche, fiche à droite -->
+        <Grid ColumnDefinitions="540,12,*" IsVisible="{Binding IsProjectsSection}">
+          <views:CatalogView x:Name="CatalogPanel" DataContext="{Binding Catalog}" Margin="0,0,0,16" />
           <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
-          <Panel Grid.Column="2" Margin="4,8,4,8">
-            <TextBlock Text="Sélectionnez une affaire ou un projet dans la liste."
-                       Classes="muted" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNull}}" />
+          <Panel Grid.Column="2">
+            <!-- État vide -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
+                        IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNull}}">
+              <Border Classes="sectionIcon" Width="64" Height="64" CornerRadius="18" HorizontalAlignment="Center">
+                <PathIcon Data="{StaticResource IconProjects}" Width="28" Height="28" />
+              </Border>
+              <TextBlock Text="Aucune fiche ouverte" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+              <TextBlock Classes="muted" FontSize="13" TextAlignment="Center" MaxWidth="360"
+                         Text="Choisissez une affaire ou un projet dans la liste pour modifier sa présentation sur le site." />
+            </StackPanel>
             <ContentControl Content="{Binding Editor}">
               <ContentControl.DataTemplates>
                 <DataTemplate x:DataType="vm:ProjectEditorViewModel">
@@ -65,18 +120,11 @@
             </ContentControl>
           </Panel>
         </Grid>
-      </TabItem>
-      <TabItem>
-        <TabItem.Header>
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Rapprochement" VerticalAlignment="Center" />
-            <Border Classes="pill" Background="{StaticResource BrandBrush}" IsVisible="{Binding Matching.HasPending}">
-              <TextBlock Text="{Binding Matching.PendingCount}" />
-            </Border>
-          </StackPanel>
-        </TabItem.Header>
-        <views:MatchingView DataContext="{Binding Matching}" Margin="4,8,4,8" />
-      </TabItem>
-    </TabControl>
-  </DockPanel>
+
+        <Panel IsVisible="{Binding IsMatchingSection}">
+          <views:MatchingView DataContext="{Binding Matching}" />
+        </Panel>
+      </Panel>
+    </DockPanel>
+  </Grid>
 </Window>

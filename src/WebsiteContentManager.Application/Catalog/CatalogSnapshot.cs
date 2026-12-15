@@ -13,4 +13,5 @@ public sealed record CatalogSnapshot(
     TimeSpan LoadDuration)
 {
     public bool IsWebsiteAvailable { get; init; } = true;
+    public bool IsDatabaseAvailable { get; init; } = true;
 }

@@ -20,7 +20,7 @@ public sealed class CatalogLoader(IAffaireReader affaireReader, IWebsiteGateway 
         var websiteTask = website.GetCatalogAsync(cancellationToken);
 
         var warnings = new List<string>();
-        var affaires = await TryGet(affairesTask, "Base de gestion indisponible", warnings) ?? [];
+        var affaires = await TryGet(affairesTask, "Base de gestion indisponible", warnings);
         var catalog = await TryGet(websiteTask, "Site indisponible", warnings);
         if (warnings.Count == 2)
         {
@@ -29,13 +29,14 @@ public sealed class CatalogLoader(IAffaireReader affaireReader, IWebsiteGateway 
 
         var projects = catalog?.Projects ?? [];
         return new CatalogSnapshot(
-            Combine(affaires, projects),
+            Combine(affaires ?? [], projects),
             catalog?.Types ?? [],
             catalog?.Materials ?? [],
             warnings,
             stopwatch.Elapsed)
         {
             IsWebsiteAvailable = catalog is not null,
+            IsDatabaseAvailable = affaires is not null,
         };
     }
 

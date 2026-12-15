@@ -4,42 +4,72 @@
              xmlns:aff="using:WebsiteContentManager.Domain.Affaires"
              x:Class="WebsiteContentManager.Desktop.Views.MatchingView"
              x:DataType="vm:MatchingViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.confidence">
+      <Setter Property="Background" Value="#FFF4E0" />
+    </Style>
+    <Style Selector="Border.confidence TextBlock">
+      <Setter Property="Foreground" Value="#A15C07" />
+    </Style>
+    <Style Selector="Border.confidence.certain">
+      <Setter Property="Background" Value="#E3F6EC" />
+    </Style>
+    <Style Selector="Border.confidence.certain TextBlock">
+      <Setter Property="Foreground" Value="#137A42" />
+    </Style>
+  </UserControl.Styles>
+
   <DockPanel>
     <Border DockPanel.Dock="Top" Classes="card">
-      <Grid ColumnDefinitions="*,Auto">
-        <StackPanel Spacing="4">
-          <TextBlock Classes="h1" Text="Relier les projets du site à leur affaire" />
-          <TextBlock Classes="muted" MaxWidth="900" HorizontalAlignment="Left"
-                     Text="Les projets repris de l'ancien site ne connaissent pas leur numéro d'affaire. Une affaire est proposée pour chacun ; les propositions sûres sont déjà cochées. Vérifiez, corrigez si besoin en cherchant une autre affaire, puis enregistrez. Une fois reliés, les projets se modifient depuis l'onglet Projets avec les données de l'affaire." />
-          <TextBlock Text="{Binding Message}" FontWeight="SemiBold" Margin="0,6,0,0"
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Classes="sectionIcon" VerticalAlignment="Top"><PathIcon Data="{StaticResource IconLink}" /></Border>
+        <StackPanel Grid.Column="1" Margin="14,0,24,0" Spacing="4">
+          <TextBlock Classes="cardTitle" Text="Relier les projets du site à leur affaire" />
+          <TextBlock Classes="muted" FontSize="13"
+                     Text="Les projets repris de l'ancien site ne connaissent pas leur numéro d'affaire. Une affaire est proposée pour chacun ; les propositions sûres sont déjà cochées. Vérifiez, corrigez si besoin en cherchant une autre affaire, puis enregistrez." />
+          <TextBlock Text="{Binding Message}" FontWeight="SemiBold" Margin="0,6,0,0" Foreground="#0369A1"
                      IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
           <Button Content="Cocher les propositions sûres" Command="{Binding CheckAllCertainCommand}" />
-          <Button Classes="accent" Content="Relier les projets cochés" Command="{Binding LinkCheckedCommand}" />
+          <Button Classes="accent" Command="{Binding LinkCheckedCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconLink}" />
+              <TextBlock Text="Relier les projets cochés" />
+            </StackPanel>
+          </Button>
         </StackPanel>
       </Grid>
     </Border>
-    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsLinking}" Margin="0,0,0,8" />
+    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsLinking}" Margin="0,0,0,12" />
 
-    <ListBox Classes="plain" ItemsSource="{Binding Rows}" Background="Transparent">
+    <ListBox Classes="plain" ItemsSource="{Binding Rows}">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="vm:MatchRowViewModel">
-          <Border Classes="card" Margin="0,0,0,8" Padding="14,10">
+          <Border Classes="card" Margin="0,0,14,10" Padding="18,14">
             <Grid ColumnDefinitions="Auto,2*,Auto,3*,Auto">
               <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding HasAffaire}" VerticalAlignment="Center" />
-              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0">
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0" Spacing="2">
+                <TextBlock Classes="overline" Text="PROJET DU SITE" />
                 <TextBlock Text="{Binding ProjectTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <TextBlock Classes="muted" Text="{Binding ProjectYear, StringFormat='Projet du site · {0}'}" />
+                <TextBlock Classes="muted" Text="{Binding ProjectYear}" />
               </StackPanel>
-              <TextBlock Grid.Column="2" Text="→" FontSize="18" VerticalAlignment="Center" Margin="12,0" />
+              <Border Grid.Column="2" Classes="sectionIcon" Width="30" Height="30" CornerRadius="15" Margin="12,0" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconChevronRight}" />
+              </Border>
               <StackPanel Grid.Column="3" Spacing="4">
+                <TextBlock Classes="overline" Text="AFFAIRE" />
                 <TextBlock Text="{Binding AffaireLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
                 <TextBlock Classes="muted" Text="{Binding Reason}" />
                 <TextBlock Classes="danger" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBox Watermark="Autre affaire : numéro, nom ou ville…" Text="{Binding SearchText}" MaxWidth="420" HorizontalAlignment="Left" />
-                <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedResult}" MaxHeight="180" MaxWidth="420"
-                         HorizontalAlignment="Left" IsVisible="{Binding HasSearchResults}">
+                <TextBox Classes="search" MinHeight="36" Watermark="Autre affaire : numéro, nom ou ville…" Text="{Binding SearchText}"
+                         MaxWidth="440" HorizontalAlignment="Left" Margin="0,4,0,0">
+                  <TextBox.InnerLeftContent>
+                    <PathIcon Data="{StaticResource IconSearch}" />
+                  </TextBox.InnerLeftContent>
+                </TextBox>
+                <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedResult}" MaxHeight="190" MaxWidth="440"
+                         HorizontalAlignment="Left" IsVisible="{Binding HasSearchResults}" CornerRadius="8">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="aff:Affaire">
                       <TextBlock Text="{Binding DisplayName}" />
@@ -47,7 +77,7 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
               </StackPanel>
-              <Border Grid.Column="4" Classes="pill" Background="#163D76" VerticalAlignment="Top">
+              <Border Grid.Column="4" Classes="pill confidence" Classes.certain="{Binding IsCertain}" VerticalAlignment="Top">
                 <TextBlock Text="{Binding ScoreLabel}" />
               </Border>
             </Grid>

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using WebsiteContentManager.Domain.Affaires;
 using WebsiteContentManager.Domain.Catalog;
 using WebsiteContentManager.Domain.Matching;
 
@@ -9,7 +10,8 @@ public sealed partial class CatalogRowViewModel : ObservableObject
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Code), nameof(Name), nameof(WebTitle), nameof(Year), nameof(Status),
-        nameof(StatusLabel), nameof(StatusOrder), nameof(Rating), nameof(RatingLabel), nameof(IsWithoutAffaire))]
+        nameof(StatusLabel), nameof(StatusOrder), nameof(Rating), nameof(RatingLabel), nameof(IsWithoutAffaire),
+        nameof(IsConception), nameof(KindLabel))]
     private CatalogEntry entry;
 
     /// <summary>Modifications en cours, pas encore publiées.</summary>
@@ -41,6 +43,15 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     public PresentabilityLevel Rating => Entry.Rating;
     public string RatingLabel => Rating.Label();
     public bool IsWithoutAffaire => Entry.IsUnlinkedProject;
+    public bool IsConception => Entry.Affaire?.Kind == AffaireKind.Conception;
+
+    /// <summary>Pastille de type : exécution, conception, ou projet du site seul.</summary>
+    public string KindLabel => Entry.Affaire?.Kind switch
+    {
+        AffaireKind.Execution => "EXE",
+        AffaireKind.Conception => "CONC",
+        _ => "WEB",
+    };
 
     /// <summary>Texte normalisé (sans accents) pour une recherche instantanée.</summary>
     public string SearchKey { get; private set; }
