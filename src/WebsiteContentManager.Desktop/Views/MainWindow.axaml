@@ -32,9 +32,9 @@
             <Ellipse Classes="dot" Classes.ok="{Binding IsDatabaseAvailable}" />
             <TextBlock Classes="muted" Text="Base de gestion" FontSize="12" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="9">
+          <StackPanel Orientation="Horizontal" Spacing="9" Background="Transparent" ToolTip.Tip="{Binding LiveDetails}">
             <Ellipse Classes="dot" Classes.ok="{Binding IsWebsiteAvailable}" />
-            <TextBlock Classes="muted" Text="Site web" FontSize="12" />
+            <TextBlock Classes="muted" Text="{Binding WebsiteLabel}" FontSize="12" />
           </StackPanel>
         </StackPanel>
 
@@ -87,7 +87,7 @@
                   <TextBlock Classes="pageTitle" Text="Projets" />
                   <TextBlock Classes="muted" Text="{Binding StatusText}" />
                 </StackPanel>
-                <Button Grid.Column="1" Classes="icon" Command="{Binding LoadCommand}" ToolTip.Tip="Actualiser (F5)" VerticalAlignment="Top">
+                <Button Grid.Column="1" Classes="icon" Command="{Binding LoadCommand}" ToolTip.Tip="Relire la base de gestion et le site (F5)" VerticalAlignment="Top">
                   <PathIcon Data="{StaticResource IconRefresh}" Width="18" Height="18" />
                 </Button>
               </Grid>

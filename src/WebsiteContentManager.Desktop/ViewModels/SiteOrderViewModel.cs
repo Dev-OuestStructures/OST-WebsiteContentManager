@@ -33,23 +33,30 @@ public sealed partial class SiteOrderViewModel(IWebsiteGateway website) : Observ
 
     public bool HasError => Error is not null;
 
+    /// <summary>Information sans gravité : l'ordre du site a changé pendant la préparation.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNotice))]
+    private string? notice;
+
+    public bool HasNotice => Notice is not null;
+
     /// <summary>Rang du projet en préparation (0 = premier) ; null s'il n'est pas sur le site.</summary>
     public int? PositionOf(string? slug) =>
         slug is not null && order.PositionOf(slug) is var position and >= 0 ? position : null;
 
-    /// <summary>Ordre lu sur le site ; les déplacements en cours sont gardés s'il n'a pas changé.</summary>
+    /// <summary>Ordre lu sur le site ; s'il a changé, les déplacements en cours y sont réappliqués.</summary>
     public void Load(IReadOnlyList<string> slugs)
     {
-        if (order.IsModified && slugs.SequenceEqual(order.Saved))
+        if (slugs.SequenceEqual(order.Saved))
         {
             return;
         }
 
-        // Ordre en préparation déjà en ligne : enregistré alors que la réponse s'était perdue.
-        var wasDropped = order.IsModified && !slugs.SequenceEqual(order.Current);
-        order = new ProjectOrder(slugs);
-        Error = wasDropped
-            ? "L'ordre a changé sur le site entre-temps : vos déplacements non enregistrés ont été abandonnés."
+        // Ordre en préparation déjà en ligne : enregistré, mais la réponse n'est pas (encore) arrivée.
+        order = slugs.SequenceEqual(order.Current) ? new ProjectOrder(slugs) : order.RebasedOn(slugs);
+        Error = null;
+        Notice = order.IsModified
+            ? "L'ordre a changé sur le site : vos déplacements ont été réappliqués sur ce nouvel ordre. Vérifiez-les avant d'enregistrer."
             : null;
         NotifyChanged();
     }
@@ -80,16 +87,25 @@ public sealed partial class SiteOrderViewModel(IWebsiteGateway website) : Observ
     [RelayCommand]
     private void DismissError() => Error = null;
 
+    [RelayCommand]
+    private void DismissNotice() => Notice = null;
+
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task SaveAsync()
     {
         IsSaving = true;
         Error = null;
+        Notice = null;
+        var saving = order;
         string[] sent = [.. order.Current];
         try
         {
-            await website.ReorderProjectsAsync(sent, order.Saved, CancellationToken.None);
-            order.MarkSaved(sent);
+            await website.ReorderProjectsAsync(sent, saving.Saved, CancellationToken.None);
+            // Remplacé pendant l'envoi : un ordre plus récent a déjà été relu sur le site.
+            if (ReferenceEquals(order, saving))
+            {
+                order.MarkSaved(sent);
+            }
         }
         catch (Exception exception)
         {
@@ -107,6 +123,7 @@ public sealed partial class SiteOrderViewModel(IWebsiteGateway website) : Observ
         if (changed)
         {
             Error = null;
+            Notice = null;
             NotifyChanged();
         }
 

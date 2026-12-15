@@ -23,10 +23,21 @@ public sealed partial class App : Avalonia.Application
             var viewModel = services.GetRequiredService<MainWindowViewModel>();
             window.DataContext = viewModel;
             desktop.MainWindow = window;
-            desktop.Exit += (_, _) => services?.Dispose();
-            _ = viewModel.LoadCommand.ExecuteAsync(null);
+            var closing = new CancellationTokenSource();
+            desktop.Exit += (_, _) =>
+            {
+                closing.Cancel();
+                services?.Dispose();
+            };
+            _ = StartAsync(viewModel, closing.Token);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static async Task StartAsync(MainWindowViewModel viewModel, CancellationToken closing)
+    {
+        await viewModel.LoadCommand.ExecuteAsync(null);
+        await viewModel.FollowWebsiteAsync(closing);
     }
 }

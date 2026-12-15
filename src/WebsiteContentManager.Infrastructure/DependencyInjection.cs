@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddSingleton<ReadOnlyConnectionFactory>();
         services.AddSingleton<IAffaireReader, MySqlAffaireReader>();
         services.AddHttpClient<IWebsiteGateway, WebsiteApiClient>(http => http.Timeout = TimeSpan.FromMinutes(2));
+        // Connexion gardée ouverte : le client surveille lui-même le silence du site.
+        services.AddHttpClient<IWebsiteEvents, WebsiteEventClient>(http => http.Timeout = Timeout.InfiniteTimeSpan);
         services.AddSingleton<IPhotoLibrary, NasPhotoLibrary>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
         services.AddTransient<IImageReader, DraftImageReader>();

@@ -23,8 +23,11 @@ public sealed record CatalogEntry
     public Affaire? Affaire { get; }
     public WebProject? Project { get; }
 
-    /// <summary>Identifiant stable : numéro d'affaire, sinon slug du projet.</summary>
-    public string Key => Affaire?.Code.Value ?? $"site:{Project!.Slug}";
+    /// <summary>
+    /// Identifiant stable et unique : affaire dans la base, sinon slug du projet.
+    /// Jamais le numéro d'affaire : la base contient des numéros en double.
+    /// </summary>
+    public string Key => Affaire is { } affaire ? $"{affaire.Kind}:{affaire.DatabaseId}" : $"site:{Project!.Slug}";
 
     public string DisplayName => Affaire?.DisplayName ?? Project!.Content.Title;
 
@@ -57,6 +60,38 @@ public sealed record CatalogEntry
             HasLocation: Affaire.Location is not null);
 
     public PresentabilityLevel Rating => Presentability.Evaluate(Facts);
+
+    /// <summary>
+    /// Retrouve une ligne dans un catalogue plus récent : d'abord par son projet,
+    /// qui a pu être renommé ou relié à une affaire, sinon par son affaire.
+    /// </summary>
+    public static CatalogEntry? FindSame(IEnumerable<CatalogEntry> entries, CatalogEntry entry)
+    {
+        CatalogEntry? sameKey = null;
+        CatalogEntry? sameProject = null;
+        foreach (var candidate in entries)
+        {
+            var isSameKey = candidate.Key == entry.Key;
+            if (entry.Project is { } project && candidate.Project?.IsSameProjectAs(project) == true)
+            {
+                if (isSameKey)
+                {
+                    return candidate;
+                }
+
+                // Deux affaires de même numéro partagent leur projet : la bonne peut venir ensuite.
+                sameProject ??= candidate;
+            }
+
+            if (isSameKey)
+            {
+                sameKey = candidate;
+            }
+        }
+
+        // Même adresse mais autre projet (supprimé puis recréé) : ce n'est pas la même ligne.
+        return sameProject ?? (entry.Affaire is null ? null : sameKey);
+    }
 
     public CatalogEntry WithProject(WebProject? project) => new(Affaire, project);
 }

@@ -2,7 +2,10 @@ namespace WebsiteContentManager.Infrastructure.Website;
 
 // Formes JSON de l'API du site (src/content-api/*.ts). Noms en camelCase côté JSON.
 
-internal sealed record CatalogDto(List<CategoryDto> Types, List<CategoryDto> Materials, List<ProjectDto> Projects);
+internal sealed record CatalogDto(List<CategoryDto> Types, List<CategoryDto> Materials, List<ProjectDto> Projects, string? Version = null);
+
+/// <summary>Événement « catalogue » du flux du site.</summary>
+internal sealed record CatalogChangedDto(string Version);
 
 internal sealed record CategoryDto(string Slug, string Label);
 
@@ -31,7 +34,8 @@ internal sealed record ProjectDto(
     string? AffaireCode,
     int Position,
     string Url,
-    ImageUrlsDto ImageUrls);
+    ImageUrlsDto ImageUrls,
+    int Id = 0);
 
 internal sealed record ProjectPayloadDto(
     string? Slug,

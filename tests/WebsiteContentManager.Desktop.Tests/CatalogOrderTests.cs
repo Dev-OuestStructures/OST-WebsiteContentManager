@@ -102,7 +102,7 @@ public sealed class CatalogOrderTests
     }
 
     [Fact]
-    public void Recharger_garde_les_deplacements_si_l_ordre_du_site_est_inchange()
+    public void Recharger_garde_les_deplacements_meme_si_l_ordre_du_site_a_change()
     {
         Drop("a", "b", after: true);
 
@@ -111,9 +111,26 @@ public sealed class CatalogOrderTests
         Assert.True(catalog.Order.IsModified);
 
         Load(Project("d", 0), Project("a", 1), Project("b", 2), Project("c", 3));
-        Assert.Equal("d,a,b,c,21-407", Shown());
-        Assert.False(catalog.Order.IsModified);
-        Assert.True(catalog.Order.HasError);
+        Assert.Equal("d,b,a,c,21-407", Shown());
+        Assert.True(catalog.Order.IsModified);
+        Assert.True(catalog.Order.HasNotice);
+        Assert.False(catalog.Order.HasError);
+    }
+
+    [Fact]
+    public void Recharger_garde_les_lignes_et_la_liste_affichee()
+    {
+        var list = catalog.VisibleRows;
+        var row = Row("b");
+        catalog.SelectedRow = row;
+
+        Load(Project("nouveau", 0), Project("a", 1), Project("b", 2), Project("d", 3));
+
+        Assert.Equal("nouveau,a,b,d,21-407", Shown());
+        // Mêmes objets : la liste à l'écran garde son défilement et sa sélection.
+        Assert.Same(list, catalog.VisibleRows);
+        Assert.Same(row, Row("b"));
+        Assert.Same(row, catalog.SelectedRow);
     }
 
     private void Load(params WebProject[] projects) => catalog.Load(

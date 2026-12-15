@@ -1,3 +1,5 @@
+using System.Net.Http.Headers;
+
 namespace WebsiteContentManager.Infrastructure.Website;
 
 /// <summary>Section « Website » de la configuration.</summary>
@@ -10,4 +12,17 @@ public sealed class WebsiteOptions
 
     /// <summary>Jeton de l'API de contenu (CONTENT_API_TOKEN du site ; secret : appsettings.Local.json).</summary>
     public string ApiToken { get; set; } = string.Empty;
+
+    /// <summary>Requête à l'API de contenu, avec son jeton.</summary>
+    internal HttpRequestMessage CreateApiRequest(HttpMethod method, string path, HttpContent? content = null)
+    {
+        if (string.IsNullOrWhiteSpace(ApiToken))
+        {
+            throw new InvalidOperationException("Jeton d'API absent : renseignez Website:ApiToken dans appsettings.Local.json.");
+        }
+
+        var request = new HttpRequestMessage(method, new Uri(BaseUrl, path)) { Content = content };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ApiToken);
+        return request;
+    }
 }

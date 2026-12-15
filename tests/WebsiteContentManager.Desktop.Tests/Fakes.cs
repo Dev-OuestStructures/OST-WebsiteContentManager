@@ -1,3 +1,4 @@
+using System.Threading.Channels;
 using WebsiteContentManager.Application.Abstractions;
 using WebsiteContentManager.Application.Editing;
 using WebsiteContentManager.Desktop.Services;
@@ -6,7 +7,7 @@ using WebsiteContentManager.Domain.Website;
 
 namespace WebsiteContentManager.Desktop.Tests;
 
-/// <summary>Site simulé : seul l'ordre des projets est utilisé par ces tests.</summary>
+/// <summary>Site simulé : catalogue en mémoire, ordre et dernier contenu enregistrés.</summary>
 internal sealed class FakeWebsite : IWebsiteGateway
 {
     public IReadOnlyList<string>? SavedOrder { get; private set; }
@@ -25,12 +26,24 @@ internal sealed class FakeWebsite : IWebsiteGateway
         return Task.CompletedTask;
     }
 
-    public Task<WebsiteCatalog> GetCatalogAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+    public WebsiteCatalog Catalog { get; set; } = new([], [], []);
+    public int CatalogReads { get; private set; }
+    public ProjectContent? LastContent { get; private set; }
+
+    public Task<WebsiteCatalog> GetCatalogAsync(CancellationToken cancellationToken)
+    {
+        CatalogReads++;
+        return Task.FromResult(Catalog);
+    }
 
     public Task<WebProject> CreateProjectAsync(ProjectContent content, AffaireCode? affaireCode, int position, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
-    public Task<WebProject> UpdateProjectAsync(string slug, ProjectContent content, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<WebProject> UpdateProjectAsync(string slug, ProjectContent content, CancellationToken cancellationToken)
+    {
+        LastContent = content;
+        return Task.FromResult(Catalog.Projects.Single(project => project.Slug == slug) with { Content = content });
+    }
 
     public Task<WebProject> LinkAffaireAsync(string slug, AffaireCode? affaireCode, CancellationToken cancellationToken) => throw new NotSupportedException();
 
@@ -39,6 +52,31 @@ internal sealed class FakeWebsite : IWebsiteGateway
     public Task DiscardImageAsync(ImageRef image, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<byte[]> DownloadImageAsync(ImageRef image, CancellationToken cancellationToken) => throw new NotSupportedException();
+}
+
+/// <summary>Annonces du site, envoyées à la demande du test.</summary>
+internal sealed class FakeWebsiteEvents : IWebsiteEvents
+{
+    private readonly Channel<string> versions = Channel.CreateUnbounded<string>();
+
+    public void Announce(string version) => versions.Writer.TryWrite(version);
+
+    public IAsyncEnumerable<string> ListenAsync(CancellationToken cancellationToken) => versions.Reader.ReadAllAsync(cancellationToken);
+}
+
+internal sealed class FakeAffaires : IAffaireReader
+{
+    public IReadOnlyList<Affaire> Affaires { get; set; } = [];
+
+    public Task<IReadOnlyList<Affaire>> ReadAllAsync(CancellationToken cancellationToken) => Task.FromResult(Affaires);
+}
+
+internal sealed class NoPhotos : IPhotoLibrary
+{
+    public string? FindPhotoFolder(Affaire affaire) => null;
+
+    public Task<IReadOnlyList<LocalPhoto>> FindPhotosAsync(Affaire affaire, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<LocalPhoto>>([]);
 }
 
 /// <summary>Aucune image : ces tests ne portent pas sur les aperçus.</summary>

@@ -9,7 +9,10 @@ internal static class ProjectMapper
     public static WebsiteCatalog ToDomain(CatalogDto dto, Uri baseUrl) => new(
         dto.Types.Select(ToDomain).ToList(),
         dto.Materials.Select(ToDomain).ToList(),
-        dto.Projects.Select(project => ToDomain(project, baseUrl)).ToList());
+        dto.Projects.Select(project => ToDomain(project, baseUrl)).ToList())
+    {
+        Version = dto.Version,
+    };
 
     public static WebProject ToDomain(ProjectDto dto, Uri baseUrl)
     {
@@ -39,7 +42,7 @@ internal static class ProjectMapper
             Location = dto.Location is null ? null : new GeoPoint(dto.Location.Lat, dto.Location.Lng),
         };
         AffaireCode.TryParse(dto.AffaireCode, out var code);
-        return new WebProject(dto.Slug, dto.Position, code, Absolute(dto.Url), content);
+        return new WebProject(dto.Slug, dto.Position, code, Absolute(dto.Url), content) { Id = dto.Id };
     }
 
     public static ProjectPayloadDto ToPayload(ProjectContent content, string? slug) => new(

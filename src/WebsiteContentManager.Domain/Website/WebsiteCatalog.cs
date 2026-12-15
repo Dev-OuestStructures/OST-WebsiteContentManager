@@ -4,4 +4,8 @@ namespace WebsiteContentManager.Domain.Website;
 public sealed record WebsiteCatalog(
     IReadOnlyList<Category> Types,
     IReadOnlyList<Category> Materials,
-    IReadOnlyList<WebProject> Projects);
+    IReadOnlyList<WebProject> Projects)
+{
+    /// <summary>Empreinte du catalogue, annoncée par le site à chaque changement ; null : site trop ancien.</summary>
+    public string? Version { get; init; }
+}

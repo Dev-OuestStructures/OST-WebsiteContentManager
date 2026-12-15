@@ -20,6 +20,7 @@ Application de bureau (Windows, .NET 10, Avalonia) qui remplace l'écran
 | Publier / modifier une fiche | Fiche de droite : visibilité, chantier en cours, année, titre (proposé), mission (par défaut), coût (depuis l'affaire), texte, images, partenaires, catégories, localisation ; **Ctrl+S** publie |
 | Images | Glisser-déposer, Parcourir…, photos du dossier de l'affaire sur le NAS, images déjà en ligne ; ★ = image principale (vignette et en-tête recadrés automatiquement) ; ordre par glisser-déposer ou flèches |
 | Relier les 349 projets repris de l'ancien site | Onglet « Rapprochement » : propositions automatiques (sûres pré-cochées), recherche d'une autre affaire, validation en lot |
+| Voir les changements faits sur le site | Automatique : ce qui change dans l'administration du site ou sur un autre poste apparaît sans actualiser (« Site web · en direct »). Le bouton Actualiser (F5) relit aussi la base de gestion |
 
 Les modifications non publiées restent en mémoire (pastille ● dans la liste,
 barre « Enregistrer l'ordre ») et une confirmation est demandée avant de quitter.
@@ -37,7 +38,7 @@ Desktop (Avalonia, MVVM) ──► Application (cas d'utilisation) ──► Dom
 | Projet | Contenu | Dépend de |
 | --- | --- | --- |
 | `WebsiteContentManager.Domain` | Affaire, partenaires, projet du site, note de présentation, rapprochement (`ProjectMatcher`) | rien |
-| `WebsiteContentManager.Application` | Chargement du catalogue, brouillons, publication (`ProjectPublisher`), rapprochement ; interfaces `IAffaireReader`, `IWebsiteGateway`, `IPhotoLibrary`, `IImageProcessor`, `IImageReader` | Domain |
+| `WebsiteContentManager.Application` | Chargement du catalogue, brouillons, publication (`ProjectPublisher`), rapprochement ; interfaces `IAffaireReader`, `IWebsiteGateway`, `IWebsiteEvents`, `IPhotoLibrary`, `IImageProcessor`, `IImageReader` | Domain |
 | `WebsiteContentManager.Infrastructure` | MySQL en lecture seule (`MySqlAffaireReader`, toutes les requêtes dans `AffaireSql.cs`), client de l'API du site, NAS, SkiaSharp | Application |
 | `WebsiteContentManager.Desktop` | Vues Avalonia, vues-modèles (CommunityToolkit.Mvvm), composition (`CompositionRoot.cs`) | Infrastructure |
 | `tests/*` | xUnit, un projet de tests par couche | la couche testée |
@@ -51,6 +52,13 @@ Points clés :
   l'ordre en préparation. L'application envoie les deux (`PUT /api/v1/projets/ordre`) ;
   si quelqu'un a changé l'ordre entre-temps, le site refuse (409) au lieu d'écraser.
   Nécessite un site à jour : sinon l'application l'indique à l'enregistrement.
+- **Synchronisation** : `WebsiteWatcher` écoute le flux SSE du site (`GET /api/v1/evenements`,
+  client `WebsiteEventClient`) et se reconnecte seul, en espaçant ses essais jusqu'à une minute.
+  Le site annonce la version de son catalogue ; l'application ne relit les projets que si elle
+  diffère, jamais la base. Nécessite un site à jour : sinon, F5 comme avant.
+- **Aucune saisie écrasée** : une fiche en cours dont le projet change sur le site demande
+  quelle version garder avant de pouvoir être enregistrée ; les déplacements en préparation sont
+  rejoués sur le nouvel ordre (`ProjectOrder.RebasedOn`) ; les rapprochements cochés restent.
 - **Glisser-déposer** : `Desktop/Behaviors/DragReorder`, commun à la liste et aux
   photos ; la vue-modèle décide par `IReorderHost`.
 - **Rien à moitié** : si l'enregistrement échoue, les images déjà envoyées

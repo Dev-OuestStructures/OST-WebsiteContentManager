@@ -6,4 +6,11 @@ namespace WebsiteContentManager.Domain.Website;
 /// <param name="Position">Rang dans la page Projets (0 = premier).</param>
 /// <param name="AffaireCode">Affaire reliée ; null : projet saisi à la main
 /// ou importé du site historique, pas encore rapproché.</param>
-public sealed record WebProject(string Slug, int Position, AffaireCode? AffaireCode, string PageUrl, ProjectContent Content);
+public sealed record WebProject(string Slug, int Position, AffaireCode? AffaireCode, string PageUrl, ProjectContent Content)
+{
+    /// <summary>Identifiant donné par le site : stable même si l'adresse (slug) change. 0 : inconnu.</summary>
+    public int Id { get; init; }
+
+    /// <summary>Même projet, même renommé ou relié à une affaire entre-temps.</summary>
+    public bool IsSameProjectAs(WebProject other) => Id > 0 && other.Id > 0 ? Id == other.Id : Slug == other.Slug;
+}

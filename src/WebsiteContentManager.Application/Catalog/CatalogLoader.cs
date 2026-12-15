@@ -19,26 +19,34 @@ public sealed class CatalogLoader(IAffaireReader affaireReader, IWebsiteGateway 
         var affairesTask = affaireReader.ReadAllAsync(cancellationToken);
         var websiteTask = website.GetCatalogAsync(cancellationToken);
 
-        var warnings = new List<string>();
-        var affaires = await TryGet(affairesTask, "Base de gestion indisponible", warnings);
-        var catalog = await TryGet(websiteTask, "Site indisponible", warnings);
-        if (warnings.Count == 2)
+        var (affaires, databaseWarning) = await TryGet(affairesTask, "Base de gestion indisponible");
+        var (catalog, websiteWarning) = await TryGet(websiteTask, "Site indisponible");
+        if (databaseWarning is not null && websiteWarning is not null)
         {
-            throw new CatalogUnavailableException(warnings);
+            throw new CatalogUnavailableException([databaseWarning, websiteWarning]);
         }
 
-        var projects = catalog?.Projects ?? [];
-        return new CatalogSnapshot(
-            Combine(affaires ?? [], projects),
-            catalog?.Types ?? [],
-            catalog?.Materials ?? [],
-            warnings,
-            stopwatch.Elapsed)
+        return Snapshot(affaires ?? [], catalog ?? new WebsiteCatalog([], [], []), stopwatch) with
         {
-            IsWebsiteAvailable = catalog is not null,
-            IsDatabaseAvailable = affaires is not null,
+            DatabaseWarning = databaseWarning,
+            WebsiteWarning = websiteWarning,
         };
     }
+
+    /// <summary>Relit seulement le site : les affaires de <paramref name="current"/> sont gardées.</summary>
+    public async Task<CatalogSnapshot> RefreshWebsiteAsync(CatalogSnapshot current, CancellationToken cancellationToken)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var catalog = await website.GetCatalogAsync(cancellationToken);
+        var affaires = current.Entries.Select(entry => entry.Affaire).OfType<Affaire>().ToList();
+        return Snapshot(affaires, catalog, stopwatch) with { DatabaseWarning = current.DatabaseWarning };
+    }
+
+    private static CatalogSnapshot Snapshot(IReadOnlyList<Affaire> affaires, WebsiteCatalog catalog, Stopwatch stopwatch) =>
+        new(Combine(affaires, catalog.Projects), catalog.Types, catalog.Materials, stopwatch.Elapsed)
+        {
+            WebsiteVersion = catalog.Version,
+        };
 
     internal static IReadOnlyList<CatalogEntry> Combine(IReadOnlyList<Affaire> affaires, IReadOnlyList<WebProject> projects)
     {
@@ -56,17 +64,16 @@ public sealed class CatalogLoader(IAffaireReader affaireReader, IWebsiteGateway 
         return entries;
     }
 
-    private static async Task<T?> TryGet<T>(Task<T> task, string label, List<string> warnings)
+    private static async Task<(T? Result, string? Warning)> TryGet<T>(Task<T> task, string label)
         where T : class
     {
         try
         {
-            return await task.ConfigureAwait(false);
+            return (await task.ConfigureAwait(false), null);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            warnings.Add($"{label} : {exception.Message}");
-            return null;
+            return (null, $"{label} : {exception.Message}");
         }
     }
 }

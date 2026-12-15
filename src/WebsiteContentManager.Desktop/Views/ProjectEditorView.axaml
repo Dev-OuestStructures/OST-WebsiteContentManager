@@ -89,6 +89,19 @@
           <ProgressBar Minimum="0" Maximum="100" Value="{Binding PublishPercent}" Height="6" CornerRadius="3" />
         </StackPanel>
         <!-- Messages hors de la zone qui défile : visibles où que l'on soit dans la fiche -->
+        <Border Classes="banner warning" IsVisible="{Binding HasConflict}">
+          <DockPanel>
+            <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />
+            <StackPanel Spacing="10">
+              <TextBlock Text="{Binding ConflictMessage}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="{Binding AcceptWebsiteLabel}" Command="{Binding ResetCommand}" ToolTip.Tip="Vos modifications non enregistrées seront perdues" />
+                <Button Content="Garder ma version" Command="{Binding KeepMineCommand}" IsVisible="{Binding !IsGone}"
+                        ToolTip.Tip="L'enregistrement remplacera la version du site" />
+              </StackPanel>
+            </StackPanel>
+          </DockPanel>
+        </Border>
         <Border Classes="banner error" IsVisible="{Binding HasErrors}">
           <DockPanel>
             <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />

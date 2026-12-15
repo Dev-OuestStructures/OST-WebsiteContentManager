@@ -125,6 +125,13 @@
             <TextBlock Classes="danger" Text="{Binding Order.Error}" />
           </DockPanel>
         </Border>
+        <Border Classes="banner warning" IsVisible="{Binding Order.HasNotice}">
+          <DockPanel>
+            <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />
+            <Button DockPanel.Dock="Right" Classes="ghost" Content="Fermer" Command="{Binding Order.DismissNoticeCommand}" VerticalAlignment="Top" />
+            <TextBlock Text="{Binding Order.Notice}" TextWrapping="Wrap" />
+          </DockPanel>
+        </Border>
         <Border Classes="actionBar" IsVisible="{Binding Order.IsModified}">
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto">

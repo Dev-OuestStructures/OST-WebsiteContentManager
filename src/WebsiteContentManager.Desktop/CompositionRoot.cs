@@ -29,6 +29,7 @@ internal static class CompositionRoot
         services.AddInfrastructure(configuration);
 
         services.AddSingleton<CatalogLoader>();
+        services.AddSingleton<WebsiteWatcher>();
         services.AddSingleton<ProjectPublisher>();
         services.AddSingleton<MatchingService>();
 

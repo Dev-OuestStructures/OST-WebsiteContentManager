@@ -14,10 +14,12 @@ namespace WebsiteContentManager.Desktop.ViewModels;
 public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
 {
     private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(150);
+    /// <summary>Au-delà, remplacer la liste affichée est plus rapide que l'ajuster ligne par ligne.</summary>
+    private const int MaxRowAdjustments = 20;
 
     private readonly ImagePreviewLoader previews;
     private readonly IUserInteraction userInteraction;
-    private IReadOnlyList<CatalogRowViewModel> allRows = [];
+    private List<CatalogRowViewModel> allRows = [];
     private CancellationTokenSource? pendingSearch;
     /// <summary>Dernière ligne choisie : retrouvée quand un filtre la fait réapparaître.</summary>
     private CatalogRowViewModel? lastSelected;
@@ -75,12 +77,17 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         ? $"{allRows.Count:N0} lignes"
         : $"{VisibleRows.Count:N0} sur {allRows.Count:N0}";
 
+    /// <summary>
+    /// Charge ou met à jour la liste. Les lignes déjà connues sont gardées :
+    /// sélection, défilement et vignettes ne bougent pas.
+    /// </summary>
     /// <param name="isWebsiteAvailable">Faux : site en panne, l'ordre connu et les déplacements en cours sont gardés.</param>
     public void Load(IReadOnlyList<CatalogEntry> entries, bool isWebsiteAvailable)
     {
-        var selectedKey = SelectedRow?.Key;
-        allRows = entries.Select(entry => new CatalogRowViewModel(entry, previews)).ToList();
-        lastSelected = null;
+        var selectedEntry = SelectedRow?.Entry;
+        var lastEntry = lastSelected?.Entry;
+        var known = allRows.ToDictionary(row => row.Key);
+        allRows = entries.Select(entry => Reuse(known, entry)).ToList();
         if (isWebsiteAvailable)
         {
             Order.Load(entries
@@ -88,15 +95,32 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
                 .OfType<Domain.Website.WebProject>()
                 .OrderBy(project => project.Position)
                 .Select(project => project.Slug)
+                // Un projet relié à un numéro en double dans la base apparaît sur deux lignes.
+                .Distinct()
                 .ToList());
         }
 
         RefreshPositions();
         ApplyFilter();
-        SelectedRow = selectedKey is null ? null : Find(selectedKey);
+        SelectedRow = FindSame(selectedEntry);
+        lastSelected = SelectedRow ?? FindSame(lastEntry);
     }
 
     public CatalogRowViewModel? Find(string key) => allRows.FirstOrDefault(row => row.Key == key);
+
+    private CatalogRowViewModel? FindSame(CatalogEntry? entry) =>
+        entry is not null && CatalogEntry.FindSame(allRows.Select(row => row.Entry), entry) is { } found ? Find(found.Key) : null;
+
+    private CatalogRowViewModel Reuse(Dictionary<string, CatalogRowViewModel> known, CatalogEntry entry)
+    {
+        if (!known.TryGetValue(entry.Key, out var row))
+        {
+            return new CatalogRowViewModel(entry, previews);
+        }
+
+        row.Entry = entry;
+        return row;
+    }
 
     /// <summary>Recalcule les compteurs des pastilles et la liste visible.</summary>
     public void ApplyFilter()
@@ -107,12 +131,7 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         }
 
         var selected = SelectedRow ?? lastSelected;
-        var wanted = ComputeVisibleRows();
-        if (!VisibleRows.SequenceEqual(wanted))
-        {
-            // Liste inchangée (fiche publiée…) : elle garde son défilement.
-            VisibleRows = new ObservableCollection<CatalogRowViewModel>(wanted);
-        }
+        UpdateVisibleRows(ComputeVisibleRows());
 
         if (selected is not null && VisibleRows.Contains(selected))
         {
@@ -130,13 +149,13 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         CriteriaChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private IReadOnlyList<CatalogRowViewModel> ComputeVisibleRows()
+    private List<CatalogRowViewModel> ComputeVisibleRows()
     {
         var words = TextNormalizer.Normalize(SearchText).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var rows = allRows
             .Where(SelectedFilter.Matches)
             .Where(row => words.All(word => row.SearchKey.Contains(word, StringComparison.Ordinal)));
-        return SelectedSort.Apply(rows, IsDescending);
+        return [.. SelectedSort.Apply(rows, IsDescending)];
     }
 
     partial void OnSelectedRowChanged(CatalogRowViewModel? value) => lastSelected = value ?? lastSelected;
@@ -269,7 +288,9 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         NotifyMoveCommands();
         if (IsSiteOrder)
         {
-            SyncVisibleRows(ComputeVisibleRows());
+            var selected = SelectedRow;
+            UpdateVisibleRows(ComputeVisibleRows());
+            SelectedRow = selected;
         }
     }
 
@@ -282,26 +303,39 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     }
 
     /// <summary>
-    /// Applique le nouvel ordre. Quand une seule ligne a bougé, elle est
-    /// déplacée dans la liste affichée, qui garde ainsi son défilement.
+    /// Affiche ces lignes. Pour quelques lignes ajoutées, retirées, ou une
+    /// seule déplacée, la liste affichée est ajustée et garde son défilement.
     /// </summary>
-    private void SyncVisibleRows(IReadOnlyList<CatalogRowViewModel> wanted)
+    private void UpdateVisibleRows(List<CatalogRowViewModel> wanted)
     {
         if (VisibleRows.SequenceEqual(wanted))
         {
             return;
         }
 
-        var selected = SelectedRow;
-        if (!TryMoveSingleRow(wanted))
+        if (!TryAddAndRemoveRows(wanted) || !(VisibleRows.SequenceEqual(wanted) || TryMoveSingleRow(wanted)))
         {
             VisibleRows = new ObservableCollection<CatalogRowViewModel>(wanted);
         }
-
-        SelectedRow = selected;
     }
 
-    private bool TryMoveSingleRow(IReadOnlyList<CatalogRowViewModel> wanted)
+    private bool TryAddAndRemoveRows(List<CatalogRowViewModel> wanted)
+    {
+        var shown = VisibleRows.ToHashSet();
+        var kept = wanted.ToHashSet();
+        var removed = VisibleRows.Where(row => !kept.Contains(row)).ToList();
+        var added = wanted.Index().Where(item => !shown.Contains(item.Item)).ToList();
+        if (removed.Count + added.Count > MaxRowAdjustments)
+        {
+            return false;
+        }
+
+        removed.ForEach(row => VisibleRows.Remove(row));
+        added.ForEach(item => VisibleRows.Insert(Math.Min(item.Index, VisibleRows.Count), item.Item));
+        return true;
+    }
+
+    private bool TryMoveSingleRow(List<CatalogRowViewModel> wanted)
     {
         if (wanted.Count != VisibleRows.Count)
         {

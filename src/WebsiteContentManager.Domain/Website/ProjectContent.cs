@@ -30,6 +30,24 @@ public sealed record ProjectContent
     /// <summary>Images visibles sur la fiche : la galerie, ou à défaut la vignette.</summary>
     public int ImageCount => Math.Max(Gallery.Count, 1);
 
+    /// <summary>Contenu identique, listes comprises (l'égalité des records compare les listes par référence).</summary>
+    public bool HasSameContentAs(ProjectContent other) =>
+        this with
+        {
+            Gallery = other.Gallery,
+            Types = other.Types,
+            Materials = other.Materials,
+            Architects = other.Architects,
+            Owners = other.Owners,
+            Contractors = other.Contractors,
+        } == other
+        && Gallery.SequenceEqual(other.Gallery)
+        && Types.SequenceEqual(other.Types)
+        && Materials.SequenceEqual(other.Materials)
+        && Architects.SequenceEqual(other.Architects)
+        && Owners.SequenceEqual(other.Owners)
+        && Contractors.SequenceEqual(other.Contractors);
+
     public IReadOnlyList<string> PartnersOf(PartnerRole role) => role switch
     {
         PartnerRole.Architect => Architects,

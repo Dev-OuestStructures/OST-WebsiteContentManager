@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WebsiteContentManager.Application.Catalog;
 using WebsiteContentManager.Desktop.Services;
+using WebsiteContentManager.Domain.Catalog;
 using WebsiteContentManager.Domain.Website;
 
 namespace WebsiteContentManager.Desktop.ViewModels;
@@ -14,22 +15,27 @@ namespace WebsiteContentManager.Desktop.ViewModels;
 public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly CatalogLoader loader;
+    private readonly WebsiteWatcher watcher;
     private readonly EditorFactory editorFactory;
     private readonly IUserInteraction userInteraction;
     /// <summary>Fiches modifiées et pas encore publiées, par clé de ligne.</summary>
     private readonly Dictionary<string, ProjectEditorViewModel> pendingEditors = [];
     private IReadOnlyList<Category> types = [];
     private IReadOnlyList<Category> materials = [];
-    private string? editorKey;
+    private CatalogSnapshot? snapshot;
+    /// <summary>Un chargement à la fois : complet (F5) ou demandé par le site.</summary>
+    private readonly SemaphoreSlim loading = new(1, 1);
 
     public MainWindowViewModel(
         CatalogLoader loader,
+        WebsiteWatcher watcher,
         EditorFactory editorFactory,
         CatalogViewModel catalog,
         MatchingViewModel matching,
         IUserInteraction userInteraction)
     {
         this.loader = loader;
+        this.watcher = watcher;
         this.editorFactory = editorFactory;
         this.userInteraction = userInteraction;
         Catalog = catalog;
@@ -68,6 +74,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool isWebsiteAvailable = true;
 
+    /// <summary>Les changements du site arrivent d'eux-mêmes dans l'application.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WebsiteLabel))]
+    private bool isLive;
+
+    [ObservableProperty]
+    private string liveDetails = "Connexion au suivi des changements du site…";
+
+    public string WebsiteLabel => IsLive ? "Site web · en direct" : "Site web";
+
     public bool HasWarnings => Warnings.Count > 0;
     public bool HasPendingChanges => Catalog.Order.IsModified || pendingEditors.Values.Any(editor => editor.IsDirty);
 
@@ -80,26 +96,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task LoadAsync()
     {
         IsLoading = true;
-        StatusText = "Chargement des affaires et du site…";
+        await loading.WaitAsync();
         try
         {
-            var snapshot = await loader.LoadAsync(CancellationToken.None);
-            types = snapshot.Types;
-            materials = snapshot.Materials;
-            Warnings = snapshot.Warnings;
-            IsWebsiteAvailable = snapshot.IsWebsiteAvailable;
-            IsDatabaseAvailable = snapshot.IsDatabaseAvailable;
-            if (Editor is { IsDirty: false })
-            {
-                // Fiche sans modification : recréée à partir des données fraîches.
-                Editor = null;
-                editorKey = null;
-            }
-
-            Catalog.Load(snapshot.Entries, snapshot.IsWebsiteAvailable);
-            MarkPendingRows();
-            Matching.Load(snapshot);
-            StatusText = Summary(snapshot);
+            StatusText = "Chargement des affaires et du site…";
+            Apply(await loader.LoadAsync(CancellationToken.None));
         }
         catch (Exception exception)
         {
@@ -110,7 +111,95 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         finally
         {
+            loading.Release();
             IsLoading = false;
+        }
+    }
+
+    /// <summary>Reporte les changements du site au fil de l'eau, jusqu'à la fermeture.</summary>
+    public Task FollowWebsiteAsync(CancellationToken cancellationToken) => watcher.RunAsync(
+        version => RefreshWebsiteAsync(version, cancellationToken),
+        interruption =>
+        {
+            IsLive = interruption is null;
+            LiveDetails = interruption is null
+                ? "Les changements faits sur le site apparaissent ici automatiquement."
+                : $"Suivi automatique interrompu : {interruption}. Nouvel essai en cours ; F5 pour actualiser.";
+        },
+        cancellationToken);
+
+    /// <summary>Le site annonce cette version : relu seulement si ce n'est pas celle affichée.</summary>
+    private async Task RefreshWebsiteAsync(string version, CancellationToken cancellationToken)
+    {
+        await loading.WaitAsync(cancellationToken);
+        try
+        {
+            if (snapshot?.WebsiteVersion != version)
+            {
+                Apply(snapshot is null
+                    ? await loader.LoadAsync(cancellationToken)
+                    : await loader.RefreshWebsiteAsync(snapshot, cancellationToken));
+            }
+        }
+        finally
+        {
+            loading.Release();
+        }
+    }
+
+    private void Apply(CatalogSnapshot loaded)
+    {
+        snapshot = loaded;
+        types = loaded.Types;
+        materials = loaded.Materials;
+        Warnings = loaded.Warnings;
+        IsWebsiteAvailable = loaded.IsWebsiteAvailable;
+        IsDatabaseAvailable = loaded.IsDatabaseAvailable;
+        // Fiches d'abord : la liste rouvre ensuite celle de la ligne choisie.
+        UpdateEditors(loaded);
+        Catalog.Load(loaded.Entries, loaded.IsWebsiteAvailable);
+        MarkPendingRows();
+        if (Editor is null && Catalog.SelectedRow is { } row)
+        {
+            Editor = EditorFor(row);
+        }
+
+        Matching.Load(loaded);
+        StatusText = Summary(loaded);
+    }
+
+    private void UpdateEditors(CatalogSnapshot loaded)
+    {
+        if (!loaded.IsWebsiteAvailable)
+        {
+            // Site en panne : projets inconnus, et non supprimés. Les saisies en cours restent telles quelles.
+            Editor = Editor is { IsDirty: true } ? Editor : null;
+            return;
+        }
+
+        var editors = pendingEditors.Values.ToHashSet();
+        if (Editor is not null)
+        {
+            editors.Add(Editor);
+        }
+
+        foreach (var editor in editors)
+        {
+            var fresh = CatalogEntry.FindSame(loaded.Entries, editor.Entry);
+            if (fresh is null && !editor.IsDirty)
+            {
+                Editor = null;
+                continue;
+            }
+
+            editor.UpdateFromWebsite(fresh, types, materials);
+        }
+
+        // Un projet renommé ou relié à une affaire a changé de ligne.
+        pendingEditors.Clear();
+        foreach (var editor in editors.Where(editor => editor.IsDirty))
+        {
+            pendingEditors[editor.Entry.Key] = editor;
         }
     }
 
@@ -139,10 +228,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             "Quitter sans enregistrer");
     }
 
-    private static string Summary(CatalogSnapshot snapshot)
+    private static string Summary(CatalogSnapshot loaded)
     {
-        var affaires = snapshot.Entries.Count(e => e.Affaire is not null);
-        var projects = snapshot.Entries.Count(e => e.Project is not null);
+        var affaires = loaded.Entries.Count(e => e.Affaire is not null);
+        var projects = loaded.Entries.Select(e => e.Project?.Slug).OfType<string>().Distinct().Count();
         return $"{affaires:N0} affaires · {projects:N0} projets sur le site";
     }
 
@@ -152,13 +241,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (args.PropertyName == nameof(CatalogViewModel.SelectedRow) && Catalog.SelectedRow is { } row)
         {
             Editor = EditorFor(row);
-            editorKey = row.Key;
         }
     }
 
     private ProjectEditorViewModel EditorFor(CatalogRowViewModel row)
     {
-        if (Editor is { } current && editorKey == row.Key)
+        if (Editor is { } current && current.Entry.Key == row.Key)
         {
             return current;
         }
@@ -173,15 +261,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             if (args.PropertyName == nameof(ProjectEditorViewModel.IsDirty))
             {
-                TrackDirtyState(row.Key, editor);
+                TrackDirtyState(editor);
             }
         };
-        editor.PublishedToWebsite += (_, project) => OnPublished(row.Key, editor);
+        editor.PublishedToWebsite += (_, _) => OnPublished(editor);
+        editor.Abandoned += (_, _) => Editor = Editor == editor ? null : Editor;
         return editor;
     }
 
-    private void TrackDirtyState(string key, ProjectEditorViewModel editor)
+    private void TrackDirtyState(ProjectEditorViewModel editor)
     {
+        var key = editor.Entry.Key;
         if (editor.IsDirty)
         {
             pendingEditors[key] = editor;
@@ -199,9 +289,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(HasPendingChanges));
     }
 
-    private void OnPublished(string key, ProjectEditorViewModel editor)
+    private void OnPublished(ProjectEditorViewModel editor)
     {
-        if (Catalog.Find(key) is { } row)
+        if (Catalog.Find(editor.Entry.Key) is { } row)
         {
             row.Entry = editor.Entry;
         }
@@ -217,12 +307,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void MarkPendingRows()
     {
-        foreach (var (key, editor) in pendingEditors)
+        foreach (var row in Catalog.AllRows)
         {
-            if (Catalog.Find(key) is { } row)
-            {
-                row.IsModified = editor.IsDirty;
-            }
+            row.IsModified = pendingEditors.ContainsKey(row.Key);
         }
     }
 }

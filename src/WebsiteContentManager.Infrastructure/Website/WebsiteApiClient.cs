@@ -86,17 +86,8 @@ internal sealed class WebsiteApiClient(HttpClient http, WebsiteOptions options) 
                ?? throw new WebsiteApiException(response.StatusCode, "Réponse vide du site.");
     }
 
-    private HttpRequestMessage ApiRequest(HttpMethod method, string path, HttpContent? content)
-    {
-        if (string.IsNullOrWhiteSpace(options.ApiToken))
-        {
-            throw new InvalidOperationException("Jeton d'API absent : renseignez Website:ApiToken dans appsettings.Local.json.");
-        }
-
-        var request = new HttpRequestMessage(method, new Uri(options.BaseUrl, path)) { Content = content };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.ApiToken);
-        return request;
-    }
+    private HttpRequestMessage ApiRequest(HttpMethod method, string path, HttpContent? content) =>
+        options.CreateApiRequest(method, path, content);
 
     private static async Task EnsureSuccess(HttpResponseMessage response, CancellationToken cancellationToken)
     {

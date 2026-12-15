@@ -85,6 +85,34 @@ public sealed class ProjectOrderTests
     }
 
     [Fact]
+    public void Les_deplacements_sont_rejoues_sur_le_nouvel_ordre_du_site()
+    {
+        var order = Order();
+        order.MoveNextTo("d", "b", after: false);
+        order.MoveTo("c", 0);
+
+        // Entre-temps sur le site : « nouveau » ajouté en tête, « a » descendu en dernier.
+        var rebased = order.RebasedOn(["nouveau", "b", "c", "d", "a"]);
+
+        Assert.Equal("nouveau,b,c,d,a", string.Join(',', rebased.Saved));
+        // « d » suit « a », son voisin d'arrivée ; « c » était placé en tête.
+        Assert.Equal("c,nouveau,b,a,d", string.Join(',', rebased.Current));
+        Assert.Equal(2, rebased.PendingMoves);
+    }
+
+    [Fact]
+    public void Un_deplacement_de_projet_supprime_est_ignore()
+    {
+        var order = Order();
+        order.MoveTo("d", 0);
+
+        var rebased = order.RebasedOn(["a", "b", "c"]);
+
+        Assert.Equal("a,b,c", string.Join(',', rebased.Current));
+        Assert.False(rebased.IsModified);
+    }
+
+    [Fact]
     public void Enregistrer_fait_de_l_ordre_envoye_la_reference()
     {
         var order = Order();

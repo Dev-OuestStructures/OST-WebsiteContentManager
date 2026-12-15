@@ -19,6 +19,16 @@ public sealed record EditorServices(
     ImagePreviewLoader Previews,
     IUserInteraction UserInteraction);
 
+/// <summary>Ce qui est arrivé sur le site à une fiche en cours de modification.</summary>
+public enum WebsiteConflict
+{
+    None,
+    /// <summary>Contenu modifié par quelqu'un d'autre.</summary>
+    Modified,
+    /// <summary>Projet supprimé du site.</summary>
+    Removed,
+}
+
 /// <summary>
 /// Fiche d'une affaire / d'un projet : tout le contenu du site modifiable
 /// au même endroit, avec la note de présentation recalculée en direct.
@@ -29,8 +39,8 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };
 
     private readonly EditorServices services;
-    private readonly IReadOnlyList<Category> typeCategories;
-    private readonly IReadOnlyList<Category> materialCategories;
+    private IReadOnlyList<Category> typeCategories;
+    private IReadOnlyList<Category> materialCategories;
     private ProjectDraft initialDraft = null!;
     private bool isLoadingDraft;
 
@@ -49,6 +59,9 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     /// <summary>Projet enregistré sur le site (création ou mise à jour).</summary>
     public event EventHandler<WebProject>? PublishedToWebsite;
+
+    /// <summary>Fiche d'un projet qui n'existe plus : à fermer.</summary>
+    public event EventHandler? Abandoned;
 
     #region En-tête
 
@@ -240,6 +253,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         CoverTile = null;
         RebuildChoices(draft);
         Errors = [];
+        Conflict = WebsiteConflict.None;
         isLoadingDraft = false;
         IsDirty = false;
         UpdateQuality();
@@ -309,7 +323,8 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     #region Publication
 
-    private bool CanPublish() => IsDirty && !IsPublishing;
+    /// <summary>Jamais avant d'avoir choisi entre sa version et celle du site.</summary>
+    private bool CanPublish() => IsDirty && !IsPublishing && !HasConflict;
 
     [RelayCommand(CanExecute = nameof(CanPublish))]
     private async Task PublishAsync()
@@ -351,8 +366,118 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     private bool CanReset() => IsDirty;
 
+    /// <summary>Revient au contenu du site, éventuellement modifié entre-temps.</summary>
     [RelayCommand(CanExecute = nameof(CanReset))]
-    private void Reset() => LoadDraft(initialDraft);
+    private void Reset()
+    {
+        if (IsGone)
+        {
+            IsDirty = false;
+            Abandoned?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        LoadDraft(initialDraft);
+    }
+
+    #endregion
+
+    #region Changements venus du site
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasConflict), nameof(ConflictMessage), nameof(IsGone), nameof(AcceptWebsiteLabel))]
+    [NotifyCanExecuteChangedFor(nameof(PublishCommand), nameof(KeepMineCommand))]
+    private WebsiteConflict conflict;
+
+    public bool HasConflict => Conflict != WebsiteConflict.None;
+
+    /// <summary>Projet supprimé, sans affaire pour le recréer : la fiche ne peut plus être enregistrée.</summary>
+    public bool IsGone => Conflict == WebsiteConflict.Removed && Entry.Project is not null;
+
+    public string AcceptWebsiteLabel => IsGone ? "Fermer la fiche" : "Prendre la version du site";
+
+    public string? ConflictMessage => Conflict switch
+    {
+        WebsiteConflict.Modified => "Cette fiche a été modifiée sur le site pendant que vous la modifiiez. Choisissez la version à garder avant d'enregistrer.",
+        WebsiteConflict.Removed when IsGone => "Ce projet a été supprimé du site : vos modifications ne peuvent plus être enregistrées.",
+        WebsiteConflict.Removed => "Ce projet a été supprimé du site pendant que vous le modifiiez. Vous pouvez garder vos textes pour le publier à nouveau.",
+        _ => null,
+    };
+
+    /// <summary>
+    /// Données relues sur le site. Sans modification en cours, la fiche les
+    /// affiche ; sinon, rien n'est remplacé sans l'accord de l'utilisateur.
+    /// </summary>
+    /// <param name="fresh">null : le projet n'est plus sur le site.</param>
+    public void UpdateFromWebsite(CatalogEntry? fresh, IReadOnlyList<Category> types, IReadOnlyList<Category> materials)
+    {
+        if (IsPublishing)
+        {
+            // La réponse à l'enregistrement en cours apportera le contenu à jour.
+            return;
+        }
+
+        if (fresh is null)
+        {
+            Conflict = WebsiteConflict.Removed;
+            return;
+        }
+
+        var wasOnWebsite = IsOnWebsite;
+        var hasSameContent = Entry.Project is { } before && fresh.Project is { } after
+            ? before.Content.HasSameContentAs(after.Content)
+            : wasOnWebsite == (fresh.Project is not null);
+        var hasSameAffaire = ReferenceEquals(Entry.Affaire, fresh.Affaire);
+        var hasSameCategories = typeCategories.SequenceEqual(types) && materialCategories.SequenceEqual(materials);
+        typeCategories = types;
+        materialCategories = materials;
+        Entry = fresh;
+        if (hasSameContent && hasSameAffaire && hasSameCategories)
+        {
+            return;
+        }
+
+        var websiteDraft = DraftFactory.Create(fresh);
+        if (!IsDirty)
+        {
+            LoadDraft(websiteDraft);
+            return;
+        }
+
+        initialDraft = websiteDraft;
+        if (!hasSameCategories)
+        {
+            isLoadingDraft = true;
+            RebuildChoices(BuildDraft());
+            isLoadingDraft = false;
+        }
+
+        if (!hasSameContent)
+        {
+            Conflict = wasOnWebsite && !IsOnWebsite ? WebsiteConflict.Removed : WebsiteConflict.Modified;
+            OnPropertyChanged(nameof(ShowCurrentCover));
+            UpdateQuality();
+            _ = LoadCurrentCoverAsync();
+        }
+    }
+
+    private bool CanKeepMine() => HasConflict && !IsGone;
+
+    /// <summary>Garde la saisie : le prochain enregistrement remplacera la version du site.</summary>
+    [RelayCommand(CanExecute = nameof(CanKeepMine))]
+    private void KeepMine()
+    {
+        // Photos retirées du site entre-temps : leurs fichiers ont pu y être supprimés.
+        var online = Entry.Project is { } project
+            ? project.Content.Gallery.Append(project.Content.Thumbnail).Append(project.Content.Hero).Select(image => image?.Ref).ToHashSet()
+            : [];
+        foreach (var tile in Gallery.Where(tile => tile.Image is DraftImage.Online { Image.Ref: var reference } && !online.Contains(reference)).ToList())
+        {
+            Remove(tile);
+        }
+
+        Conflict = WebsiteConflict.None;
+    }
 
     #endregion
 

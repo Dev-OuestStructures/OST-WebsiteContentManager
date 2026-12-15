@@ -35,17 +35,43 @@ public sealed partial class MatchingViewModel(MatchingService matching) : Observ
 
     public void Load(CatalogSnapshot snapshot)
     {
+        var previouslyFree = freeAffaires;
         freeAffaires = snapshot.Entries.Where(e => e.Affaire is not null && e.Project is null).Select(e => e.Affaire!).ToList();
-        var proposals = matching.Propose(snapshot).ToDictionary(p => p.Project.Slug);
-
-        Rows.Clear();
-        foreach (var project in snapshot.Entries.Where(e => e.Affaire is null).Select(e => e.Project!).OrderBy(p => p.Position))
+        var projects = snapshot.Entries.Where(e => e.Affaire is null).Select(e => e.Project!).OrderBy(p => p.Position).ToList();
+        if (Rows.Select(row => row.Project).SequenceEqual(projects, SameProject.Instance)
+            && freeAffaires.Select(affaire => affaire.Code).SequenceEqual(previouslyFree.Select(affaire => affaire.Code)))
         {
-            Rows.Add(new MatchRowViewModel(project, proposals.GetValueOrDefault(project.Slug), Search));
+            // Rien de neuf à rapprocher : les cases cochées et les recherches en cours restent.
+            return;
+        }
+
+        var proposals = matching.Propose(snapshot).ToDictionary(p => p.Project.Slug);
+        var known = Rows.Where(row => row.HasAffaire && IsStillPossible(row)).ToDictionary(row => row.Project.Slug);
+        Rows.Clear();
+        foreach (var project in projects)
+        {
+            Rows.Add(known.TryGetValue(project.Slug, out var row) && SameProject.Instance.Equals(row.Project, project)
+                ? row
+                : new MatchRowViewModel(project, proposals.GetValueOrDefault(project.Slug), Search));
         }
 
         Message = Rows.Count == 0 ? "Tous les projets du site sont reliés à une affaire." : null;
         NotifyCounts();
+    }
+
+    /// <summary>L'affaire choisie n'a pas été prise par un autre projet entre-temps.</summary>
+    private bool IsStillPossible(MatchRowViewModel row) =>
+        freeAffaires.Any(free => free.Code == row.Affaire?.Code);
+
+    /// <summary>Projet inchangé pour le rapprochement (le rang sur le site ne compte pas).</summary>
+    private sealed class SameProject : EqualityComparer<WebProject>
+    {
+        public static readonly SameProject Instance = new();
+
+        public override bool Equals(WebProject? x, WebProject? y) =>
+            x is not null && y is not null && x.Slug == y.Slug && x.Content.HasSameContentAs(y.Content);
+
+        public override int GetHashCode(WebProject project) => project.Slug.GetHashCode(StringComparison.Ordinal);
     }
 
     private void NotifyCounts()

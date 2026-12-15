@@ -6,10 +6,16 @@ namespace WebsiteContentManager.Domain.Website;
 /// </summary>
 public sealed class ProjectOrder
 {
-    private readonly Stack<string[]> history = new();
+    private readonly Stack<Move> history = new();
     private List<string> saved;
     private List<string> current;
     private Dictionary<string, int> positions = [];
+
+    /// <summary>Déplacement annulable, et rejouable sur un autre ordre grâce à ses voisins d'arrivée.</summary>
+    /// <param name="Before">Ordre avant le déplacement.</param>
+    /// <param name="Previous">Projet placé juste avant ; null : arrivé en premier.</param>
+    /// <param name="Next">Projet placé juste après ; null : arrivé en dernier.</param>
+    private sealed record Move(IReadOnlyList<string> Before, string Slug, string? Previous, string? Next);
 
     public ProjectOrder(IEnumerable<string> slugs)
     {
@@ -44,9 +50,10 @@ public sealed class ProjectOrder
             return false;
         }
 
-        history.Push([.. current]);
+        string[] before = [.. current];
         current.RemoveAt(from);
         current.Insert(to, slug);
+        history.Push(new Move(before, slug, current.ElementAtOrDefault(to - 1), current.ElementAtOrDefault(to + 1)));
         AfterChange();
         return true;
     }
@@ -71,12 +78,12 @@ public sealed class ProjectOrder
     /// <summary>Annule le dernier déplacement.</summary>
     public bool Undo()
     {
-        if (!history.TryPop(out var previous))
+        if (!history.TryPop(out var move))
         {
             return false;
         }
 
-        current = [.. previous];
+        current = [.. move.Before];
         IndexPositions();
         return true;
     }
@@ -105,12 +112,47 @@ public sealed class ProjectOrder
             return;
         }
 
-        var previous = history.Reverse().Select(order => Inserted(order, slug, position)).ToList();
+        var moves = history.Reverse().Select(move => move with { Before = Inserted(move.Before, slug, position) }).ToList();
         history.Clear();
-        previous.ForEach(order => history.Push([.. order]));
+        moves.ForEach(history.Push);
         saved = Inserted(saved, slug, position);
         current = Inserted(current, slug, position);
         IndexPositions();
+    }
+
+    /// <summary>
+    /// L'ordre a changé sur le site : même préparation, rejouée sur ce nouvel
+    /// ordre. Chaque projet retrouve ses voisins ; un projet supprimé est ignoré.
+    /// </summary>
+    public ProjectOrder RebasedOn(IEnumerable<string> slugs)
+    {
+        var rebased = new ProjectOrder(slugs);
+        foreach (var move in history.Reverse())
+        {
+            rebased.Replay(move);
+        }
+
+        return rebased;
+    }
+
+    private void Replay(Move move)
+    {
+        if (move.Previous is null)
+        {
+            MoveTo(move.Slug, 0);
+        }
+        else if (move.Next is null)
+        {
+            MoveTo(move.Slug, Count - 1);
+        }
+        else if (PositionOf(move.Previous) >= 0)
+        {
+            MoveNextTo(move.Slug, move.Previous, after: true);
+        }
+        else
+        {
+            MoveNextTo(move.Slug, move.Next, after: false);
+        }
     }
 
     private static List<string> Inserted(IEnumerable<string> order, string slug, int position)
