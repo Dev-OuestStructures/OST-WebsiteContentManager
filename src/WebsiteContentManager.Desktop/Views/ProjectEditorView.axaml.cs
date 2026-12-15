@@ -1,54 +1,76 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using WebsiteContentManager.Desktop.ViewModels;
 
 namespace WebsiteContentManager.Desktop.Views;
 
 public sealed partial class ProjectEditorView : UserControl
 {
-    /// <summary>Largeur à partir de laquelle les réglages passent dans une colonne à droite.</summary>
-    private const double TwoColumnsWidth = 860;
+    private const int ImagesSection = 1;
 
-    private bool? hasTwoColumns;
+    /// <summary>Part de la hauteur donnée à la photo en tête, entre deux limites.</summary>
+    private const double HeroRatio = 0.24;
+    private const double MinHeroHeight = 96;
+    private const double MaxHeroHeight = 260;
+
+    private ProjectEditorViewModel? editor;
 
     public ProjectEditorView()
     {
         InitializeComponent();
-        ArrangeColumns(twoColumns: false);
-        SizeChanged += (_, e) => ArrangeColumns(e.NewSize.Width >= TwoColumnsWidth);
-        // La vue est réutilisée d'une fiche à l'autre : chaque fiche s'ouvre en haut.
-        DataContextChanged += (_, _) => Scroller.ScrollToHome();
-        ImagesCard.AddHandler(DragDrop.DragOverEvent, OnDragOver);
-        ImagesCard.AddHandler(DragDrop.DragLeaveEvent, (_, _) => HighlightDropZone(false));
-        ImagesCard.AddHandler(DragDrop.DropEvent, OnDrop);
+        SizeChanged += (_, _) => ArrangeHero();
+        DataContextChanged += (_, _) => OnEditorChanged();
+        // Les photos se déposent n'importe où sur la fiche.
+        AddHandler(DragDrop.DragOverEvent, OnDragOver);
+        AddHandler(DragDrop.DragLeaveEvent, (_, _) => HighlightDropZone(false));
+        AddHandler(DragDrop.DropEvent, OnDrop);
     }
 
-    /// <summary>
-    /// Deux colonnes : textes et images à gauche, réglages et classement à droite.
-    /// Une colonne : réglages, textes et images, puis classement.
-    /// </summary>
-    private void ArrangeColumns(bool twoColumns)
+    /// <summary>La vue est réutilisée d'une fiche à l'autre : même onglet, mais en haut de page.</summary>
+    private void OnEditorChanged()
     {
-        if (hasTwoColumns == twoColumns)
+        if (editor is not null)
         {
-            return;
+            editor.PropertyChanged -= OnEditorPropertyChanged;
         }
 
-        hasTwoColumns = twoColumns;
-        Body.ColumnDefinitions = new ColumnDefinitions(twoColumns ? "*,340" : "*");
-        Body.RowDefinitions = new RowDefinitions(twoColumns ? "Auto" : "Auto,Auto");
-        Grid.SetColumn(SideColumn, twoColumns ? 1 : 0);
-        Grid.SetRow(MainColumn, twoColumns ? 0 : 1);
+        editor = DataContext as ProjectEditorViewModel;
+        if (editor is not null)
+        {
+            editor.PropertyChanged += OnEditorPropertyChanged;
+        }
 
-        (Classification.Parent as Panel)?.Children.Remove(Classification);
-        (twoColumns ? SideColumn : MainColumn).Children.Add(Classification);
+        ArrangeHero();
+        foreach (var scroller in Sections.GetVisualDescendants().OfType<ScrollViewer>().Where(scroller => scroller.Classes.Contains("section")))
+        {
+            scroller.ScrollToHome();
+        }
     }
+
+    private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ProjectEditorViewModel.HasCover))
+        {
+            ArrangeHero();
+        }
+    }
+
+    /// <summary>Grande photo si la fenêtre le permet ; simple bandeau quand il n'y en a pas.</summary>
+    private void ArrangeHero() => Hero.Height = editor?.HasCover == true
+        ? Math.Clamp(Bounds.Height * HeroRatio, MinHeroHeight, MaxHeroHeight)
+        : MinHeroHeight;
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
         var hasFiles = e.Data.Contains(DataFormats.Files);
         e.DragEffects = hasFiles ? DragDropEffects.Copy : DragDropEffects.None;
+        if (hasFiles)
+        {
+            Sections.SelectedIndex = ImagesSection;
+        }
+
         HighlightDropZone(hasFiles);
     }
 
@@ -57,7 +79,7 @@ public sealed partial class ProjectEditorView : UserControl
     {
         HighlightDropZone(false);
         var paths = e.Data.GetFiles()?.Select(item => item.TryGetLocalPath()).OfType<string>().ToList() ?? [];
-        if (DataContext is ProjectEditorViewModel editor && paths.Count > 0)
+        if (editor is not null && paths.Count > 0)
         {
             editor.AddLocalImages(paths);
         }

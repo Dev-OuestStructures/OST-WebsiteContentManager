@@ -6,53 +6,57 @@
         x:DataType="vm:MainWindowViewModel"
         Title="Ouest Structures · Contenu du site web"
         Width="1600" Height="940" MinWidth="1150" MinHeight="660"
+        Icon="/Assets/logo.ico"
         WindowStartupLocation="CenterScreen">
   <Window.KeyBindings>
     <KeyBinding Gesture="F5" Command="{Binding LoadCommand}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding Editor.PublishCommand, FallbackValue={x:Null}}" />
   </Window.KeyBindings>
 
-  <Grid ColumnDefinitions="236,*">
+  <Grid ColumnDefinitions="60,*">
     <!-- ===== Menu latéral ===== -->
-    <Border Classes="sidebar">
+    <Border Classes="rail">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="11" Margin="4,0,0,28">
-          <Border Classes="logo">
-            <TextBlock Text="OS" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="Ouest Structures" FontWeight="Bold" />
-            <TextBlock Classes="muted" Text="Contenu du site" FontSize="12" />
-          </StackPanel>
-        </StackPanel>
+        <Border DockPanel.Dock="Top" Classes="logo" ToolTip.Tip="Ouest Structures · Contenu du site web">
+          <Image Source="/Assets/logo.png" Width="32" Height="32" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        </Border>
 
-        <!-- État des connexions -->
-        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="12,0,0,0">
-          <StackPanel Orientation="Horizontal" Spacing="9" ToolTip.Tip="Les affaires sont lues dans la base, jamais modifiées.">
-            <Ellipse Classes="dot" Classes.ok="{Binding IsDatabaseAvailable}" />
-            <TextBlock Classes="muted" Text="Base de gestion" FontSize="12" />
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="9" Background="Transparent" ToolTip.Tip="{Binding LiveDetails}">
-            <Ellipse Classes="dot" Classes.ok="{Binding IsWebsiteAvailable}" />
-            <TextBlock Classes="muted" Text="{Binding WebsiteLabel}" FontSize="12" />
-          </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Spacing="2">
+          <ToggleButton Classes="icon" IsChecked="{Binding Appearance.IsDark}" HorizontalAlignment="Center" Margin="0,0,0,6"
+                        ToolTip.Tip="Affichage clair ou sombre" AutomationProperties.Name="Affichage sombre">
+            <Panel>
+              <PathIcon Data="{StaticResource IconMoon}" IsVisible="{Binding !Appearance.IsDark}" />
+              <PathIcon Data="{StaticResource IconSun}" IsVisible="{Binding Appearance.IsDark}" />
+            </Panel>
+          </ToggleButton>
+          <!-- État des connexions -->
+          <Border Classes="connection" Classes.ok="{Binding IsDatabaseAvailable}" Classes.lost="{Binding !IsDatabaseAvailable}"
+                  ToolTip.Tip="{Binding DatabaseDetails}" AutomationProperties.Name="{Binding DatabaseDetails}">
+            <Panel>
+              <PathIcon Data="{StaticResource IconDatabase}" />
+              <Ellipse />
+            </Panel>
+          </Border>
+          <Border Classes="connection" Classes.ok="{Binding IsLive}" Classes.lost="{Binding !IsWebsiteAvailable}"
+                  ToolTip.Tip="{Binding WebsiteDetails}" AutomationProperties.Name="{Binding WebsiteDetails}">
+            <Panel>
+              <PathIcon Data="{StaticResource IconGlobe}" />
+              <Ellipse />
+            </Panel>
+          </Border>
         </StackPanel>
 
         <ListBox Classes="nav" SelectedIndex="{Binding SelectedTab}">
-          <ListBoxItem>
-            <Grid ColumnDefinitions="Auto,*">
-              <PathIcon Data="{StaticResource IconProjects}" />
-              <TextBlock Grid.Column="1" Text="Projets" Margin="12,0" VerticalAlignment="Center" />
-            </Grid>
+          <ListBoxItem ToolTip.Tip="Projets" AutomationProperties.Name="Projets">
+            <PathIcon Data="{StaticResource IconProjects}" />
           </ListBoxItem>
-          <ListBoxItem>
-            <Grid ColumnDefinitions="Auto,*,Auto">
+          <ListBoxItem ToolTip.Tip="Rapprochement : relier les projets du site à leur affaire" AutomationProperties.Name="Rapprochement">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
               <PathIcon Data="{StaticResource IconLink}" />
-              <TextBlock Grid.Column="1" Text="Rapprochement" Margin="12,0" VerticalAlignment="Center" />
-              <Border Grid.Column="2" Classes="navBadge" IsVisible="{Binding Matching.HasPending}" ToolTip.Tip="Projets du site à relier à leur affaire">
+              <Border Classes="navBadge" IsVisible="{Binding Matching.HasPending}">
                 <TextBlock Text="{Binding Matching.PendingCount}" />
               </Border>
-            </Grid>
+            </StackPanel>
           </ListBoxItem>
         </ListBox>
       </DockPanel>
@@ -77,30 +81,29 @@
         <!-- Projets : liste à gauche, fiche à droite -->
         <Grid IsVisible="{Binding IsProjectsSection}">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="500" MinWidth="400" MaxWidth="760" />
+            <ColumnDefinition Width="420" MinWidth="360" MaxWidth="700" />
             <ColumnDefinition Width="*" MinWidth="440" />
           </Grid.ColumnDefinitions>
           <Border Classes="listPane">
             <DockPanel>
-              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="20,18,14,14">
-                <StackPanel Spacing="2">
-                  <TextBlock Classes="pageTitle" Text="Projets" />
-                  <TextBlock Classes="muted" Text="{Binding StatusText}" />
-                </StackPanel>
-                <Button Grid.Column="1" Classes="icon" Command="{Binding LoadCommand}" ToolTip.Tip="Relire la base de gestion et le site (F5)" VerticalAlignment="Top">
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="18,14,12,10">
+                <TextBlock Classes="pageTitle" Text="Projets" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusDetails}"
+                           VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,4,0,0" />
+                <Button Grid.Column="2" Classes="icon" Command="{Binding LoadCommand}" ToolTip.Tip="Relire la base de gestion et le site (F5)">
                   <PathIcon Data="{StaticResource IconRefresh}" Width="18" Height="18" />
                 </Button>
               </Grid>
               <Panel>
                 <views:CatalogView x:Name="CatalogPanel" DataContext="{Binding Catalog}" />
-                <ProgressBar Classes="thin" IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Top" Margin="20,-8,20,0" />
+                <ProgressBar Classes="thin" IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Top" Margin="18,-7,18,0" />
               </Panel>
             </DockPanel>
           </Border>
           <GridSplitter Grid.Column="0" HorizontalAlignment="Right" Width="6" MinWidth="6" Margin="0,0,-3,0" ZIndex="1"
                         Background="Transparent" ResizeDirection="Columns" ResizeBehavior="CurrentAndNext" />
 
-          <Panel Grid.Column="1">
+          <Panel Grid.Column="1" Background="{DynamicResource CardBrush}">
             <!-- État vide -->
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
                         IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNull}}">

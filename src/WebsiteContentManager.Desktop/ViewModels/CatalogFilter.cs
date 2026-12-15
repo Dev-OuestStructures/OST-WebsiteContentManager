@@ -3,7 +3,7 @@ using WebsiteContentManager.Domain.Catalog;
 
 namespace WebsiteContentManager.Desktop.ViewModels;
 
-/// <summary>Filtres rapides de la liste (pastilles au-dessus du tableau).</summary>
+/// <summary>Filtres de la liste.</summary>
 public enum CatalogFilter
 {
     All,
@@ -15,8 +15,9 @@ public enum CatalogFilter
     Modified,
 }
 
-/// <summary>Pastille de filtre : libellé et nombre de lignes concernées.</summary>
-public sealed partial class FilterOption(CatalogFilter filter, string label, string tooltip) : ObservableObject
+/// <summary>Choix de filtre : libellé et nombre de lignes concernées.</summary>
+/// <param name="isQuick">Toujours proposé au-dessus de la liste ; les autres sont dans le menu « Filtrer et trier ».</param>
+public sealed partial class FilterOption(CatalogFilter filter, string label, string tooltip, bool isQuick = false) : ObservableObject
 {
     public CatalogFilter Filter { get; } = filter;
     public string Label { get; } = label;
@@ -24,6 +25,13 @@ public sealed partial class FilterOption(CatalogFilter filter, string label, str
 
     [ObservableProperty]
     private int count;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShown))]
+    private bool isActive;
+
+    /// <summary>Affiché au-dessus de la liste : les filtres courants, et celui en cours.</summary>
+    public bool IsShown => isQuick || IsActive;
 
     public bool Matches(CatalogRowViewModel row) => Filter switch
     {
@@ -38,9 +46,9 @@ public sealed partial class FilterOption(CatalogFilter filter, string label, str
 
     public static IReadOnlyList<FilterOption> CreateAll() =>
     [
-        new(CatalogFilter.All, "Tout", "Toutes les affaires et tous les projets du site"),
-        new(CatalogFilter.Online, "En ligne", "Projets visibles sur le site"),
-        new(CatalogFilter.ToImprove, "À améliorer", "En ligne avec une présentation moyenne ou moins"),
+        new(CatalogFilter.All, "Tout", "Toutes les affaires et tous les projets du site", isQuick: true),
+        new(CatalogFilter.Online, "En ligne", "Projets visibles sur le site", isQuick: true),
+        new(CatalogFilter.ToImprove, "À améliorer", "En ligne avec une présentation moyenne ou moins", isQuick: true),
         new(CatalogFilter.Hidden, "Masqués", "Projets présents sur le site mais masqués"),
         new(CatalogFilter.NotOnWebsite, "Pas sur le site", "Affaires jamais publiées"),
         new(CatalogFilter.WithoutAffaire, "Sans affaire", "Projets du site pas encore reliés à une affaire"),

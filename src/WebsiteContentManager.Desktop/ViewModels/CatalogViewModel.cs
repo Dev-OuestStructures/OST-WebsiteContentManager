@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WebsiteContentManager.Desktop.Services;
@@ -32,6 +33,7 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         Order.Changed += (_, _) => OnOrderChanged();
         Filters = new ObservableCollection<FilterOption>(FilterOption.CreateAll());
         selectedFilter = Filters[0];
+        selectedFilter.IsActive = true;
         selectedSort = SortOptions[0];
     }
 
@@ -49,14 +51,15 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     private ObservableCollection<CatalogRowViewModel> visibleRows = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSearchText))]
+    [NotifyPropertyChangedFor(nameof(HasSearchText), nameof(HasCriteria))]
     private string searchText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCriteria))]
     private FilterOption selectedFilter;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSiteOrder))]
+    [NotifyPropertyChangedFor(nameof(IsSiteOrder), nameof(HasCriteria), nameof(Summary))]
     private SortOption selectedSort;
 
     [ObservableProperty]
@@ -73,9 +76,19 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     /// <summary>Aucun résultat pour la recherche et le filtre choisis.</summary>
     public bool IsEmpty => allRows.Count > 0 && VisibleRows.Count == 0;
     public int TotalCount => allRows.Count;
-    public string Summary => VisibleRows.Count == allRows.Count
-        ? $"{allRows.Count:N0} lignes"
-        : $"{VisibleRows.Count:N0} sur {allRows.Count:N0}";
+    /// <summary>La liste n'est pas dans son état habituel (tout, dans l'ordre du site).</summary>
+    public bool HasCriteria => HasSearchText || SelectedFilter != Filters[0] || !IsSiteOrder;
+
+    public string Summary
+    {
+        get
+        {
+            var count = VisibleRows.Count == allRows.Count
+                ? $"{allRows.Count:N0} lignes"
+                : $"{VisibleRows.Count:N0} sur {allRows.Count:N0}";
+            return IsSiteOrder ? count : $"{count}, tri : {SelectedSort.Label.ToLower(CultureInfo.CurrentCulture)}";
+        }
+    }
 
     /// <summary>
     /// Charge ou met à jour la liste. Les lignes déjà connues sont gardées :
@@ -122,14 +135,19 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         return row;
     }
 
-    /// <summary>Recalcule les compteurs des pastilles et la liste visible.</summary>
-    public void ApplyFilter()
+    /// <summary>Recalcule les compteurs des filtres, sans toucher à la liste affichée.</summary>
+    public void RefreshCounts()
     {
         foreach (var filter in Filters)
         {
             filter.Count = allRows.Count(filter.Matches);
         }
+    }
 
+    /// <summary>Recalcule les compteurs des filtres et la liste visible.</summary>
+    public void ApplyFilter()
+    {
+        RefreshCounts();
         var selected = SelectedRow ?? lastSelected;
         UpdateVisibleRows(ComputeVisibleRows());
 
@@ -160,7 +178,15 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
 
     partial void OnSelectedRowChanged(CatalogRowViewModel? value) => lastSelected = value ?? lastSelected;
 
-    partial void OnSelectedFilterChanged(FilterOption value) => ApplyCriteria();
+    partial void OnSelectedFilterChanged(FilterOption value)
+    {
+        foreach (var filter in Filters)
+        {
+            filter.IsActive = filter == value;
+        }
+
+        ApplyCriteria();
+    }
 
     partial void OnSelectedSortChanged(SortOption value)
     {
@@ -194,12 +220,13 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     [RelayCommand]
     private void ClearSearch() => SearchText = string.Empty;
 
-    /// <summary>Depuis l'écran « aucun résultat » : recherche et filtre remis à zéro.</summary>
+    /// <summary>Recherche, filtre et tri remis à zéro.</summary>
     [RelayCommand]
     private void ShowAll()
     {
         SearchText = string.Empty;
         SelectedFilter = Filters[0];
+        SelectedSort = SortOptions[0];
     }
 
     private bool CanOpenOnWebsite() => SelectedRow?.IsOnWebsite == true;

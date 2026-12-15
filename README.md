@@ -14,15 +14,16 @@ Application de bureau (Windows, .NET 10, Avalonia) qui remplace l'écran
 
 | Besoin | Écran |
 | --- | --- |
-| Retrouver une affaire ou un projet | Liste de gauche : recherche instantanée (numéro, nom, ville, titre, année), pastilles de filtre avec compteurs (En ligne, À améliorer, Masqués, Pas sur le site, Sans affaire, Modifiés), tri (ordre du site, numéro, nom, année, présentation) |
+| Retrouver une affaire ou un projet | Liste de gauche : recherche instantanée (numéro, nom, ville, titre, année), filtres courants au-dessus de la liste (Tout, En ligne, À améliorer) ; le bouton « Filtrer et trier » donne les autres (Masqués, Pas sur le site, Sans affaire, Modifiés), les compteurs et le tri (ordre du site, numéro, nom, année, présentation) |
 | Choisir l'ordre des projets sur le site | Tri « Ordre du site » : glisser une ligne, Alt+↑ / Alt+↓, ou clic droit (premier, dernier, position précise). Les déplacements s'annulent un par un (Ctrl+Z) et ne sont en ligne qu'après « Enregistrer l'ordre » |
-| Juger la qualité d'une fiche | Pastille « Présentation » (même règle qu'OST-Gestion) et liste de ce qui manque, recalculées à chaque saisie |
-| Publier / modifier une fiche | Fiche de droite : visibilité, chantier en cours, année, titre (proposé), mission (par défaut), coût (depuis l'affaire), texte, images, partenaires, catégories, localisation ; **Ctrl+S** publie |
-| Images | Glisser-déposer, Parcourir…, photos du dossier de l'affaire sur le NAS, images déjà en ligne ; ★ = image principale (vignette et en-tête recadrés automatiquement) ; ordre par glisser-déposer ou flèches |
+| Juger la qualité d'une fiche | Point de couleur dans la liste (libellé au survol) ; dans la fiche, « Présentation … » ouvre la liste de ce qui manque, recalculée à chaque saisie (même règle qu'OST-Gestion) |
+| Publier / modifier une fiche | Fiche de droite : image principale et visibilité en tête, puis cinq onglets (Textes, Images, Partenaires, Catégories, Lieu). La barre du bas, toujours visible, compte et nomme ce qui a changé ; **Ctrl+S** publie |
+| Images | Glisser-déposer n'importe où sur la fiche, Parcourir…, photos du dossier de l'affaire sur le NAS, images déjà en ligne ; ★ = image principale (vignette et en-tête recadrés automatiquement) ; ordre par glisser-déposer ou flèches |
 | Relier les 349 projets repris de l'ancien site | Onglet « Rapprochement » : propositions automatiques (sûres pré-cochées), recherche d'une autre affaire, validation en lot |
-| Voir les changements faits sur le site | Automatique : ce qui change dans l'administration du site ou sur un autre poste apparaît sans actualiser (« Site web · en direct »). Le bouton Actualiser (F5) relit aussi la base de gestion |
+| Voir les changements faits sur le site | Automatique : ce qui change dans l'administration du site ou sur un autre poste apparaît sans actualiser (globe au point vert en bas du menu, « Site web · en direct » au survol). Le bouton Actualiser (F5) relit aussi la base de gestion |
+| Travailler en clair ou en sombre | Lune / soleil en bas du menu ; choix propre à chaque poste, gardé dans `%LOCALAPPDATA%\Ouest Structures\WebsiteContentManager\affichage.json` |
 
-Les modifications non publiées restent en mémoire (pastille ● dans la liste,
+Les modifications non publiées restent en mémoire (crayon dans la liste,
 barre « Enregistrer l'ordre ») et une confirmation est demandée avant de quitter.
 
 ## Architecture
@@ -61,6 +62,9 @@ Points clés :
   rejoués sur le nouvel ordre (`ProjectOrder.RebasedOn`) ; les rapprochements cochés restent.
 - **Glisser-déposer** : `Desktop/Behaviors/DragReorder`, commun à la liste et aux
   photos ; la vue-modèle décide par `IReorderHost`.
+- **Couleurs** : toutes dans `Desktop/Styles/Palette.axaml`, en clair et en sombre, avec les
+  teintes de l'administration du site. Les vues utilisent `DynamicResource` ; un état métier
+  (qualité, en ligne…) devient une classe de style par `Behaviors/StateClass`.
 - **Rien à moitié** : si l'enregistrement échoue, les images déjà envoyées
   sont retirées du site.
 

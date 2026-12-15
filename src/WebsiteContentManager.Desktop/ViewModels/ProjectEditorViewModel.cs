@@ -69,7 +69,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Heading), nameof(AffaireCode), nameof(HasAffaire), nameof(IsOnWebsite),
-        nameof(PageUrl), nameof(PublishLabel), nameof(WebsiteStateLabel), nameof(Status), nameof(KindLabel), nameof(Subtitle), nameof(HeaderTitle))]
+        nameof(PageUrl), nameof(PublishLabel), nameof(WebsiteStateLabel), nameof(Status), nameof(KindLabel), nameof(Subtitle), nameof(HeaderTitle), nameof(HasCover))]
     private CatalogEntry entry;
 
     public string Heading => Entry.Affaire?.DisplayName ?? Entry.Project!.Content.Title;
@@ -146,14 +146,18 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     /// <summary>Nouvelle image principale ; null : celle déjà en ligne est conservée.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasNewCover), nameof(ShowCurrentCover))]
+    [NotifyPropertyChangedFor(nameof(HasNewCover), nameof(HasCover))]
     private ImageTileViewModel? coverTile;
 
+    /// <summary>Image principale, en grand en tête de la fiche.</summary>
     [ObservableProperty]
-    private Bitmap? currentCoverPreview;
+    private Bitmap? coverPhoto;
+
+    /// <summary>Image affichée (ou en cours de chargement) en tête de la fiche.</summary>
+    private DraftImage? shownCover;
 
     public bool HasNewCover => CoverTile is not null;
-    public bool ShowCurrentCover => CoverTile is null && IsOnWebsite;
+    public bool HasCover => HasNewCover || IsOnWebsite;
 
     #endregion
 
@@ -172,11 +176,25 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     /// <summary>Jauge de la carte « Qualité » : un cinquième par niveau.</summary>
     public int RatingPercent => (int)Rating * 100 / (int)PresentabilityLevel.Excellente;
 
-    public string RatingLabel => Rating.Label();
+    public string RatingLabel => $"Présentation {Rating.Label().ToLowerInvariant()}";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PublishCommand), nameof(ResetCommand))]
     private bool isDirty;
+
+    /// <summary>Rubriques modifiées depuis la version du site.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ChangesLabel), nameof(ChangesDetails))]
+    private IReadOnlyList<string> changes = [];
+
+    public string ChangesLabel => Changes.Count switch
+    {
+        0 => "Aucune modification",
+        1 => "1 modification",
+        var count => $"{count} modifications",
+    };
+
+    public string? ChangesDetails => Changes.Count == 0 ? null : string.Join(", ", Changes);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasErrors))]
@@ -258,9 +276,10 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         Errors = [];
         Conflict = WebsiteConflict.None;
         isLoadingDraft = false;
+        Changes = [];
         IsDirty = false;
         UpdateQuality();
-        _ = LoadCurrentCoverAsync();
+        _ = LoadCoverPhotoAsync();
     }
 
     private void RebuildChoices(ProjectDraft draft)
@@ -287,11 +306,22 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         }
     }
 
-    private async Task LoadCurrentCoverAsync()
+    private async Task LoadCoverPhotoAsync()
     {
-        CurrentCoverPreview = Entry.Project is { } project
-            ? await services.Previews.LoadAsync(new DraftImage.Online(project.Content.Thumbnail))
-            : null;
+        var current = Entry.Project is { Content: var content } ? new DraftImage.Online(content.Hero ?? content.Thumbnail) : null;
+        var cover = CoverTile?.Image ?? current;
+        if (cover == shownCover)
+        {
+            return;
+        }
+
+        shownCover = cover;
+        CoverPhoto = CoverTile?.Preview;
+        var photo = cover is null ? null : await services.Previews.LoadLargeAsync(cover);
+        if (cover == shownCover)
+        {
+            CoverPhoto = photo;
+        }
     }
 
     private void OnContentChanged()
@@ -301,9 +331,16 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
             return;
         }
 
-        IsDirty = true;
         SuccessMessage = null;
+        UpdateChanges();
         UpdateQuality();
+    }
+
+    /// <summary>Une saisie ramenée au contenu du site n'est plus une modification.</summary>
+    private void UpdateChanges()
+    {
+        Changes = BuildDraft().ChangesFrom(initialDraft);
+        IsDirty = Changes.Count > 0 || HasConflict;
     }
 
     private void UpdateQuality()
@@ -321,6 +358,14 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     partial void OnCostChanged(string value) => OnContentChanged();
     partial void OnDescriptionChanged(string value) => OnContentChanged();
     partial void OnLocationChanged(GeoPoint? value) => OnContentChanged();
+
+    partial void OnCoverTileChanged(ImageTileViewModel? value)
+    {
+        if (!isLoadingDraft)
+        {
+            _ = LoadCoverPhotoAsync();
+        }
+    }
 
     #endregion
 
@@ -471,10 +516,11 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         if (!hasSameContent)
         {
             Conflict = wasOnWebsite && !IsOnWebsite ? WebsiteConflict.Removed : WebsiteConflict.Modified;
-            OnPropertyChanged(nameof(ShowCurrentCover));
             UpdateQuality();
-            _ = LoadCurrentCoverAsync();
+            _ = LoadCoverPhotoAsync();
         }
+
+        UpdateChanges();
     }
 
     private bool CanKeepMine() => HasConflict && !IsGone;
@@ -493,6 +539,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
         }
 
         Conflict = WebsiteConflict.None;
+        UpdateChanges();
     }
 
     #endregion

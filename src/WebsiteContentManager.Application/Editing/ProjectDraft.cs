@@ -28,6 +28,27 @@ public sealed record ProjectDraft
     public IEnumerable<string> SelectedPartners(PartnerRole role) =>
         Partners.Where(p => p.Selected && p.Role == role).Select(p => p.Name);
 
+    /// <summary>Rubriques qui diffèrent d'un autre brouillon, nommées pour l'utilisateur.</summary>
+    public IReadOnlyList<string> ChangesFrom(ProjectDraft other)
+    {
+        (bool IsChanged, string Label)[] sections =
+        [
+            (Title != other.Title, "Titre"),
+            (Year != other.Year, "Année"),
+            (InProgress != other.InProgress, "Chantier en cours"),
+            (Published != other.Published, "Visibilité"),
+            (Mission != other.Mission, "Mission"),
+            (Cost != other.Cost, "Coût"),
+            (Description != other.Description, "Texte descriptif"),
+            (Cover != other.Cover, "Image principale"),
+            (!Gallery.SequenceEqual(other.Gallery), "Photos"),
+            (!Types.SetEquals(other.Types) || !Materials.SetEquals(other.Materials), "Catégories"),
+            (Enum.GetValues<PartnerRole>().Any(role => !SelectedPartners(role).SequenceEqual(other.SelectedPartners(role))), "Partenaires"),
+            (Location != other.Location, "Localisation"),
+        ];
+        return [.. sections.Where(section => section.IsChanged).Select(section => section.Label)];
+    }
+
     /// <summary>Note de présentation si le brouillon était publié tel quel.</summary>
     public PresentabilityFacts Facts(bool hasCurrentCover) => new(
         HasTitle: !string.IsNullOrWhiteSpace(Title),

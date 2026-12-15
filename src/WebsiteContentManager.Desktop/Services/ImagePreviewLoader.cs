@@ -12,6 +12,7 @@ namespace WebsiteContentManager.Desktop.Services;
 public sealed class ImagePreviewLoader(IImageReader reader, IImageProcessor processor)
 {
     private const int PreviewSide = 360;
+    private const int LargePreviewSide = 1400;
     private const int MaxCachedPreviews = 600;
 
     private readonly ConcurrentDictionary<string, Task<Bitmap?>> cache = new();
@@ -24,27 +25,46 @@ public sealed class ImagePreviewLoader(IImageReader reader, IImageProcessor proc
             cache.Clear();
         }
 
-        return cache.GetOrAdd(image.Source, _ => Task.Run(() => Load(image)));
+        return cache.GetOrAdd(image.Source, _ => Task.Run(() => LoadInTurn(image)));
     }
 
-    private async Task<Bitmap?> Load(DraftImage image)
+    /// <summary>
+    /// Grand aperçu (photo en tête de fiche) : trop lourd pour être gardé en
+    /// cache, et chargé sans attendre son tour derrière les vignettes.
+    /// </summary>
+    public Task<Bitmap?> LoadLargeAsync(DraftImage image) => Task.Run(() => Load(image, LargePreviewSide));
+
+    private async Task<Bitmap?> LoadInTurn(DraftImage image)
     {
         await throttle.WaitAsync().ConfigureAwait(false);
         try
         {
+            var preview = await Load(image, PreviewSide).ConfigureAwait(false);
+            if (preview is null)
+            {
+                cache.TryRemove(image.Source, out _);
+            }
+
+            return preview;
+        }
+        finally
+        {
+            throttle.Release();
+        }
+    }
+
+    private async Task<Bitmap?> Load(DraftImage image, int side)
+    {
+        try
+        {
             var bytes = await reader.ReadAsync(image, CancellationToken.None).ConfigureAwait(false);
-            using var stream = new MemoryStream(processor.Shrink(bytes, PreviewSide));
+            using var stream = new MemoryStream(processor.Shrink(bytes, side));
             return new Bitmap(stream);
         }
         catch (Exception)
         {
             // Image illisible ou absente : la vignette affichera un pictogramme.
-            cache.TryRemove(image.Source, out _);
             return null;
-        }
-        finally
-        {
-            throttle.Release();
         }
     }
 }

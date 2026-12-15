@@ -40,8 +40,44 @@ public sealed class WebsiteSyncTests
             new EditorFactory(new ProjectPublisher(website, images, images), new FakePhotos(), previews, userInteraction),
             new CatalogViewModel(new SiteOrderViewModel(website), previews, userInteraction),
             new MatchingViewModel(new MatchingService(website)),
+            new Appearance(Path.Combine(Path.GetTempPath(), "ost-affichage-absent.json")),
             userInteraction);
         Online("v1", Project(1, "a"), Project(2, "b"));
+    }
+
+    [Fact]
+    public async Task Une_saisie_ramenee_au_contenu_du_site_n_est_plus_une_modification()
+    {
+        await Load();
+        var editor = Open("a");
+        var modified = main.Catalog.Filters.Single(filter => filter.Filter == CatalogFilter.Modified);
+        var mission = editor.Mission;
+
+        editor.Mission = "EXE modifiée";
+        Assert.Equal(["Mission"], editor.Changes);
+        Assert.Equal(1, modified.Count);
+        Assert.True(main.HasPendingChanges);
+
+        editor.Mission = mission;
+        Assert.False(editor.IsDirty);
+        Assert.Equal(0, modified.Count);
+        Assert.False(main.HasPendingChanges);
+    }
+
+    [Fact]
+    public async Task Un_filtre_du_menu_reste_visible_au_dessus_de_la_liste_tant_qu_il_est_actif()
+    {
+        await Load();
+        var hidden = main.Catalog.Filters.Single(filter => filter.Filter == CatalogFilter.Hidden);
+        Assert.False(hidden.IsShown);
+
+        main.Catalog.SelectedFilter = hidden;
+        Assert.True(hidden.IsShown);
+        Assert.True(main.Catalog.HasCriteria);
+
+        main.Catalog.ShowAllCommand.Execute(null);
+        Assert.False(hidden.IsShown);
+        Assert.False(main.Catalog.HasCriteria);
     }
 
     [Fact]

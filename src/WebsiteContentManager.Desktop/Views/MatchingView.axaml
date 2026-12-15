@@ -6,16 +6,16 @@
              x:DataType="vm:MatchingViewModel">
   <UserControl.Styles>
     <Style Selector="Border.confidence">
-      <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
+      <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
     </Style>
     <Style Selector="Border.confidence TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
     </Style>
     <Style Selector="Border.confidence.certain">
-      <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
     </Style>
     <Style Selector="Border.confidence.certain TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
     </Style>
   </UserControl.Styles>
 
@@ -26,7 +26,7 @@
           <TextBlock Classes="pageTitle" Text="Relier les projets du site à leur affaire" />
           <TextBlock Classes="muted" MaxWidth="900" HorizontalAlignment="Left"
                      Text="Les projets repris de l'ancien site ne connaissent pas leur numéro d'affaire. Une affaire est proposée pour chacun ; les propositions sûres sont déjà cochées. Vérifiez, corrigez si besoin en cherchant une autre affaire, puis enregistrez." />
-          <TextBlock Text="{Binding Message}" FontWeight="SemiBold" Margin="0,6,0,0" Foreground="{StaticResource BrandStrongBrush}"
+          <TextBlock Text="{Binding Message}" FontWeight="SemiBold" Margin="0,6,0,0" Foreground="{DynamicResource BrandStrongBrush}"
                      IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">

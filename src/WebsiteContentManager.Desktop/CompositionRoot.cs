@@ -34,6 +34,7 @@ internal static class CompositionRoot
         services.AddSingleton<MatchingService>();
 
         services.AddSingleton(userInteraction);
+        services.AddSingleton(new Appearance(Appearance.DefaultFile));
         services.AddSingleton<ImagePreviewLoader>();
         services.AddSingleton<EditorFactory>();
         services.AddSingleton<SiteOrderViewModel>();

@@ -57,7 +57,7 @@ public sealed class UserInteraction(Window owner) : IUserInteraction
 
     public void OpenFolder(string path) => Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
 
-    private static Window BuildDialog(string title, string message, string confirmLabel, Control? input)
+    private Window BuildDialog(string title, string message, string confirmLabel, Control? input)
     {
         var dialog = new Window
         {
@@ -66,7 +66,8 @@ public sealed class UserInteraction(Window owner) : IUserInteraction
             SizeToContent = SizeToContent.Height,
             CanResize = false,
             ShowInTaskbar = false,
-            Background = Brushes.White,
+            Classes = { "dialog" },
+            Icon = owner.Icon,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
         var confirm = new Button { Content = confirmLabel, Classes = { "accent" }, IsDefault = true };

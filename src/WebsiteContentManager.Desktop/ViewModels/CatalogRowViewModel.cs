@@ -17,7 +17,7 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     private Bitmap? thumbnail;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Code), nameof(Title), nameof(Subtitle), nameof(Year), nameof(Status), nameof(IsHidden),
+    [NotifyPropertyChangedFor(nameof(Code), nameof(Title), nameof(Details), nameof(Subtitle), nameof(Year), nameof(Status), nameof(IsHidden),
         nameof(IsOnWebsite), nameof(Rating), nameof(RatingLabel), nameof(IsWithoutAffaire), nameof(IsConception),
         nameof(KindLabel), nameof(Thumbnail))]
     private CatalogEntry entry;
@@ -46,17 +46,26 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     /// <summary>Titre affiché sur le site, sinon nom de l'affaire.</summary>
     public string Title => Entry.WebTitle ?? AffaireName(Entry.Affaire!);
 
-    /// <summary>Numéro, année, et nom de l'affaire quand le titre affiché est celui du site.</summary>
-    public string Subtitle => Entry.Affaire is { } affaire
-        ? $"{affaire.Code.Value}  ·  {Year}  ·  {(IsOnWebsite ? AffaireName(affaire) : "pas sur le site")}"
-        : $"{Year}  ·  sans affaire";
+    /// <summary>Info-bulle : titre complet, et nom de l'affaire quand le titre affiché est celui du site.</summary>
+    public string Details => Entry is { Affaire: { } affaire, Project: not null }
+        ? $"{Title}\nAffaire {affaire.Code.Value} : {AffaireName(affaire)}"
+        : Title;
+
+    public string Subtitle => string.Join("  ·  ", new[]
+    {
+        Entry.Affaire?.Code.Value ?? "Sans affaire",
+        // Déjà dans le titre des affaires qui ne sont pas sur le site.
+        IsOnWebsite ? Entry.Affaire?.CityWithoutDistrict : null,
+        $"{Year}",
+        IsOnWebsite ? null : "pas sur le site",
+    }.Where(part => !string.IsNullOrEmpty(part)));
 
     public int Year => Entry.Year;
     public WebStatus Status => Entry.Status;
     public bool IsOnWebsite => Entry.Project is not null;
     public bool IsHidden => Status == WebStatus.Hidden;
     public PresentabilityLevel Rating => Entry.Rating;
-    public string RatingLabel => Rating.Label();
+    public string RatingLabel => $"Présentation {Rating.Label().ToLowerInvariant()}";
     public bool IsWithoutAffaire => Entry.IsUnlinkedProject;
     public bool IsConception => Entry.Affaire?.Kind == AffaireKind.Conception;
 

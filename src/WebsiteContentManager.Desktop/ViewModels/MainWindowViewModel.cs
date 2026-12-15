@@ -32,6 +32,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         EditorFactory editorFactory,
         CatalogViewModel catalog,
         MatchingViewModel matching,
+        Appearance appearance,
         IUserInteraction userInteraction)
     {
         this.loader = loader;
@@ -40,12 +41,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         this.userInteraction = userInteraction;
         Catalog = catalog;
         Matching = matching;
+        Appearance = appearance;
         Matching.Linked += async (_, _) => await LoadAsync();
         Catalog.PropertyChanged += OnCatalogPropertyChanged;
     }
 
     public CatalogViewModel Catalog { get; }
     public MatchingViewModel Matching { get; }
+    public Appearance Appearance { get; }
 
     [ObservableProperty]
     private ProjectEditorViewModel? editor;
@@ -59,6 +62,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool IsMatchingSection => SelectedTab == 1;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DatabaseDetails))]
     private bool isDatabaseAvailable = true;
 
     [ObservableProperty]
@@ -68,6 +72,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string statusText = "Chargement…";
 
+    /// <summary>Contenu complet de la liste, en info-bulle.</summary>
+    [ObservableProperty]
+    private string? statusDetails;
+
     [ObservableProperty]
     private IReadOnlyList<string> warnings = [];
 
@@ -76,13 +84,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Les changements du site arrivent d'eux-mêmes dans l'application.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(WebsiteLabel))]
+    [NotifyPropertyChangedFor(nameof(WebsiteDetails))]
     private bool isLive;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WebsiteDetails))]
     private string liveDetails = "Connexion au suivi des changements du site…";
 
-    public string WebsiteLabel => IsLive ? "Site web · en direct" : "Site web";
+    public string DatabaseDetails => IsDatabaseAvailable
+        ? "Base de gestion · connectée\nLes affaires y sont lues, jamais modifiées."
+        : "Base de gestion · inaccessible";
+
+    public string WebsiteDetails => $"{(IsLive ? "Site web · en direct" : "Site web")}\n{LiveDetails}";
 
     public bool HasWarnings => Warnings.Count > 0;
     public bool HasPendingChanges => Catalog.Order.IsModified || pendingEditors.Values.Any(editor => editor.IsDirty);
@@ -99,7 +112,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         await loading.WaitAsync();
         try
         {
-            StatusText = "Chargement des affaires et du site…";
+            StatusText = "Chargement…";
             Apply(await loader.LoadAsync(CancellationToken.None));
         }
         catch (Exception exception)
@@ -165,7 +178,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         Matching.Load(loaded);
-        StatusText = Summary(loaded);
+        (StatusText, StatusDetails) = Summary(loaded);
     }
 
     private void UpdateEditors(CatalogSnapshot loaded)
@@ -228,11 +241,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
             "Quitter sans enregistrer");
     }
 
-    private static string Summary(CatalogSnapshot loaded)
+    private static (string Text, string Details) Summary(CatalogSnapshot loaded)
     {
         var affaires = loaded.Entries.Count(e => e.Affaire is not null);
-        var projects = loaded.Entries.Select(e => e.Project?.Slug).OfType<string>().Distinct().Count();
-        return $"{affaires:N0} affaires · {projects:N0} projets sur le site";
+        // Un projet relié à un numéro en double dans la base apparaît sur deux lignes.
+        var projects = loaded.Entries.Select(e => e.Project).OfType<WebProject>().DistinctBy(project => project.Slug).ToList();
+        var online = projects.Count(project => project.Content.Published);
+        return ($"{online:N0} en ligne", $"{affaires:N0} affaires · {projects.Count:N0} projets sur le site");
     }
 
     private void OnCatalogPropertyChanged(object? sender, PropertyChangedEventArgs args)
@@ -284,6 +299,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (Catalog.Find(key) is { } row)
         {
             row.IsModified = editor.IsDirty;
+            Catalog.RefreshCounts();
         }
 
         OnPropertyChanged(nameof(HasPendingChanges));
@@ -311,5 +327,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             row.IsModified = pendingEditors.ContainsKey(row.Key);
         }
+
+        Catalog.RefreshCounts();
     }
 }
