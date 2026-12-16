@@ -113,9 +113,10 @@
             </Flyout>
           </Button.Flyout>
         </Button>
-        <Button Classes="ghost" Command="{Binding OpenOnWebsiteCommand}" IsVisible="{Binding IsOnWebsite}">
+        <Button Classes="ghost" Command="{Binding OpenOnWebsiteCommand}" IsVisible="{Binding PageLink, Converter={x:Static ObjectConverters.IsNotNull}}"
+                ToolTip.Tip="{Binding PageLink.Details, FallbackValue={x:Null}}">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Text="Voir sur le site" />
+            <TextBlock Text="{Binding PageLink.Label, FallbackValue=''}" />
             <PathIcon Data="{StaticResource IconOpenInNew}" Width="13" Height="13" />
           </StackPanel>
         </Button>

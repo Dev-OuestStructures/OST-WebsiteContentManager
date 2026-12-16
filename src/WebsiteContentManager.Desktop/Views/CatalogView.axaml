@@ -102,7 +102,7 @@
             <MenuItem Header="Placer en dernier" InputGesture="Alt+End" Command="{Binding MoveLastCommand}" />
             <MenuItem Header="Placer à une position…" Command="{Binding MoveToPositionCommand}" />
             <Separator />
-            <MenuItem Header="Voir sur le site" Command="{Binding OpenOnWebsiteCommand}" />
+            <MenuItem Header="{Binding SelectedRow.PageLink.Label, FallbackValue='Voir sur le site'}" Command="{Binding OpenOnWebsiteCommand}" />
           </ContextMenu>
         </ListBox.ContextMenu>
         <ListBox.ItemTemplate>

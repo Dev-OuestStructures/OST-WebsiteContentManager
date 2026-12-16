@@ -124,10 +124,10 @@
             </StackPanel>
             <WrapPanel>
               <TextBlock Classes="muted" Text="{Binding Subtitle}" VerticalAlignment="Center" Margin="0,0,10,0" />
-              <Button Classes="ghost" IsVisible="{Binding HasProject}"
+              <Button Classes="ghost" IsVisible="{Binding PageLink, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding PageLink.Details, FallbackValue={x:Null}}"
                       Command="{Binding $parent[UserControl].((vm:CarouselViewModel)DataContext).OpenProjectPageCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="Voir la fiche sur le site" />
+                  <TextBlock Text="{Binding PageLink.Label, FallbackValue=''}" />
                   <PathIcon Data="{StaticResource IconOpenInNew}" Width="13" Height="13" />
                 </StackPanel>
               </Button>

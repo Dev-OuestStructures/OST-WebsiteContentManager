@@ -20,6 +20,7 @@ Application de bureau (Windows, .NET 10, Avalonia) qui remplace l'écran
 | Choisir l'ordre des projets sur le site | Tri « Ordre du site » : glisser une ligne, Alt+↑ / Alt+↓, ou clic droit (premier, dernier, position précise). Les déplacements s'annulent un par un (Ctrl+Z) et ne sont en ligne qu'après « Enregistrer l'ordre » |
 | Juger la qualité d'une fiche | Point de couleur dans la liste (libellé au survol) ; dans la fiche, « Présentation … » ouvre la liste de ce qui manque, recalculée à chaque saisie (même règle qu'OST-Gestion) |
 | Publier / modifier une fiche | Fiche de droite : image principale et visibilité en tête, puis cinq onglets (Textes, Images, Partenaires, Catégories, Lieu). La barre du bas, toujours visible, compte et nomme ce qui a changé ; **Ctrl+S** publie |
+| Voir la fiche dans le navigateur | « Voir sur le site » ; pour un projet masqué, « Aperçu » montre la fiche telle qu'elle sera une fois publiée (compte administrateur du site demandé) |
 | Images | Glisser-déposer n'importe où sur la fiche, Parcourir…, photos du dossier de l'affaire sur le NAS, images déjà en ligne ; ★ = image principale (vignette et en-tête recadrés automatiquement) ; ordre par glisser-déposer ou flèches |
 | Compléter à la main | Onglet « Partenaires » : ajouter un nom absent de l'affaire ; onglet « Lieu » : coller des coordonnées |
 | Relier les 349 projets repris de l'ancien site | Onglet « Rapprochement » : propositions automatiques (sûres pré-cochées), recherche d'une autre affaire, validation en lot |

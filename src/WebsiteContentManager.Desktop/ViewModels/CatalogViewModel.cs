@@ -285,14 +285,14 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         SelectedSort = SortOptions[0];
     }
 
-    private bool CanOpenOnWebsite() => SelectedRow?.IsOnWebsite == true;
+    private bool CanOpenOnWebsite() => SelectedRow?.PageLink is not null;
 
     [RelayCommand(CanExecute = nameof(CanOpenOnWebsite))]
     private void OpenOnWebsite()
     {
-        if (SelectedRow?.Entry.Project is { } project)
+        if (SelectedRow?.PageLink is { } link)
         {
-            userInteraction.OpenUrl(project.PageUrl);
+            userInteraction.OpenUrl(link.Url);
         }
     }
 

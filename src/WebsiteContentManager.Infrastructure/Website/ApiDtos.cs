@@ -35,7 +35,8 @@ internal sealed record ProjectDto(
     int Position,
     string Url,
     ImageUrlsDto ImageUrls,
-    int Id = 0);
+    int Id = 0,
+    string? PreviewUrl = null);
 
 internal sealed record ProjectPayloadDto(
     string? Slug,

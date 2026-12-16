@@ -157,9 +157,9 @@ internal sealed class FakeUserInteraction : IUserInteraction
 
     public Task<IReadOnlyList<string>> PickImagesAsync(string? startFolder) => Task.FromResult(Images);
 
-    public void OpenUrl(string url)
-    {
-    }
+    public string? OpenedUrl { get; private set; }
+
+    public void OpenUrl(string url) => OpenedUrl = url;
 
     public void OpenFolder(string path)
     {

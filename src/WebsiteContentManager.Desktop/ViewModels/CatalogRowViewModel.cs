@@ -19,7 +19,7 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Code), nameof(Title), nameof(Details), nameof(Subtitle), nameof(Year), nameof(Status), nameof(IsHidden),
         nameof(IsOnWebsite), nameof(Rating), nameof(RatingLabel), nameof(IsWithoutAffaire), nameof(IsConception),
-        nameof(KindLabel), nameof(Thumbnail), nameof(IsNewProject))]
+        nameof(KindLabel), nameof(Thumbnail), nameof(IsNewProject), nameof(PageLink))]
     private CatalogEntry entry;
 
     /// <summary>Modifications en cours, pas encore publiées.</summary>
@@ -71,6 +71,7 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     public bool IsHidden => Status == WebStatus.Hidden;
     public PresentabilityLevel Rating => Entry.Rating;
     public string RatingLabel => $"Présentation {Rating.Label().ToLowerInvariant()}";
+    public PageLink? PageLink => PageLink.For(Entry.Project);
     /// <summary>Projet sans affaire en cours de création, pas encore sur le site.</summary>
     public bool IsNewProject => Entry.IsNewProject;
     public bool IsWithoutAffaire => Entry.IsUnlinkedProject;

@@ -364,9 +364,9 @@ public sealed partial class CarouselViewModel : ObservableObject, IReorderHost
     [RelayCommand]
     private void OpenProjectPage()
     {
-        if (SelectedSlide?.Entry?.Project is { } project)
+        if (SelectedSlide?.PageLink is { } link)
         {
-            userInteraction.OpenUrl(project.PageUrl);
+            userInteraction.OpenUrl(link.Url);
         }
     }
 

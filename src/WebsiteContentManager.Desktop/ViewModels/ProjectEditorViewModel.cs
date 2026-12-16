@@ -66,7 +66,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Heading), nameof(AffaireCode), nameof(HasAffaire), nameof(IsOnWebsite),
-        nameof(PageUrl), nameof(PublishLabel), nameof(WebsiteStateLabel), nameof(Status), nameof(KindLabel), nameof(Subtitle), nameof(HeaderTitle), nameof(HasCover),
+        nameof(PageLink), nameof(PublishLabel), nameof(WebsiteStateLabel), nameof(Status), nameof(KindLabel), nameof(Subtitle), nameof(HeaderTitle), nameof(HasCover),
         nameof(IsNewProject), nameof(ResetLabel), nameof(ResetDetails))]
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     private CatalogEntry entry;
@@ -77,7 +77,7 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     public bool IsOnWebsite => Entry.Project is not null;
     /// <summary>Projet sans affaire en cours de création.</summary>
     public bool IsNewProject => Entry.IsNewProject;
-    public string? PageUrl => Entry.Project?.PageUrl;
+    public PageLink? PageLink => PageLink.For(Entry.Project);
     public string PublishLabel => IsOnWebsite ? "Enregistrer sur le site" : "Publier sur le site";
     public WebStatus Status => Entry.Status;
 
@@ -616,9 +616,9 @@ public sealed partial class ProjectEditorViewModel : ObservableObject, IImageTil
     [RelayCommand]
     private void OpenOnWebsite()
     {
-        if (PageUrl is { } url)
+        if (PageLink is { } link)
         {
-            services.UserInteraction.OpenUrl(url);
+            services.UserInteraction.OpenUrl(link.Url);
         }
     }
 

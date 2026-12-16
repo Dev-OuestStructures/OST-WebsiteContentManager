@@ -59,13 +59,13 @@ public sealed partial class SlideViewModel : ObservableObject
 
     /// <summary>Projet vers lequel mène la diapositive ; null : autre page, ou projet supprimé.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Subtitle), nameof(Warning), nameof(HasWarning), nameof(HasProject))]
+    [NotifyPropertyChangedFor(nameof(Subtitle), nameof(Warning), nameof(HasWarning), nameof(PageLink))]
     private CatalogEntry? entry;
 
     /// <summary>Photos au choix : celle du site, celles de la fiche du projet, celles de l'ordinateur.</summary>
     public ObservableCollection<SlidePhotoViewModel> Photos { get; } = [];
 
-    public bool HasProject => Entry is not null;
+    public PageLink? PageLink => PageLink.For(Entry?.Project);
 
     public string Subtitle => Entry is null
         ? $"Lien : {Path}"

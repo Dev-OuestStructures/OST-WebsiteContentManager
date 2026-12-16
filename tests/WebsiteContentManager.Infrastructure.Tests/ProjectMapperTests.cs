@@ -19,6 +19,11 @@ public sealed class ProjectMapperTests
 
         Assert.Equal("21-407", project.AffaireCode?.Value);
         Assert.Equal("https://poc.ouest-structures.com/projet/college/", project.PageUrl);
+        // Site trop ancien : pas d'aperçu.
+        Assert.Null(project.PreviewUrl);
+        Assert.Equal(
+            "https://poc.ouest-structures.com/admin/projets/college/apercu",
+            ProjectMapper.ToDomain(Dto("21-407") with { PreviewUrl = "/admin/projets/college/apercu" }, Site).PreviewUrl);
         Assert.Equal("https://poc.ouest-structures.com/uploads/projects/t.jpg", project.Content.Thumbnail.Url);
         Assert.Equal("2021/03/a.jpg", project.Content.Gallery[0].Ref);
         Assert.StartsWith("https://www.ouest-structures.com/", project.Content.Gallery[0].Url);

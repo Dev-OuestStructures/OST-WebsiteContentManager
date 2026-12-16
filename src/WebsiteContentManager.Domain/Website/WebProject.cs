@@ -11,6 +11,9 @@ public sealed record WebProject(string Slug, int Position, AffaireCode? AffaireC
     /// <summary>Identifiant donné par le site : stable même si l'adresse (slug) change. 0 : inconnu.</summary>
     public int Id { get; init; }
 
+    /// <summary>Aperçu de la fiche, même masquée (compte administrateur du site) ; null : site trop ancien.</summary>
+    public string? PreviewUrl { get; init; }
+
     /// <summary>Adresse de la fiche, relative au site (« /projet/feval-rennes-35/ »).</summary>
     public string Path => new Uri(PageUrl).AbsolutePath;
 

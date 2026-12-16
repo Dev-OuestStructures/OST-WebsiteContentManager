@@ -108,6 +108,37 @@ public sealed class WebsiteSyncTests : MainWindowTests
     }
 
     [Fact]
+    public async Task Un_projet_masque_s_ouvre_en_apercu_au_lieu_d_une_page_introuvable()
+    {
+        const string preview = "https://site/admin/projets/a/apercu";
+        Online("v1", Project(1, "a") with { PreviewUrl = preview });
+        await Load();
+        var editor = Open("a");
+        editor.OpenOnWebsiteCommand.Execute(null);
+        Assert.Equal("https://site/projet/a/", userInteraction.OpenedUrl);
+
+        // Tant que « Masqué » n'est pas enregistré, la page publique existe toujours.
+        editor.Published = false;
+        Assert.Equal("Voir sur le site", editor.PageLink?.Label);
+        await editor.PublishCommand.ExecuteAsync(null);
+        Assert.Equal("Aperçu", editor.PageLink?.Label);
+        Assert.Equal("Aperçu", main.Catalog.SelectedRow?.PageLink?.Label);
+        main.Catalog.OpenOnWebsiteCommand.Execute(null);
+        Assert.Equal(preview, userInteraction.OpenedUrl);
+    }
+
+    [Fact]
+    public async Task Sans_apercu_sur_le_site_un_projet_masque_n_a_pas_de_lien()
+    {
+        var project = Project(1, "a");
+        Online("v1", project with { Content = project.Content with { Published = false } });
+        await Load();
+
+        Assert.Null(Open("a").PageLink);
+        Assert.False(main.Catalog.OpenOnWebsiteCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task Un_changement_ailleurs_ne_derange_pas_la_fiche_en_cours()
     {
         await Load();

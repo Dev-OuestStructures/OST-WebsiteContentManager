@@ -42,7 +42,11 @@ internal static class ProjectMapper
             Location = dto.Location is null ? null : new GeoPoint(dto.Location.Lat, dto.Location.Lng),
         };
         AffaireCode.TryParse(dto.AffaireCode, out var code);
-        return new WebProject(dto.Slug, dto.Position, code, Absolute(dto.Url), content) { Id = dto.Id };
+        return new WebProject(dto.Slug, dto.Position, code, Absolute(dto.Url), content)
+        {
+            Id = dto.Id,
+            PreviewUrl = dto.PreviewUrl is null ? null : Absolute(dto.PreviewUrl),
+        };
     }
 
     public static ProjectPayloadDto ToPayload(ProjectContent content, string? slug) => new(
