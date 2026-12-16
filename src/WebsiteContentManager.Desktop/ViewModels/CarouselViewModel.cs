@@ -46,6 +46,8 @@ public sealed partial class CarouselViewModel : ObservableObject, IReorderHost
         this.userInteraction = userInteraction;
         Picker = new RowPickerViewModel(() => Proposals(catalog), row => Add(row.Entry))
         {
+            Title = "Ajouter au diaporama",
+            Description = "Projets en ligne qui ne sont pas encore à la une",
             EmptyText = "Aucun projet en ligne ne correspond. Seuls les projets visibles sur le site, et pas encore dans le diaporama, sont proposés.",
         };
     }

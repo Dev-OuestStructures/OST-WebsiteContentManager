@@ -32,6 +32,7 @@
       <Files Directory="INSTALLFOLDER" Include="$(PublishDir)**">
         <Exclude Files="$(PublishDir)**.pdb" />
         <Exclude Files="$(PublishDir)**.msi" />
+        <Exclude Files="$(PublishDir)Installer.exe" />
       </Files>
     </Feature>
   </Package>

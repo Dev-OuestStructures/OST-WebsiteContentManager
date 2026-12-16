@@ -3,8 +3,12 @@
              xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
              x:Class="WebsiteContentManager.Desktop.Views.RowPickerView"
              x:DataType="vm:RowPickerViewModel"
-             Width="400" Height="460">
+             Width="400" Height="500">
   <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Margin="6,4,6,12" Spacing="3">
+      <TextBlock Classes="cardTitle" Text="{Binding Title}" />
+      <TextBlock Classes="muted" Text="{Binding Description}" />
+    </StackPanel>
     <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Classes="search" Text="{Binding SearchText}"
              Watermark="Numéro d'affaire, nom, ville…" AutomationProperties.Name="Rechercher">
       <TextBox.InnerLeftContent>
@@ -25,7 +29,7 @@
       <ListBox x:Name="Rows" Classes="catalog picker" ItemsSource="{Binding Rows}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:CatalogRowViewModel">
-            <Grid ColumnDefinitions="Auto,*" Background="Transparent" Margin="8,0">
+            <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent" Margin="8,0">
               <Border Classes="thumb" Classes.conception="{Binding IsConception}" VerticalAlignment="Center">
                 <Panel>
                   <TextBlock Text="{Binding KindLabel}" />
@@ -36,6 +40,9 @@
                 <TextBlock Text="{Binding Title}" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Details}" />
                 <TextBlock Classes="muted" Text="{Binding Subtitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
               </StackPanel>
+              <Border Grid.Column="2" Classes="addMark">
+                <PathIcon Data="{StaticResource IconAdd}" />
+              </Border>
             </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>

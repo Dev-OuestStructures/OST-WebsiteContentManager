@@ -24,6 +24,7 @@
       <!-- Surfaces et traits -->
       <SolidColorBrush x:Key="SurfaceBrush" Color="#F1F4F8" />
       <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BackdropBrush" Color="#66101828" />
       <SolidColorBrush x:Key="RailBrush" Color="#F8FAFC" />
       <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#F7F9FB" />
       <SolidColorBrush x:Key="HoverBrush" Color="#EEF2F6" />
@@ -124,6 +125,7 @@
       <!-- Surfaces et traits -->
       <SolidColorBrush x:Key="SurfaceBrush" Color="#0F1620" />
       <SolidColorBrush x:Key="CardBrush" Color="#18212E" />
+      <SolidColorBrush x:Key="BackdropBrush" Color="#A6060A10" />
       <SolidColorBrush x:Key="RailBrush" Color="#131B27" />
       <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#131B27" />
       <SolidColorBrush x:Key="HoverBrush" Color="#222D3D" />

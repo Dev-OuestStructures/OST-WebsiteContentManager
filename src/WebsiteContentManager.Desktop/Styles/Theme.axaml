@@ -539,6 +539,39 @@
   <Style Selector="ListBox.catalog.picker">
     <Setter Property="Padding" Value="0" />
   </Style>
+  <!-- « + » d'une ligne à ajouter, à l'opposé du « × » d'une ligne déjà présente -->
+  <Style Selector="Border.addMark">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Margin" Value="4,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
+  </Style>
+  <Style Selector="Border.addMark PathIcon">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource BrandStrongBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Border.addMark, ListBoxItem:selected Border.addMark">
+    <Setter Property="Background" Value="{DynamicResource BrandStrongBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Border.addMark PathIcon, ListBoxItem:selected Border.addMark PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource CardBrush}" />
+  </Style>
+  <!-- Voile sur la fenêtre pendant qu'un menu d'ajout est ouvert -->
+  <Style Selector="Border.backdrop">
+    <Setter Property="Background" Value="{DynamicResource BackdropBrush}" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.backdrop.shown">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
   <Style Selector="ListBox.catalog.slides">
     <Setter Property="Padding" Value="10,0,10,12" />
   </Style>

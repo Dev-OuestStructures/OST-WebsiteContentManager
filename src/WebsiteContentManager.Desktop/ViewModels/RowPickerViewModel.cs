@@ -14,6 +14,12 @@ public sealed partial class RowPickerViewModel(Func<IEnumerable<CatalogRowViewMo
 {
     private IReadOnlyList<CatalogRowViewModel> proposed = [];
 
+    /// <summary>Ce que le menu ajoute, et où.</summary>
+    public required string Title { get; init; }
+
+    /// <summary>Ce que la liste contient.</summary>
+    public required string Description { get; init; }
+
     /// <summary>Message quand rien ne correspond à la recherche.</summary>
     public required string EmptyText { get; init; }
 
@@ -21,6 +27,10 @@ public sealed partial class RowPickerViewModel(Func<IEnumerable<CatalogRowViewMo
     public string? AlternativeLabel { get; init; }
     public ICommand? AlternativeCommand { get; init; }
     public bool HasAlternative => AlternativeCommand is not null;
+
+    /// <summary>Menu affiché : le reste de la fenêtre passe alors en retrait.</summary>
+    [ObservableProperty]
+    private bool isOpen;
 
     [ObservableProperty]
     private string searchText = string.Empty;
@@ -37,7 +47,11 @@ public sealed partial class RowPickerViewModel(Func<IEnumerable<CatalogRowViewMo
         proposed = [.. source()];
         SearchText = string.Empty;
         Search();
+        IsOpen = true;
     }
+
+    /// <summary>Le menu se referme, avec ou sans choix.</summary>
+    public void Close() => IsOpen = false;
 
     public void Pick(CatalogRowViewModel row) => onPicked(row);
 

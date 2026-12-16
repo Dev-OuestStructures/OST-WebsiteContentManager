@@ -42,19 +42,27 @@
     <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
   </ItemGroup>
 
-  <!-- « dotnet publish -r win-x64 » produit aussi le MSI, à côté de l'application. -p:BuildInstaller=false pour s'en passer. -->
+  <!-- « dotnet publish -r win-x64 » produit aussi Installer.msi et Installer.exe, à côté de l'application. -p:BuildInstaller=false pour s'en passer. -->
   <PropertyGroup>
     <BuildInstaller Condition="'$(BuildInstaller)' == '' and '$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x64'">true</BuildInstaller>
   </PropertyGroup>
   <Target Name="PublishInstaller" AfterTargets="Publish" Condition="'$(BuildInstaller)' == 'true'">
     <PropertyGroup>
       <InstallerProject>$(MSBuildProjectDirectory)\..\..\installer\Installer.wixproj</InstallerProject>
+      <SetupProject>$(MSBuildProjectDirectory)\..\..\installer\Setup\Setup.csproj</SetupProject>
       <InstallerSource>$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))</InstallerSource>
       <InstallerProperties>Configuration=Release;Platform=x64;ProductVersion=$(Version);PublishDir=$(InstallerSource);OutputPath=$(InstallerSource)</InstallerProperties>
-      <!-- Réglages de cette publication qui ne concernent pas le projet du MSI. -->
+      <SetupProperties>Configuration=Release;Version=$(Version);InstallerMsi=$(InstallerSource)Installer.msi</SetupProperties>
+      <!-- Réglages de cette publication qui ne concernent pas les projets d'installation. -->
       <InstallerUnrelated>RuntimeIdentifier;SelfContained;_CommandLineDefinedSelfContained;_CommandLineDefinedRuntimeIdentifier;PublishSingleFile;_IsPublishing</InstallerUnrelated>
     </PropertyGroup>
     <MSBuild Projects="$(InstallerProject)" Targets="Restore" Properties="$(InstallerProperties);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" RemoveProperties="$(InstallerUnrelated)" />
     <MSBuild Projects="$(InstallerProject)" Targets="Build" Properties="$(InstallerProperties)" RemoveProperties="$(InstallerUnrelated)" />
+    <!-- Installer.exe : le même MSI dans un programme. -->
+    <MSBuild Projects="$(SetupProject)" Targets="Restore" Properties="$(SetupProperties);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" RemoveProperties="$(InstallerUnrelated)" />
+    <MSBuild Projects="$(SetupProject)" Targets="Build" Properties="$(SetupProperties)" RemoveProperties="$(InstallerUnrelated)">
+      <Output TaskParameter="TargetOutputs" ItemName="SetupProgram" />
+    </MSBuild>
+    <Copy SourceFiles="@(SetupProgram)" DestinationFolder="$(InstallerSource)" />
   </Target>
 </Project>

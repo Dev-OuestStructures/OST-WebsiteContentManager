@@ -31,6 +31,7 @@ public sealed partial class RowPickerView : UserControl
             Picker?.Open();
             SearchBox.Focus();
         };
+        Unloaded += (_, _) => Picker?.Close();
     }
 
     private RowPickerViewModel? Picker => DataContext as RowPickerViewModel;

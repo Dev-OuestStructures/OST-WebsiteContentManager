@@ -162,5 +162,15 @@
                             IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsMatchingSection, FallbackValue=False}" />
       </Panel>
     </DockPanel>
+
+    <!-- Voile sous un menu d'ajout : sa liste ressemble à celle qu'il recouvre -->
+    <Border Grid.ColumnSpan="2" Classes="backdrop" IsHitTestVisible="False">
+      <Classes.shown>
+        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+          <Binding Path="NewProjectPicker.IsOpen" />
+          <Binding Path="Carousel.Picker.IsOpen" />
+        </MultiBinding>
+      </Classes.shown>
+    </Border>
   </Grid>
 </Window>

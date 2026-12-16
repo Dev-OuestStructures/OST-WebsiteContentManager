@@ -138,19 +138,22 @@ dotnet publish src/WebsiteContentManager.Desktop -c Release -r win-x64 --self-co
 
 Dans `bin/Release/net10.0/win-x64/publish` :
 
-- **`JASP.msi`** : installe l'application pour tous les utilisateurs du poste
+- **`Installer.msi`** : installe l'application pour tous les utilisateurs du poste
   (`C:\Program Files\Ouest Structures\JASP`, droits d'administrateur demandés), avec
   un raccourci dans le menu Démarrer et un sur le bureau ; une fenêtre annonce la fin de
   l'installation. Un nouveau MSI remplace la version installée : le numéro de version
   (année.mois.minute du mois) augmente à chaque publication. Installation silencieuse :
-  `msiexec /i JASP.msi /qn`.
+  `msiexec /i Installer.msi /qn`.
+- **`Installer.exe`** : le même MSI dans un programme, qui le lance. Au choix : l'un remplace l'autre.
+  Installation silencieuse : `Installer.exe --silencieux`. Le code de retour est celui de Windows Installer.
 - les fichiers de l'application, toujours utilisables par simple copie du dossier.
 
-**`appsettings.Local.json` est inclus dans le MSI** comme dans le dossier : il contient le mot de passe de
-la base et la clé API. Ne diffuser le MSI qu'en interne.
+**`appsettings.Local.json` est inclus dans `Installer.msi` et `Installer.exe`** comme dans le dossier : il contient le mot de passe de
+la base et la clé API. Ne les diffuser qu'en interne.
 
 Le MSI est décrit dans `installer/` (WiX Toolset 5, téléchargé par NuGet : rien à installer) :
 `Package.wxs` pour le contenu, `Windows.wxs` pour les fenêtres, dont `banner.bmp` et `dialog.bmp` sont les images.
+`installer/Setup` est le programme `Installer.exe` (.NET Framework 4.8, fourni avec Windows).
 `-p:BuildInstaller=false` publie sans le construire.
 
 ## Règles reprises d'OST-Gestion

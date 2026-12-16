@@ -26,6 +26,9 @@ public sealed class CarouselTests : MainWindowTests
         Assert.Equal(["c"], Home.Picker.Rows.Select(row => row.Slug));
         Assert.Equal(["a", "b"], Home.Slides.Select(slide => slide.Entry?.Project?.Slug));
         Assert.False(main.HasPendingChanges);
+        Assert.True(Home.Picker.IsOpen);
+        Home.Picker.Close();
+        Assert.False(Home.Picker.IsOpen);
     }
 
     [Fact]

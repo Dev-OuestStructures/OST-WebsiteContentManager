@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Installer.exe : contient Installer.msi et le lance. Construit par « dotnet publish » du projet
+    Desktop, qui fournit InstallerMsi (MSI à inclure) et Version.
+    .NET Framework 4.8 : fourni avec Windows 10 et 11, donc rien à ajouter au fichier.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>WebsiteContentManager.Setup</RootNamespace>
+    <AssemblyName>Installer</AssemblyName>
+    <AssemblyTitle>Installateur JASP</AssemblyTitle>
+    <ApplicationIcon>..\..\src\WebsiteContentManager.Desktop\Assets\logo.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(InstallerMsi)" LogicalName="Installer.msi" Condition="'$(InstallerMsi)' != ''" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+  <Target Name="CheckInstallerMsi" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(InstallerMsi)' == ''"
+           Text="Installer.exe se construit avec « dotnet publish » du projet WebsiteContentManager.Desktop." />
+  </Target>
+</Project>

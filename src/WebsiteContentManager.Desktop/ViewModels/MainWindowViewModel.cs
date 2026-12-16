@@ -66,6 +66,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 .ThenByDescending(row => row.Code, StringComparer.Ordinal),
             Catalog.Reveal)
         {
+            Title = "Nouveau projet",
+            Description = "Affaires qui ne sont pas encore sur le site",
             EmptyText = "Aucune affaire à publier ne correspond. Une affaire déjà sur le site se modifie depuis la liste.",
             AlternativeLabel = "Créer un projet sans affaire",
             AlternativeCommand = CreateProjectCommand,
