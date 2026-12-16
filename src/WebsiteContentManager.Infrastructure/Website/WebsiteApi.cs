@@ -47,6 +47,14 @@ internal sealed class WebsiteApi(HttpClient http, WebsiteOptions options)
     public Task DiscardImageAsync(string path, ImageRef image, CancellationToken cancellationToken) =>
         SendAsync(HttpMethod.Delete, $"{path}?ref={Uri.EscapeDataString(image.Ref)}", null, cancellationToken);
 
+    /// <summary>Échoue si le site n'accepte pas cette clé. La réponse, volumineuse, n'est pas téléchargée.</summary>
+    public async Task CheckTokenAsync(string token, CancellationToken cancellationToken)
+    {
+        using var request = options.CreateApiRequest(HttpMethod.Get, "api/v1/projets", token: token);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        await EnsureSuccess(response, cancellationToken).ConfigureAwait(false);
+    }
+
     public Task<byte[]> DownloadAsync(string url, CancellationToken cancellationToken) =>
         http.GetByteArrayAsync(new Uri(BaseUrl, url), cancellationToken);
 
@@ -83,7 +91,7 @@ internal sealed class WebsiteApi(HttpClient http, WebsiteOptions options)
         var message = await ReadMessage(response, cancellationToken).ConfigureAwait(false);
         throw new WebsiteApiException(response.StatusCode, response.StatusCode switch
         {
-            HttpStatusCode.Unauthorized => "Le site refuse le jeton d'API : vérifiez Website:ApiToken.",
+            HttpStatusCode.Unauthorized => "Le site refuse la clé API : changez-la dans les Réglages, en bas du menu.",
             HttpStatusCode.ServiceUnavailable => message ?? "L'API du site est désactivée.",
             _ => message ?? $"Le site a répondu {(int)response.StatusCode} ({response.ReasonPhrase}).",
         });

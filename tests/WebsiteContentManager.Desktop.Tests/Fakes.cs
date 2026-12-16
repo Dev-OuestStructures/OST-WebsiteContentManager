@@ -81,7 +81,14 @@ internal sealed class FakeWebsiteEvents : IWebsiteEvents
     public void Announce(string version, WebsiteContent content = WebsiteContent.Projects) =>
         changes.Writer.TryWrite(new WebsiteChange(content, version));
 
-    public IAsyncEnumerable<WebsiteChange> ListenAsync(CancellationToken cancellationToken) => changes.Reader.ReadAllAsync(cancellationToken);
+    /// <summary>Connexions ouvertes depuis le début.</summary>
+    public int Connections { get; private set; }
+
+    public IAsyncEnumerable<WebsiteChange> ListenAsync(CancellationToken cancellationToken)
+    {
+        Connections++;
+        return changes.Reader.ReadAllAsync(cancellationToken);
+    }
 }
 
 /// <summary>Diaporama simulé : le site refuse un enregistrement fait sur une ancienne version.</summary>
@@ -117,6 +124,24 @@ internal sealed class FakeHomeCarousel : IHomeCarouselGateway
     }
 
     public Task DiscardSlideImageAsync(ImageRef image, CancellationToken cancellationToken) => Task.CompletedTask;
+}
+
+internal sealed class FakeWebsiteKey : IWebsiteKey
+{
+    public string? Key { get; private set; }
+    public string? Failure { get; set; }
+
+    public WebsiteKeyOrigin Origin => Key is null ? WebsiteKeyOrigin.Configuration : WebsiteKeyOrigin.User;
+    public string? Ending => null;
+    public bool CanRestore => Key is not null;
+
+    public Task ChangeAsync(string key, CancellationToken cancellationToken)
+    {
+        Key = Failure is null ? key : throw new InvalidOperationException(Failure);
+        return Task.CompletedTask;
+    }
+
+    public void Restore() => Key = null;
 }
 
 internal sealed class FakeAffaires : IAffaireReader

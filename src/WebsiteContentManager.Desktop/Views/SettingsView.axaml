@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
+             x:Class="WebsiteContentManager.Desktop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel"
+             Width="380">
+  <StackPanel Spacing="12" Margin="6">
+    <TextBlock Classes="cardTitle" Text="Réglages" />
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="Clé API du site" />
+      <TextBlock Classes="muted" Text="{Binding KeyStatus}" TextWrapping="Wrap" />
+    </StackPanel>
+    <TextBox x:Name="KeyBox" Classes="revealPasswordButton" Text="{Binding NewKey}" PasswordChar="•"
+             Watermark="Coller la nouvelle clé" AutomationProperties.Name="Nouvelle clé API"
+             IsReadOnly="{Binding SaveKeyCommand.IsRunning}">
+      <TextBox.KeyBindings>
+        <KeyBinding Gesture="Enter" Command="{Binding SaveKeyCommand}" />
+      </TextBox.KeyBindings>
+    </TextBox>
+    <Border Classes="banner error" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <DockPanel>
+        <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarning}" />
+        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+      </DockPanel>
+    </Border>
+    <Border Classes="banner success" IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <DockPanel>
+        <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconCheckCircle}" />
+        <TextBlock Text="{Binding Confirmation}" TextWrapping="Wrap" />
+      </DockPanel>
+    </Border>
+    <ProgressBar Classes="thin" IsIndeterminate="True" IsVisible="{Binding SaveKeyCommand.IsRunning}" />
+    <Button Classes="accent" Command="{Binding SaveKeyCommand}" Content="Vérifier et enregistrer" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+    <Button Classes="ghost" Command="{Binding RestoreKeyCommand}" IsVisible="{Binding CanRestoreKey}"
+            Content="Revenir à la clé fournie avec l'application" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+    <TextBlock Classes="muted" TextWrapping="Wrap"
+               Text="C'est la valeur de CONTENT_API_TOKEN sur le site. Elle est gardée chiffrée, pour votre compte Windows uniquement." />
+  </StackPanel>
+</UserControl>

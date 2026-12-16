@@ -8,6 +8,13 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
+  <!--
+    Version d'une publication : année.mois.minute du mois. Elle augmente seule, pour que chaque
+    MSI remplace le précédent (Windows Installer limite les trois nombres à 255, 255 et 65535).
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <Version>$([System.DateTime]::Now.ToString('yy.M')).$([MSBuild]::Add($([MSBuild]::Multiply($([System.DateTime]::Now.Day), 1440)), $([System.Math]::Floor($([System.DateTime]::Now.TimeOfDay.TotalMinutes)))))</Version>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\WebsiteContentManager.Infrastructure\WebsiteContentManager.Infrastructure.csproj" />
   </ItemGroup>
@@ -30,4 +37,20 @@
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
   </ItemGroup>
+
+  <!-- « dotnet publish -r win-x64 » produit aussi le MSI, à côté de l'application. -p:BuildInstaller=false pour s'en passer. -->
+  <PropertyGroup>
+    <BuildInstaller Condition="'$(BuildInstaller)' == '' and '$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x64'">true</BuildInstaller>
+  </PropertyGroup>
+  <Target Name="PublishInstaller" AfterTargets="Publish" Condition="'$(BuildInstaller)' == 'true'">
+    <PropertyGroup>
+      <InstallerProject>$(MSBuildProjectDirectory)\..\..\installer\Installer.wixproj</InstallerProject>
+      <InstallerSource>$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))</InstallerSource>
+      <InstallerProperties>Configuration=Release;Platform=x64;ProductVersion=$(Version);PublishDir=$(InstallerSource);OutputPath=$(InstallerSource)</InstallerProperties>
+      <!-- Réglages de cette publication qui ne concernent pas le projet du MSI. -->
+      <InstallerUnrelated>RuntimeIdentifier;SelfContained;_CommandLineDefinedSelfContained;_CommandLineDefinedRuntimeIdentifier;PublishSingleFile;_IsPublishing</InstallerUnrelated>
+    </PropertyGroup>
+    <MSBuild Projects="$(InstallerProject)" Targets="Restore" Properties="$(InstallerProperties);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" RemoveProperties="$(InstallerUnrelated)" />
+    <MSBuild Projects="$(InstallerProject)" Targets="Build" Properties="$(InstallerProperties)" RemoveProperties="$(InstallerUnrelated)" />
+  </Target>
 </Project>

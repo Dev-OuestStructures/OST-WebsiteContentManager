@@ -22,6 +22,15 @@
         </Border>
 
         <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Spacing="2">
+          <Button x:Name="SettingsButton" Classes="icon" HorizontalAlignment="Center"
+                  ToolTip.Tip="Réglages : clé API du site" AutomationProperties.Name="Réglages">
+            <PathIcon Data="{StaticResource IconSettings}" Width="18" Height="18" />
+            <Button.Flyout>
+              <Flyout Placement="RightEdgeAlignedBottom">
+                <views:SettingsView DataContext="{Binding Settings}" />
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <ToggleButton Classes="icon" IsChecked="{Binding Appearance.IsDark}" HorizontalAlignment="Center" Margin="0,0,0,6"
                         ToolTip.Tip="Affichage clair ou sombre" AutomationProperties.Name="Affichage sombre">
             <Panel>

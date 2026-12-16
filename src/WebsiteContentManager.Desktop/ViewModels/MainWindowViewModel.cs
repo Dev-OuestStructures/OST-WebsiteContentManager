@@ -29,6 +29,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private CatalogSnapshot? snapshot;
     /// <summary>Un chargement à la fois : complet (F5) ou demandé par le site.</summary>
     private readonly SemaphoreSlim loading = new(1, 1);
+    /// <summary>Connexion de suivi en cours ; annulée pour en ouvrir une autre avec une nouvelle clé.</summary>
+    private CancellationTokenSource? following;
 
     public MainWindowViewModel(
         CatalogLoader loader,
@@ -37,6 +39,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         CatalogViewModel catalog,
         CarouselViewModel carousel,
         MatchingViewModel matching,
+        SettingsViewModel settings,
         Appearance appearance,
         IUserInteraction userInteraction)
     {
@@ -47,8 +50,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Catalog = catalog;
         Carousel = carousel;
         Matching = matching;
+        Settings = settings;
         Appearance = appearance;
         Matching.Linked += async (_, _) => await LoadAsync();
+        Settings.KeyChanged += async (_, _) =>
+        {
+            following?.Cancel();
+            await LoadAsync();
+        };
         Catalog.PropertyChanged += OnCatalogPropertyChanged;
         NewProjectPicker = new RowPickerViewModel(
             () => Catalog.AllRows
@@ -66,6 +75,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public CatalogViewModel Catalog { get; }
     public CarouselViewModel Carousel { get; }
     public MatchingViewModel Matching { get; }
+    public SettingsViewModel Settings { get; }
 
     /// <summary>« Nouveau projet » : affaires pas encore sur le site, ou projet sans affaire.</summary>
     public RowPickerViewModel NewProjectPicker { get; }
@@ -158,7 +168,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>Reporte les changements du site au fil de l'eau, jusqu'à la fermeture.</summary>
-    public Task FollowWebsiteAsync(CancellationToken cancellationToken) => watcher.RunAsync(
+    public async Task FollowWebsiteAsync(CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            using var connection = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            following = connection;
+            await WatchAsync(connection.Token);
+            following = null;
+        }
+    }
+
+    private Task WatchAsync(CancellationToken cancellationToken) => watcher.RunAsync(
         change => change.Content == WebsiteContent.HomeCarousel
             ? Carousel.RefreshAsync(change.Version, cancellationToken)
             : RefreshWebsiteAsync(change.Version, cancellationToken),

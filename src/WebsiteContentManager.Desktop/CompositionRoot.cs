@@ -27,7 +27,7 @@ internal static class CompositionRoot
             .Build();
 
         var services = new ServiceCollection();
-        services.AddInfrastructure(configuration);
+        services.AddInfrastructure(configuration, UserFolder.Path);
 
         services.AddSingleton<CatalogLoader>();
         services.AddSingleton<WebsiteWatcher>();
@@ -43,6 +43,7 @@ internal static class CompositionRoot
         services.AddSingleton<CatalogViewModel>();
         services.AddSingleton<CarouselViewModel>();
         services.AddSingleton<MatchingViewModel>();
+        services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<MainWindowViewModel>();
         return services.BuildServiceProvider();
     }

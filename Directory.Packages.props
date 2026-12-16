@@ -25,6 +25,7 @@
     <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.0" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
     <!-- Dépendance indirecte d'Avalonia (Linux) : 0.21.3 corrige GHSA-xrw6-gwf8-vvr9. -->
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.21.3" />
     <!-- Tests -->

@@ -10,19 +10,24 @@ public sealed class WebsiteOptions
     /// <summary>Adresse du site géré (provisoire : https://poc.ouest-structures.com/).</summary>
     public Uri BaseUrl { get; set; } = new("https://poc.ouest-structures.com/");
 
-    /// <summary>Jeton de l'API de contenu (CONTENT_API_TOKEN du site ; secret : appsettings.Local.json).</summary>
+    /// <summary>
+    /// Clé de l'API de contenu (CONTENT_API_TOKEN du site ; secret : appsettings.Local.json).
+    /// Remplacée par celle saisie dans l'application, s'il y en a une (<see cref="ApiKeyStore"/>).
+    /// </summary>
     public string ApiToken { get; set; } = string.Empty;
 
-    /// <summary>Requête à l'API de contenu, avec son jeton.</summary>
-    internal HttpRequestMessage CreateApiRequest(HttpMethod method, string path, HttpContent? content = null)
+    /// <summary>Requête à l'API de contenu, avec sa clé.</summary>
+    /// <param name="token">Clé à essayer ; par défaut, celle de l'application.</param>
+    internal HttpRequestMessage CreateApiRequest(HttpMethod method, string path, HttpContent? content = null, string? token = null)
     {
-        if (string.IsNullOrWhiteSpace(ApiToken))
+        token ??= ApiToken;
+        if (string.IsNullOrWhiteSpace(token))
         {
-            throw new InvalidOperationException("Jeton d'API absent : renseignez Website:ApiToken dans appsettings.Local.json.");
+            throw new InvalidOperationException("Clé API du site absente : ajoutez-la dans les Réglages, en bas du menu.");
         }
 
         var request = new HttpRequestMessage(method, new Uri(BaseUrl, path)) { Content = content };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ApiToken);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return request;
     }
 }

@@ -25,6 +25,7 @@ Application de bureau (Windows, .NET 10, Avalonia) qui remplace l'écran
 | Compléter à la main | Onglet « Partenaires » : ajouter un nom absent de l'affaire ; onglet « Lieu » : coller des coordonnées |
 | Relier les 349 projets repris de l'ancien site | Onglet « Rapprochement » : propositions automatiques (sûres pré-cochées), recherche d'une autre affaire, validation en lot |
 | Voir les changements faits sur le site | Automatique : ce qui change dans l'administration du site ou sur un autre poste apparaît sans actualiser (globe au point vert en bas du menu, « Site web · en direct » au survol). Le bouton Actualiser (F5) relit aussi la base de gestion |
+| Changer la clé API du site | Roue dentée en bas du menu : la clé collée est essayée sur le site, puis gardée chiffrée sur ce poste |
 | Travailler en clair ou en sombre | Lune / soleil en bas du menu ; choix propre à chaque poste, gardé dans `%LOCALAPPDATA%\Ouest Structures\WebsiteContentManager\affichage.json` |
 
 Les modifications non publiées restent en mémoire (crayon dans la liste,
@@ -100,6 +101,11 @@ secrètes. Les secrets vont dans **`appsettings.Local.json`** (ignoré par Git),
 }
 ```
 
+La clé API peut aussi être changée **dans l'application** (Réglages, roue dentée en bas du menu).
+Elle passe alors avant les fichiers et les variables d'environnement. Elle est gardée dans
+`%LOCALAPPDATA%\Ouest Structures\WebsiteContentManager\cle-api.dat`, chiffrée par Windows pour
+l'utilisateur du poste (`ApiKeyStore`) ; « Revenir à la clé fournie avec l'application » l'efface.
+
 Variables d'environnement possibles à la place : `OSTWCM_Database__ConnectionString`,
 `OSTWCM_Website__ApiToken`, `OSTWCM_Photos__AffairesRoot` (par défaut
 `NAS_AffairesRoot`, sinon `X:\`).
@@ -117,11 +123,26 @@ dotnet test OST.WebsiteContentManager.slnx
 dotnet run --project src/WebsiteContentManager.Desktop
 ```
 
-Publication autonome (un dossier à copier sur les postes) :
+Publication autonome, avec le programme d'installation :
 
 ```powershell
 dotnet publish src/WebsiteContentManager.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
 ```
+
+Dans `bin/Release/net10.0/win-x64/publish` :
+
+- **`OST.WebsiteContentManager.msi`** : installe l'application pour tous les utilisateurs du poste
+  (`C:\Program Files\Ouest Structures\WebsiteContentManager`, droits d'administrateur demandés), avec
+  un raccourci dans le menu Démarrer et un sur le bureau. Un nouveau MSI remplace la version installée :
+  le numéro de version (année.mois.minute du mois) augmente à chaque publication. Installation
+  silencieuse : `msiexec /i OST.WebsiteContentManager.msi /qn`.
+- les fichiers de l'application, toujours utilisables par simple copie du dossier.
+
+**`appsettings.Local.json` est inclus dans le MSI** comme dans le dossier : il contient le mot de passe de
+la base et la clé API. Ne diffuser le MSI qu'en interne.
+
+Le MSI est décrit dans `installer/` (WiX Toolset 5, téléchargé par NuGet : rien à installer).
+`-p:BuildInstaller=false` publie sans le construire.
 
 ## Règles reprises d'OST-Gestion
 

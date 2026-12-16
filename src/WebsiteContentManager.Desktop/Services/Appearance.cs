@@ -23,9 +23,7 @@ public sealed partial class Appearance : ObservableObject
         Apply();
     }
 
-    public static string DefaultFile => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Ouest Structures", "WebsiteContentManager", "affichage.json");
+    public static string DefaultFile => Path.Combine(UserFolder.Path, "affichage.json");
 
     partial void OnIsDarkChanged(bool value)
     {

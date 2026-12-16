@@ -26,6 +26,7 @@ public abstract class MainWindowTests
     private protected readonly FakeWebsite website = new();
     private protected readonly FakeHomeCarousel home = new();
     private protected readonly FakeWebsiteEvents events = new();
+    private protected readonly FakeWebsiteKey websiteKey = new();
     private protected readonly FakeUserInteraction userInteraction = new();
     private protected readonly MainWindowViewModel main;
 
@@ -42,6 +43,7 @@ public abstract class MainWindowTests
             catalog,
             new CarouselViewModel(home, new CarouselPublisher(home, images, images), catalog, previews, photos, userInteraction),
             new MatchingViewModel(new MatchingService(website)),
+            new SettingsViewModel(websiteKey),
             new Appearance(Path.Combine(Path.GetTempPath(), "ost-affichage-absent.json")),
             userInteraction);
         Online("v1", Project(1, "a"), Project(2, "b"));
