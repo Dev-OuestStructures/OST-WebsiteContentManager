@@ -34,13 +34,11 @@
     <Setter Property="ToolTip.Placement" Value="Right" />
     <Setter Property="ToolTip.ShowDelay" Value="150" />
   </Style>
-  <!-- Fond clair en affichage sombre : le logo est en partie bleu nuit -->
   <Style Selector="Border.logo">
     <Setter Property="Width" Value="42" />
     <Setter Property="Height" Value="42" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Margin" Value="0,0,0,16" />
-    <Setter Property="Background" Value="{DynamicResource LogoPlateBrush}" />
   </Style>
   <Style Selector="ListBox.nav">
     <Setter Property="Background" Value="Transparent" />

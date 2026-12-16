@@ -7,7 +7,7 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <RootNamespace>$(MSBuildProjectName)</RootNamespace>
     <Company>Ouest Structures</Company>
-    <Product>OST Website Content Manager</Product>
+    <Product>JASP</Product>
     <NeutralLanguage>fr-FR</NeutralLanguage>
     <!-- Sans cela, publier par une solution d'un seul projet compile les autres en Debug, même avec « -c Release ». -->
     <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>

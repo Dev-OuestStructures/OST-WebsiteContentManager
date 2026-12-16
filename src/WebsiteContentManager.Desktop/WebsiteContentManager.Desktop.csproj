@@ -2,7 +2,8 @@
   <!-- Interface Avalonia (MVVM) et composition de l'application. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>OST.WebsiteContentManager</AssemblyName>
+    <!-- Nom de l'application : JASP, « JSON Administrator for Sites & Publishing ». -->
+    <AssemblyName>JASP</AssemblyName>
     <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -31,7 +32,10 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
   </ItemGroup>
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\*.svg" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WebsiteContentManager.Desktop.Tests" />
   </ItemGroup>
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />

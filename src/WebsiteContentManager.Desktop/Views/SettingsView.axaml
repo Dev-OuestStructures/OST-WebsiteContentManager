@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
+             xmlns:services="using:WebsiteContentManager.Desktop.Services"
              x:Class="WebsiteContentManager.Desktop.Views.SettingsView"
              x:DataType="vm:SettingsViewModel"
              Width="380">
@@ -35,5 +36,16 @@
             Content="Revenir à la clé fournie avec l'application" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
     <TextBlock Classes="muted" TextWrapping="Wrap"
                Text="C'est la valeur de CONTENT_API_TOKEN sur le site. Elle est gardée chiffrée, pour votre compte Windows uniquement." />
+    <!-- À propos -->
+    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,2" Margin="0,4,0,0">
+      <DockPanel>
+        <Image DockPanel.Dock="Left" Source="/Assets/logo.png" Width="36" Height="36" Margin="0,0,12,0"
+               RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="{x:Static services:AppIdentity.NameAndVersion}" FontWeight="SemiBold" />
+          <TextBlock Classes="muted" Text="{x:Static services:AppIdentity.Meaning}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
   </StackPanel>
 </UserControl>

@@ -16,6 +16,7 @@
     <File Path="Directory.Packages.props" />
     <File Path="installer/Installer.wixproj" />
     <File Path="installer/Package.wxs" />
+    <File Path="installer/Windows.wxs" />
     <File Path="README.md" />
   </Folder>
 </Solution>

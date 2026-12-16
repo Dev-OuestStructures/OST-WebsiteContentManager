@@ -2,9 +2,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:WebsiteContentManager.Desktop.ViewModels"
         xmlns:views="using:WebsiteContentManager.Desktop.Views"
+        xmlns:services="using:WebsiteContentManager.Desktop.Services"
         x:Class="WebsiteContentManager.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Ouest Structures · Contenu du site web"
+        Title="{x:Static services:AppIdentity.Title}"
         Width="1600" Height="940" MinWidth="1150" MinHeight="660"
         Icon="/Assets/logo.ico"
         WindowStartupLocation="CenterScreen">
@@ -17,8 +18,8 @@
     <!-- ===== Menu latéral ===== -->
     <Border Classes="rail">
       <DockPanel>
-        <Border DockPanel.Dock="Top" Classes="logo" ToolTip.Tip="Ouest Structures · Contenu du site web">
-          <Image Source="/Assets/logo.png" Width="32" Height="32" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <Border DockPanel.Dock="Top" Classes="logo" ToolTip.Tip="{x:Static services:AppIdentity.Title}">
+          <Image Source="/Assets/logo.png" Width="36" Height="36" RenderOptions.BitmapInterpolationMode="HighQuality" />
         </Border>
 
         <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Spacing="2">
@@ -136,6 +137,13 @@
               <TextBlock Classes="cardTitle" Text="Choisissez un projet" HorizontalAlignment="Center" />
               <TextBlock Classes="muted" TextAlignment="Center" MaxWidth="380"
                          Text="Sélectionnez une ligne pour modifier sa fiche, ou faites-la glisser pour changer sa place sur le site." />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Spacing="10" Margin="0,0,0,28"
+                        IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNull}}">
+              <Image Source="/Assets/logo.png" Width="28" Height="28" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <TextBlock Classes="muted" VerticalAlignment="Center">
+                <Run Text="{x:Static services:AppIdentity.Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" /><Run Text="  " /><Run Text="{x:Static services:AppIdentity.Meaning}" />
+              </TextBlock>
             </StackPanel>
             <ContentControl Content="{Binding Editor}">
               <ContentControl.DataTemplates>

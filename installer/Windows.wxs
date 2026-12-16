@@ -1,0 +1,47 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!--
+    Fenêtres du programme d'installation : la progression démarre aussitôt, puis une fenêtre
+    annonce le résultat. La réussite est décrite ici ; la progression, l'annulation et l'échec
+    sont les fenêtres de WiX. Rien ne s'affiche avec « /qn ».
+  -->
+  <Fragment>
+    <UI Id="InstallerWindows">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="14" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="10" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="UserExit" />
+
+      <Dialog Id="SuccessDlg" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="Picture" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="Line" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Installed" Type="Text" X="135" Y="20" Width="220" Height="40" Transparent="yes" NoPrefix="yes"
+                 Text="{\WixUI_Font_Bigger}[ProductName] est installé" />
+        <Control Id="InstalledDetails" Type="Text" X="135" Y="70" Width="220" Height="80" Transparent="yes" NoPrefix="yes"
+                 Text="L'installation s'est bien passée. Pour ouvrir l'application, utilisez le raccourci « [ProductName] » du bureau ou du menu Démarrer." />
+        <Control Id="Finish" Type="PushButton" X="304" Y="243" Width="56" Height="17" Default="yes" Cancel="yes" Text="Terminer">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+
+      <InstallUISequence>
+        <Show Dialog="SuccessDlg" OnExit="success" />
+      </InstallUISequence>
+      <!-- Extraction des fichiers (« msiexec /a ») : Windows Installer exige aussi une dernière fenêtre. -->
+      <AdminUISequence>
+        <Show Dialog="SuccessDlg" OnExit="success" />
+      </AdminUISequence>
+    </UI>
+    <UIRef Id="WixUI_Common" />
+
+    <WixVariable Id="WixUIBannerBmp" Value="banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="dialog.bmp" />
+  </Fragment>
+</Wix>

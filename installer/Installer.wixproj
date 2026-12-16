@@ -6,7 +6,7 @@
   -->
   <PropertyGroup>
     <OutputType>Package</OutputType>
-    <OutputName>OST.WebsiteContentManager</OutputName>
+    <OutputName>JASP</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
     <Cultures>fr-FR</Cultures>
     <!-- Remplacer une version identique est voulu (deux publications dans la même minute). -->
@@ -14,6 +14,9 @@
     <DebugType>none</DebugType>
     <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion)</DefineConstants>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" />
+  </ItemGroup>
   <Target Name="CheckPublishDir" BeforeTargets="BeforeBuild">
     <Error Condition="'$(PublishDir)' == '' or '$(ProductVersion)' == ''"
            Text="Le MSI se construit avec « dotnet publish » du projet WebsiteContentManager.Desktop." />
