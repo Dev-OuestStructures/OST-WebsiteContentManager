@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using WebsiteContentManager.Application.Editing;
 using WebsiteContentManager.Application.Home;
 using WebsiteContentManager.Desktop.Services;
@@ -69,8 +68,7 @@ public sealed partial class SlideViewModel : ObservableObject
 
     public string Subtitle => Entry is null
         ? $"Lien : {Path}"
-        : string.Join("  ·  ", new[] { Entry.Affaire?.Code.Value ?? "Sans affaire", Entry.Affaire?.CityWithoutDistrict, $"{Entry.Year}" }
-            .Where(part => !string.IsNullOrEmpty(part)));
+        : DisplayText.JoinParts(Entry.Affaire?.Code.Value ?? "Sans affaire", Entry.Affaire?.CityWithoutDistrict, $"{Entry.Year}");
 
     /// <summary>Lien qui ne mène plus à une page visible.</summary>
     public string? Warning => Entry switch
@@ -219,29 +217,4 @@ public sealed partial class SlideViewModel : ObservableObject
             LargePhoto = loaded;
         }
     }
-}
-
-/// <summary>Photo proposée pour une diapositive.</summary>
-public sealed partial class SlidePhotoViewModel(DraftImage image, Action use) : ObservableObject
-{
-    public DraftImage Image { get; } = image;
-
-    [ObservableProperty]
-    private Bitmap? preview;
-
-    [ObservableProperty]
-    private bool isLoading = true;
-
-    /// <summary>Photo actuelle de la diapositive.</summary>
-    [ObservableProperty]
-    private bool isUsed;
-
-    public async Task LoadPreviewAsync(ImagePreviewLoader loader)
-    {
-        Preview = await loader.LoadAsync(Image);
-        IsLoading = false;
-    }
-
-    [RelayCommand]
-    private void Use() => use();
 }

@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using WebsiteContentManager.Domain.Matching;
 
 namespace WebsiteContentManager.Desktop.ViewModels;
 
@@ -59,7 +60,7 @@ public sealed partial class RowPickerViewModel(Func<IEnumerable<CatalogRowViewMo
 
     private void Search()
     {
-        var words = CatalogRowViewModel.SearchWords(SearchText);
-        Rows = [.. proposed.Where(row => row.Contains(words))];
+        var query = SearchQuery.Parse(SearchText);
+        Rows = [.. proposed.Where(row => row.Matches(query))];
     }
 }

@@ -1,4 +1,5 @@
 using WebsiteContentManager.Application.Abstractions;
+using WebsiteContentManager.Application.Editing;
 using WebsiteContentManager.Domain.Affaires;
 
 namespace WebsiteContentManager.Infrastructure.Images;
@@ -10,9 +11,6 @@ namespace WebsiteContentManager.Infrastructure.Images;
 /// </summary>
 internal sealed class NasPhotoLibrary(PhotoOptions options) : IPhotoLibrary
 {
-    private static readonly HashSet<string> ImageExtensions =
-        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };
-
     public string? FindPhotoFolder(Affaire affaire)
     {
         var kindFolder = Path.Combine(options.AffairesRoot, affaire.Kind == AffaireKind.Execution ? "Executions" : "Conceptions");
@@ -44,7 +42,7 @@ internal sealed class NasPhotoLibrary(PhotoOptions options) : IPhotoLibrary
         foreach (var file in new DirectoryInfo(folder).EnumerateFiles("*", enumeration))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!ImageExtensions.Contains(file.Extension))
+            if (!ImageFormats.IsImage(file.Name))
             {
                 continue;
             }

@@ -48,29 +48,33 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     public string Code => Entry.Affaire?.Code.Value ?? string.Empty;
     public string RankLabel => Position is { } rank ? $"{rank + 1}" : string.Empty;
 
-    /// <summary>Titre affiché sur le site, sinon nom de l'affaire.</summary>
-    public string Title => Entry.WebTitle ?? (Entry.Affaire is { } affaire ? AffaireName(affaire) : string.IsNullOrWhiteSpace(DraftTitle) ? Entry.DisplayName : DraftTitle);
+    /// <summary>Titre affiché sur le site, sinon nom de l'affaire, sinon titre en cours de saisie.</summary>
+    public string Title => Entry switch
+    {
+        { WebTitle: { } webTitle } => webTitle,
+        { Affaire: { } affaire } => AffaireName(affaire),
+        _ when !string.IsNullOrWhiteSpace(DraftTitle) => DraftTitle,
+        _ => Entry.DisplayName,
+    };
 
     /// <summary>Info-bulle : titre complet, et nom de l'affaire quand le titre affiché est celui du site.</summary>
     public string Details => Entry is { Affaire: { } affaire, Project: not null }
         ? $"{Title}\nAffaire {affaire.Code.Value} : {AffaireName(affaire)}"
         : Title;
 
-    public string Subtitle => string.Join("  ·  ", new[]
-    {
+    public string Subtitle => DisplayText.JoinParts(
         Entry.Affaire?.Code.Value ?? "Sans affaire",
         // Déjà dans le titre des affaires qui ne sont pas sur le site.
         IsOnWebsite ? Entry.Affaire?.CityWithoutDistrict : null,
         $"{Year}",
-        IsOnWebsite ? null : IsNewProject ? "à publier" : "pas sur le site",
-    }.Where(part => !string.IsNullOrEmpty(part)));
+        IsOnWebsite ? null : IsNewProject ? "à publier" : "pas sur le site");
 
     public int Year => Entry.Year;
     public WebStatus Status => Entry.Status;
     public bool IsOnWebsite => Entry.Project is not null;
     public bool IsHidden => Status == WebStatus.Hidden;
     public PresentabilityLevel Rating => Entry.Rating;
-    public string RatingLabel => $"Présentation {Rating.Label().ToLowerInvariant()}";
+    public string RatingLabel => DisplayText.RatingLabel(Rating);
     public PageLink? PageLink => PageLink.For(Entry.Project);
     /// <summary>Projet sans affaire en cours de création, pas encore sur le site.</summary>
     public bool IsNewProject => Entry.IsNewProject;
@@ -103,14 +107,10 @@ public sealed partial class CatalogRowViewModel : ObservableObject
         }
     }
 
-    /// <summary>Texte normalisé (sans accents) pour une recherche instantanée.</summary>
+    /// <summary>Texte normalisé (sans accents), calculé une fois pour une recherche instantanée.</summary>
     public string SearchKey { get; private set; }
 
-    /// <summary>Mots d'une recherche, à comparer avec <see cref="Contains"/>.</summary>
-    public static IReadOnlyList<string> SearchWords(string text) =>
-        TextNormalizer.Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-    public bool Contains(IReadOnlyList<string> words) => words.All(word => SearchKey.Contains(word, StringComparison.Ordinal));
+    public bool Matches(SearchQuery query) => query.Matches(SearchKey);
 
     partial void OnEntryChanged(CatalogEntry value) => SearchKey = BuildSearchKey(value);
 
@@ -123,10 +123,10 @@ public sealed partial class CatalogRowViewModel : ObservableObject
     private static string AffaireName(Affaire affaire) =>
         $"{affaire.Name} {affaire.CityWithoutDistrict.ToUpperInvariant()}".Trim();
 
-    private static string BuildSearchKey(CatalogEntry entry) => TextNormalizer.Normalize(string.Join(' ',
+    private static string BuildSearchKey(CatalogEntry entry) => SearchQuery.KeyOf(
         entry.Affaire?.Code.Value,
         entry.Affaire?.Name,
         entry.Affaire?.City,
         entry.WebTitle,
-        entry.Year));
+        entry.Year);
 }

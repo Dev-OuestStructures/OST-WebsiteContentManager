@@ -4,14 +4,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WebsiteContentManager.Desktop.Services;
 using WebsiteContentManager.Domain.Catalog;
+using WebsiteContentManager.Domain.Matching;
 
 namespace WebsiteContentManager.Desktop.ViewModels;
 
 /// <summary>
-/// Liste des affaires et projets : recherche instantanée, filtres rapides,
-/// tri, et réordonnancement des projets du site.
+/// Liste des affaires et projets : recherche instantanée, filtres rapides et
+/// tri. Le changement de l'ordre du site est dans CatalogViewModel.SiteOrder.cs.
 /// </summary>
-public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
+public sealed partial class CatalogViewModel : ObservableObject, IReorderHost, IDisposable
 {
     private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(150);
     /// <summary>Au-delà, remplacer la liste affichée est plus rapide que l'ajuster ligne par ligne.</summary>
@@ -19,8 +20,8 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
 
     private readonly ImagePreviewLoader previews;
     private readonly IUserInteraction userInteraction;
+    private readonly Debouncer searchDebouncer = new(SearchDelay);
     private List<CatalogRowViewModel> allRows = [];
-    private CancellationTokenSource? pendingSearch;
     /// <summary>Dernière ligne choisie : retrouvée quand un filtre la fait réapparaître.</summary>
     private CatalogRowViewModel? lastSelected;
 
@@ -102,14 +103,7 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         allRows = entries.Select(entry => Reuse(known, entry)).ToList();
         if (isWebsiteAvailable)
         {
-            Order.Load(entries
-                .Select(entry => entry.Project)
-                .OfType<Domain.Website.WebProject>()
-                .OrderBy(project => project.Position)
-                .Select(project => project.Slug)
-                // Un projet relié à un numéro en double dans la base apparaît sur deux lignes.
-                .Distinct()
-                .ToList());
+            Order.Load(entries.DistinctProjects().OrderBy(project => project.Position).Select(project => project.Slug).ToList());
         }
 
         RefreshPositions();
@@ -119,35 +113,6 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     }
 
     public CatalogRowViewModel? Find(string key) => allRows.FirstOrDefault(row => row.Key == key);
-
-    private CatalogRowViewModel? FindSame(CatalogEntry? entry) =>
-        entry is not null && CatalogEntry.FindSame(allRows.Select(row => row.Entry), entry) is { } found ? Find(found.Key) : null;
-
-    private CatalogRowViewModel Reuse(Dictionary<string, CatalogRowViewModel> known, CatalogEntry entry)
-    {
-        if (!known.TryGetValue(entry.Key, out var row))
-        {
-            return new CatalogRowViewModel(entry, previews);
-        }
-
-        row.Entry = entry;
-        return row;
-    }
-
-    /// <summary>Choisit une ligne et la montre, quitte à effacer la recherche et le filtre qui la cachent.</summary>
-    public void Reveal(CatalogRowViewModel row)
-    {
-        if (!VisibleRows.Contains(row))
-        {
-            ShowAll();
-            // La recherche s'efface normalement après une courte pause.
-            pendingSearch?.Cancel();
-            ApplyFilter();
-        }
-
-        SelectedRow = row;
-        RowRevealed?.Invoke(this, row);
-    }
 
     /// <summary>Ajoute un projet en cours de création, en tête de liste.</summary>
     public CatalogRowViewModel Add(CatalogEntry entry)
@@ -192,6 +157,21 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         }
     }
 
+    /// <summary>Choisit une ligne et la montre, quitte à effacer la recherche et le filtre qui la cachent.</summary>
+    public void Reveal(CatalogRowViewModel row)
+    {
+        if (!VisibleRows.Contains(row))
+        {
+            ShowAll();
+            // La recherche s'efface normalement après une courte pause.
+            searchDebouncer.Cancel();
+            ApplyFilter();
+        }
+
+        SelectedRow = row;
+        RowRevealed?.Invoke(this, row);
+    }
+
     /// <summary>Recalcule les compteurs des filtres, sans toucher à la liste affichée.</summary>
     public void RefreshCounts()
     {
@@ -206,7 +186,7 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     {
         RefreshCounts();
         var selected = SelectedRow ?? lastSelected;
-        UpdateVisibleRows(ComputeVisibleRows());
+        ShowRows(ComputeVisibleRows());
 
         if (selected is not null && VisibleRows.Contains(selected))
         {
@@ -218,6 +198,20 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         OnPropertyChanged(nameof(IsEmpty));
     }
 
+    private CatalogRowViewModel? FindSame(CatalogEntry? entry) =>
+        entry is not null && CatalogEntry.FindSame(allRows.Select(row => row.Entry), entry) is { } found ? Find(found.Key) : null;
+
+    private CatalogRowViewModel Reuse(Dictionary<string, CatalogRowViewModel> known, CatalogEntry entry)
+    {
+        if (!known.TryGetValue(entry.Key, out var row))
+        {
+            return new CatalogRowViewModel(entry, previews);
+        }
+
+        row.Entry = entry;
+        return row;
+    }
+
     private void ApplyCriteria()
     {
         ApplyFilter();
@@ -226,10 +220,19 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
 
     private List<CatalogRowViewModel> ComputeVisibleRows()
     {
-        var words = CatalogRowViewModel.SearchWords(SearchText);
-        var rows = allRows.Where(row => !row.IsNewProject && SelectedFilter.Matches(row) && row.Contains(words));
+        var query = SearchQuery.Parse(SearchText);
+        var rows = allRows.Where(row => !row.IsNewProject && SelectedFilter.Matches(row) && row.Matches(query));
         // Un projet en cours de création reste en tête, quels que soient la recherche, le filtre et le tri.
         return [.. allRows.Where(row => row.IsNewProject), .. SelectedSort.Apply(rows, IsDescending)];
+    }
+
+    /// <summary>Affiche ces lignes, si possible sans perdre le défilement de la liste.</summary>
+    private void ShowRows(List<CatalogRowViewModel> wanted)
+    {
+        if (!VisibleRows.TryUpdateInPlace(wanted, MaxRowAdjustments))
+        {
+            VisibleRows = new ObservableCollection<CatalogRowViewModel>(wanted);
+        }
     }
 
     partial void OnSelectedRowChanged(CatalogRowViewModel? value) => lastSelected = value ?? lastSelected;
@@ -261,17 +264,7 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
     partial void OnIsDescendingChanged(bool value) => ApplyCriteria();
 
     /// <summary>Recherche lancée après une courte pause de frappe.</summary>
-    partial void OnSearchTextChanged(string value)
-    {
-        pendingSearch?.Cancel();
-        pendingSearch = new CancellationTokenSource();
-        var token = pendingSearch.Token;
-        _ = Task.Delay(SearchDelay, token).ContinueWith(
-            _ => ApplyCriteria(),
-            token,
-            TaskContinuationOptions.OnlyOnRanToCompletion,
-            TaskScheduler.FromCurrentSynchronizationContext());
-    }
+    partial void OnSearchTextChanged(string value) => searchDebouncer.Run(ApplyCriteria);
 
     [RelayCommand]
     private void ClearSearch() => SearchText = string.Empty;
@@ -285,6 +278,8 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
         SelectedSort = SortOptions[0];
     }
 
+    public void Dispose() => searchDebouncer.Dispose();
+
     private bool CanOpenOnWebsite() => SelectedRow?.PageLink is not null;
 
     [RelayCommand(CanExecute = nameof(CanOpenOnWebsite))]
@@ -295,168 +290,4 @@ public sealed partial class CatalogViewModel : ObservableObject, IReorderHost
             userInteraction.OpenUrl(link.Url);
         }
     }
-
-    #region Ordre du site
-
-    private bool CanMove(CatalogRowViewModel? row) => IsSiteOrder && !Order.IsSaving && row?.Position is not null;
-
-    private bool CanMoveSelected() => CanMove(SelectedRow);
-
-    bool IReorderHost.CanDrag(object item) => CanMove(item as CatalogRowViewModel);
-
-    bool IReorderHost.CanDrop(object item, object target) => CanMove(target as CatalogRowViewModel);
-
-    void IReorderHost.Reorder(object item, object target, bool after)
-    {
-        if (item is CatalogRowViewModel { Slug: { } slug } row
-            && target is CatalogRowViewModel { Slug: { } targetSlug }
-            && CanMove(row))
-        {
-            Order.MoveNextTo(slug, targetSlug, after);
-        }
-    }
-
-    /// <summary>Monte d'une ligne visible, même dans une liste filtrée.</summary>
-    [RelayCommand(CanExecute = nameof(CanMoveSelected))]
-    private void MoveUp() => MoveSelectedBy(-1);
-
-    /// <summary>Descend d'une ligne visible, même dans une liste filtrée.</summary>
-    [RelayCommand(CanExecute = nameof(CanMoveSelected))]
-    private void MoveDown() => MoveSelectedBy(+1);
-
-    [RelayCommand(CanExecute = nameof(CanMoveSelected))]
-    private void MoveFirst() => MoveSelected(slug => Order.MoveTo(slug, 0));
-
-    [RelayCommand(CanExecute = nameof(CanMoveSelected))]
-    private void MoveLast() => MoveSelected(slug => Order.MoveTo(slug, Order.Count - 1));
-
-    [RelayCommand(CanExecute = nameof(CanMoveSelected))]
-    private async Task MoveToPositionAsync()
-    {
-        if (SelectedRow is not { Position: { } position } row)
-        {
-            return;
-        }
-
-        var rank = await userInteraction.AskNumberAsync(
-            "Placer à une position",
-            $"Position de « {row.Title} » sur le site (1 = en premier, {Order.Count} = en dernier) :",
-            position + 1, 1, Order.Count, "Placer");
-        if (rank is { } value)
-        {
-            MoveSelected(slug => Order.MoveTo(slug, value - 1));
-        }
-    }
-
-    private void MoveSelectedBy(int offset)
-    {
-        var index = VisibleRows.IndexOf(SelectedRow!) + offset;
-        if (index >= 0 && index < VisibleRows.Count && VisibleRows[index].Slug is { } target)
-        {
-            MoveSelected(slug => Order.MoveNextTo(slug, target, after: offset > 0));
-        }
-    }
-
-    private void MoveSelected(Func<string, bool> move)
-    {
-        if (SelectedRow is { Slug: { } slug } row && move(slug))
-        {
-            RowRevealed?.Invoke(this, row);
-        }
-    }
-
-    private void OnOrderChanged()
-    {
-        RefreshPositions();
-        NotifyMoveCommands();
-        if (IsSiteOrder)
-        {
-            var selected = SelectedRow;
-            UpdateVisibleRows(ComputeVisibleRows());
-            SelectedRow = selected;
-        }
-    }
-
-    private void RefreshPositions()
-    {
-        foreach (var row in allRows)
-        {
-            row.Position = Order.PositionOf(row.Slug);
-        }
-    }
-
-    /// <summary>
-    /// Affiche ces lignes. Pour quelques lignes ajoutées, retirées, ou une
-    /// seule déplacée, la liste affichée est ajustée et garde son défilement.
-    /// </summary>
-    private void UpdateVisibleRows(List<CatalogRowViewModel> wanted)
-    {
-        if (VisibleRows.SequenceEqual(wanted))
-        {
-            return;
-        }
-
-        if (!TryAddAndRemoveRows(wanted) || !(VisibleRows.SequenceEqual(wanted) || TryMoveSingleRow(wanted)))
-        {
-            VisibleRows = new ObservableCollection<CatalogRowViewModel>(wanted);
-        }
-    }
-
-    private bool TryAddAndRemoveRows(List<CatalogRowViewModel> wanted)
-    {
-        var shown = VisibleRows.ToHashSet();
-        var kept = wanted.ToHashSet();
-        var removed = VisibleRows.Where(row => !kept.Contains(row)).ToList();
-        var added = wanted.Index().Where(item => !shown.Contains(item.Item)).ToList();
-        if (removed.Count + added.Count > MaxRowAdjustments)
-        {
-            return false;
-        }
-
-        removed.ForEach(row => VisibleRows.Remove(row));
-        added.ForEach(item => VisibleRows.Insert(Math.Min(item.Index, VisibleRows.Count), item.Item));
-        return true;
-    }
-
-    private bool TryMoveSingleRow(List<CatalogRowViewModel> wanted)
-    {
-        if (wanted.Count != VisibleRows.Count)
-        {
-            return false;
-        }
-
-        var first = 0;
-        while (wanted[first] == VisibleRows[first])
-        {
-            first++;
-        }
-
-        var last = wanted.Count - 1;
-        while (wanted[last] == VisibleRows[last])
-        {
-            last--;
-        }
-
-        if (wanted[last] == VisibleRows[first])
-        {
-            VisibleRows.Move(first, last);
-        }
-        else if (wanted[first] == VisibleRows[last])
-        {
-            VisibleRows.Move(last, first);
-        }
-
-        return VisibleRows.SequenceEqual(wanted);
-    }
-
-    private void NotifyMoveCommands()
-    {
-        MoveUpCommand.NotifyCanExecuteChanged();
-        MoveDownCommand.NotifyCanExecuteChanged();
-        MoveFirstCommand.NotifyCanExecuteChanged();
-        MoveLastCommand.NotifyCanExecuteChanged();
-        MoveToPositionCommand.NotifyCanExecuteChanged();
-    }
-
-    #endregion
 }

@@ -15,6 +15,9 @@ namespace WebsiteContentManager.Desktop.ViewModels;
 /// </summary>
 public sealed partial class MatchingViewModel(MatchingService matching) : ObservableObject
 {
+    /// <summary>Affaires proposées au plus par une recherche manuelle.</summary>
+    private const int MaxSearchResults = 12;
+
     private IReadOnlyList<Affaire> freeAffaires = [];
 
     public ObservableCollection<MatchRowViewModel> Rows { get; } = [];
@@ -62,17 +65,6 @@ public sealed partial class MatchingViewModel(MatchingService matching) : Observ
     /// <summary>L'affaire choisie n'a pas été prise par un autre projet entre-temps.</summary>
     private bool IsStillPossible(MatchRowViewModel row) =>
         freeAffaires.Any(free => free.Code == row.Affaire?.Code);
-
-    /// <summary>Projet inchangé pour le rapprochement (le rang sur le site ne compte pas).</summary>
-    private sealed class SameProject : EqualityComparer<WebProject>
-    {
-        public static readonly SameProject Instance = new();
-
-        public override bool Equals(WebProject? x, WebProject? y) =>
-            x is not null && y is not null && x.Slug == y.Slug && x.Content.HasSameContentAs(y.Content);
-
-        public override int GetHashCode(WebProject project) => project.Slug.GetHashCode(StringComparison.Ordinal);
-    }
 
     private void NotifyCounts()
     {
@@ -128,83 +120,29 @@ public sealed partial class MatchingViewModel(MatchingService matching) : Observ
     }
 
     /// <summary>Recherche d'une affaire libre (pour choisir à la main).</summary>
-    private IReadOnlyList<Affaire> Search(string query)
+    private IReadOnlyList<Affaire> Search(string text)
     {
-        var words = TextNormalizer.Normalize(query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 0)
+        var query = SearchQuery.Parse(text);
+        if (query.IsEmpty)
         {
             return [];
         }
 
         return freeAffaires
-            .Where(affaire =>
-            {
-                var key = TextNormalizer.Normalize($"{affaire.Code} {affaire.Name} {affaire.City} {affaire.Year}");
-                return words.All(word => key.Contains(word, StringComparison.Ordinal));
-            })
+            .Where(affaire => query.Matches(SearchQuery.KeyOf(affaire.Code, affaire.Name, affaire.City, affaire.Year)))
             .OrderByDescending(affaire => affaire.Year)
-            .Take(12)
+            .Take(MaxSearchResults)
             .ToList();
     }
-}
 
-/// <summary>Un projet du site à relier : proposition automatique ou choix manuel.</summary>
-public sealed partial class MatchRowViewModel : ObservableObject
-{
-    private readonly Func<string, IReadOnlyList<Affaire>> search;
-
-    public MatchRowViewModel(WebProject project, MatchProposal? proposal, Func<string, IReadOnlyList<Affaire>> search)
+    /// <summary>Projet inchangé pour le rapprochement (le rang sur le site ne compte pas).</summary>
+    private sealed class SameProject : EqualityComparer<WebProject>
     {
-        this.search = search;
-        Project = project;
-        affaire = proposal?.Affaire;
-        Reason = proposal?.Reason ?? "Aucune affaire ressemblante : choisissez-la ci-dessous.";
-        Score = proposal?.Score ?? 0;
-        isChecked = proposal?.Confidence == MatchConfidence.Certain;
-    }
+        public static readonly SameProject Instance = new();
 
-    public WebProject Project { get; }
-    public string ProjectTitle => Project.Content.Title;
-    public int ProjectYear => Project.Content.Year;
-    public string Reason { get; }
-    public double Score { get; }
-    public bool IsCertain => Score >= MatchProposal.CertainThreshold;
-    public string ScoreLabel => Score > 0 ? $"{Score:P0}" : "—";
+        public override bool Equals(WebProject? x, WebProject? y) =>
+            x is not null && y is not null && x.Slug == y.Slug && x.Content.HasSameContentAs(y.Content);
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AffaireLabel), nameof(HasAffaire))]
-    private Affaire? affaire;
-
-    public string AffaireLabel => Affaire?.DisplayName ?? "Aucune affaire choisie";
-    public bool HasAffaire => Affaire is not null;
-
-    [ObservableProperty]
-    private bool isChecked;
-
-    [ObservableProperty]
-    private string? error;
-
-    [ObservableProperty]
-    private string searchText = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSearchResults))]
-    private IReadOnlyList<Affaire> searchResults = [];
-
-    public bool HasSearchResults => SearchResults.Count > 0;
-
-    [ObservableProperty]
-    private Affaire? selectedResult;
-
-    partial void OnSearchTextChanged(string value) => SearchResults = search(value);
-
-    partial void OnSelectedResultChanged(Affaire? value)
-    {
-        if (value is not null)
-        {
-            Affaire = value;
-            IsChecked = true;
-            SearchText = string.Empty;
-        }
+        public override int GetHashCode(WebProject project) => project.Slug.GetHashCode(StringComparison.Ordinal);
     }
 }

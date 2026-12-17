@@ -28,6 +28,9 @@ public sealed record ProjectContent
     /// <summary>Meilleure grande photo disponible.</summary>
     public ImageRef LargestPhoto => Hero ?? Gallery.FirstOrDefault() ?? Thumbnail;
 
+    /// <summary>Toutes les images de la fiche : galerie, vignette et en-tête.</summary>
+    public IEnumerable<ImageRef> AllImages => Hero is null ? Gallery.Append(Thumbnail) : Gallery.Append(Thumbnail).Append(Hero);
+
     public int PartnerCount => Architects.Count + Owners.Count + Contractors.Count;
 
     /// <summary>Images visibles sur la fiche : la galerie, ou à défaut la vignette.</summary>

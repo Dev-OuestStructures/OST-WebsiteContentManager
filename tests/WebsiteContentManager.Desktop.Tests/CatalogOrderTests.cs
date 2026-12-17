@@ -7,7 +7,7 @@ using WebsiteContentManager.Domain.Website;
 namespace WebsiteContentManager.Desktop.Tests;
 
 /// <summary>Ordre du site depuis la liste : glisser-déposer, clavier, enregistrement, rechargement.</summary>
-public sealed class CatalogOrderTests
+public sealed class CatalogOrderTests : IDisposable
 {
     private readonly FakeWebsite website = new();
     private readonly FakeUserInteraction userInteraction = new();
@@ -20,6 +20,8 @@ public sealed class CatalogOrderTests
         // Années volontairement mélangées : l'ordre affiché est celui du site.
         Load(Project("a", 0, 2020), Project("b", 1, 2024, isPublished: false), Project("c", 2, 2022), Project("d", 3, 2021));
     }
+
+    public void Dispose() => catalog.Dispose();
 
     [Fact]
     public void Affiche_l_ordre_du_site_puis_les_affaires_absentes()

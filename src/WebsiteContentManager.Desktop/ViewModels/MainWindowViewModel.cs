@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WebsiteContentManager.Application.Abstractions;
@@ -11,19 +10,19 @@ namespace WebsiteContentManager.Desktop.ViewModels;
 
 /// <summary>
 /// Fenêtre principale : projets (liste à gauche, fiche à droite), diaporama
-/// de l'accueil et rapprochement. Garde en mémoire les fiches modifiées non
-/// publiées et les projets en cours de création.
+/// de l'accueil et rapprochement. Charge la base et le site, puis suit les
+/// changements du site. Les fiches ouvertes sont gérées dans MainWindowViewModel.Editors.cs.
 /// </summary>
 public sealed partial class MainWindowViewModel : ObservableObject
 {
+    // Rubriques du menu de gauche, dans l'ordre d'affichage (SelectedTab).
+    private const int ProjectsTab = 0;
+    private const int HomeTab = 1;
+    private const int MatchingTab = 2;
+
     private readonly CatalogLoader loader;
     private readonly WebsiteWatcher watcher;
-    private readonly EditorFactory editorFactory;
     private readonly IUserInteraction userInteraction;
-    /// <summary>Fiches modifiées et pas encore publiées, par clé de ligne.</summary>
-    private readonly Dictionary<string, ProjectEditorViewModel> pendingEditors = [];
-    /// <summary>Projets sans affaire en cours de création : ni dans la base, ni sur le site.</summary>
-    private readonly List<CatalogEntry> newProjects = [];
     private IReadOnlyList<Category> types = [];
     private IReadOnlyList<Category> materials = [];
     private CatalogSnapshot? snapshot;
@@ -58,13 +57,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
             following?.Cancel();
             await LoadAsync();
         };
-        Catalog.PropertyChanged += OnCatalogPropertyChanged;
-        NewProjectPicker = new RowPickerViewModel(
-            () => Catalog.AllRows
-                .Where(row => row.Status == WebStatus.Absent && !row.IsNewProject)
-                .OrderByDescending(row => row.Year)
-                .ThenByDescending(row => row.Code, StringComparer.Ordinal),
-            Catalog.Reveal)
+        Catalog.PropertyChanged += (_, args) =>
+        {
+            // Sélection vidée (filtre, rechargement) : la fiche affichée reste ouverte.
+            if (args.PropertyName == nameof(CatalogViewModel.SelectedRow) && Catalog.SelectedRow is { } row)
+            {
+                Editor = EditorFor(row);
+            }
+        };
+        NewProjectPicker = new RowPickerViewModel(AffairesToPublish, Catalog.Reveal)
         {
             Title = "Nouveau projet",
             Description = "Affaires qui ne sont pas encore sur le site",
@@ -78,23 +79,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public CarouselViewModel Carousel { get; }
     public MatchingViewModel Matching { get; }
     public SettingsViewModel Settings { get; }
+    public Appearance Appearance { get; }
 
     /// <summary>« Nouveau projet » : affaires pas encore sur le site, ou projet sans affaire.</summary>
     public RowPickerViewModel NewProjectPicker { get; }
 
-    public Appearance Appearance { get; }
-
-    [ObservableProperty]
-    private ProjectEditorViewModel? editor;
-
-    /// <summary>0 : projets ; 1 : accueil ; 2 : rapprochement.</summary>
+    /// <summary>Rubrique affichée : 0 projets, 1 accueil, 2 rapprochement.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsProjectsSection), nameof(IsHomeSection), nameof(IsMatchingSection))]
     private int selectedTab;
 
-    public bool IsProjectsSection => SelectedTab == 0;
-    public bool IsHomeSection => SelectedTab == 1;
-    public bool IsMatchingSection => SelectedTab == 2;
+    public bool IsProjectsSection => SelectedTab == ProjectsTab;
+    public bool IsHomeSection => SelectedTab == HomeTab;
+    public bool IsMatchingSection => SelectedTab == MatchingTab;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DatabaseDetails))]
@@ -112,6 +109,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string? statusDetails;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWarnings))]
     private IReadOnlyList<string> warnings = [];
 
     [ObservableProperty]
@@ -133,9 +131,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string WebsiteDetails => $"{(IsLive ? "Site web · en direct" : "Site web")}\n{LiveDetails}";
 
     public bool HasWarnings => Warnings.Count > 0;
-    public bool HasPendingChanges => Catalog.Order.IsModified || Carousel.IsModified || pendingEditors.Values.Any(editor => editor.IsDirty);
 
-    partial void OnWarningsChanged(IReadOnlyList<string> value) => OnPropertyChanged(nameof(HasWarnings));
+    public bool HasPendingChanges => Catalog.Order.IsModified || Carousel.IsModified || unpublishedEditors.DirtyCount > 0;
 
     private bool CanLoad() => !IsLoading;
 
@@ -185,14 +182,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
         change => change.Content == WebsiteContent.HomeCarousel
             ? Carousel.RefreshAsync(change.Version, cancellationToken)
             : RefreshWebsiteAsync(change.Version, cancellationToken),
-        interruption =>
-        {
-            IsLive = interruption is null;
-            LiveDetails = interruption is null
-                ? "Les changements faits sur le site apparaissent ici automatiquement."
-                : $"Suivi automatique interrompu : {interruption}. Nouvel essai en cours ; F5 pour actualiser.";
-        },
+        ShowLiveState,
         cancellationToken);
+
+    /// <param name="interruption">null : suivi actif ; sinon, raison de l'interruption.</param>
+    private void ShowLiveState(string? interruption)
+    {
+        IsLive = interruption is null;
+        LiveDetails = interruption is null
+            ? "Les changements faits sur le site apparaissent ici automatiquement."
+            : $"Suivi automatique interrompu : {interruption}. Nouvel essai en cours ; F5 pour actualiser.";
+    }
 
     /// <summary>Le site annonce cette version : relu seulement si ce n'est pas celle affichée.</summary>
     private async Task RefreshWebsiteAsync(string version, CancellationToken cancellationToken)
@@ -213,6 +213,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>Répartit le catalogue chargé entre les fiches, la liste, le diaporama et le rapprochement.</summary>
     private void Apply(CatalogSnapshot loaded)
     {
         snapshot = loaded;
@@ -230,7 +231,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             Carousel.SetProjects(loaded.Entries);
         }
 
-        MarkPendingRows();
+        MarkUnpublishedRows();
         if (Editor is null && Catalog.SelectedRow is { } row)
         {
             Editor = EditorFor(row);
@@ -240,39 +241,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         (StatusText, StatusDetails) = Summary(loaded);
     }
 
-    private void UpdateEditors(IReadOnlyList<CatalogEntry> entries, bool isWebsiteAvailable)
+    private static (string Text, string Details) Summary(CatalogSnapshot loaded)
     {
-        if (!isWebsiteAvailable)
-        {
-            // Site en panne : projets inconnus, et non supprimés. Les saisies en cours restent telles quelles.
-            Editor = Editor is { IsDirty: true } ? Editor : null;
-            return;
-        }
-
-        var editors = pendingEditors.Values.ToHashSet();
-        if (Editor is not null)
-        {
-            editors.Add(Editor);
-        }
-
-        foreach (var editor in editors)
-        {
-            var fresh = CatalogEntry.FindSame(entries, editor.Entry);
-            if (fresh is null && !editor.IsDirty)
-            {
-                Editor = null;
-                continue;
-            }
-
-            editor.UpdateFromWebsite(fresh, types, materials);
-        }
-
-        // Un projet renommé ou relié à une affaire a changé de ligne.
-        pendingEditors.Clear();
-        foreach (var editor in editors.Where(editor => editor.IsDirty))
-        {
-            pendingEditors[editor.Entry.Key] = editor;
-        }
+        var affaires = loaded.Entries.Count(entry => entry.Affaire is not null);
+        var projects = loaded.Entries.DistinctProjects().ToList();
+        var online = projects.Count(project => project.Content.Published);
+        return ($"{online:N0} en ligne", $"{affaires:N0} affaires · {projects.Count:N0} projets sur le site");
     }
 
     /// <summary>Appelé à la fermeture : confirmation si des modifications n'ont pas été publiées.</summary>
@@ -283,26 +257,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return true;
         }
 
-        var pending = new List<string>();
-        if (pendingEditors.Values.Count(editor => editor.IsDirty) is var count and > 0)
+        return await userInteraction.ConfirmAsync(
+            "Modifications non enregistrées",
+            $"Pas encore sur le site : {string.Join(", ", DescribePendingChanges())}. Quitter quand même ?",
+            "Quitter sans enregistrer");
+    }
+
+    private IEnumerable<string> DescribePendingChanges()
+    {
+        if (unpublishedEditors.DirtyCount is var count and > 0)
         {
-            pending.Add(count == 1 ? "1 fiche modifiée" : $"{count} fiches modifiées");
+            yield return count == 1 ? "1 fiche modifiée" : $"{count} fiches modifiées";
         }
 
         if (Catalog.Order.IsModified)
         {
-            pending.Add("le nouvel ordre des projets");
+            yield return "le nouvel ordre des projets";
         }
 
         if (Carousel.IsModified)
         {
-            pending.Add("le diaporama de l'accueil");
+            yield return "le diaporama de l'accueil";
         }
-
-        return await userInteraction.ConfirmAsync(
-            "Modifications non enregistrées",
-            $"Pas encore sur le site : {string.Join(", ", pending)}. Quitter quand même ?",
-            "Quitter sans enregistrer");
     }
 
     /// <summary>Ctrl+S : enregistre ce qui est à l'écran.</summary>
@@ -316,121 +292,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    /// <summary>Ouvre la fiche vide d'un projet sans affaire ; celle déjà ouverte si rien n'y est saisi.</summary>
-    [RelayCommand]
-    private void CreateProject()
-    {
-        var entry = newProjects.Find(project => !pendingEditors.ContainsKey(project.Key));
-        if (entry is null)
-        {
-            entry = CatalogEntry.ForNewProject(DateTime.Today.Year);
-            newProjects.Add(entry);
-            Catalog.Add(entry);
-        }
-
-        Catalog.Reveal(Catalog.Find(entry.Key)!);
-    }
-
-    private static (string Text, string Details) Summary(CatalogSnapshot loaded)
-    {
-        var affaires = loaded.Entries.Count(e => e.Affaire is not null);
-        // Un projet relié à un numéro en double dans la base apparaît sur deux lignes.
-        var projects = loaded.Entries.Select(e => e.Project).OfType<WebProject>().DistinctBy(project => project.Slug).ToList();
-        var online = projects.Count(project => project.Content.Published);
-        return ($"{online:N0} en ligne", $"{affaires:N0} affaires · {projects.Count:N0} projets sur le site");
-    }
-
-    private void OnCatalogPropertyChanged(object? sender, PropertyChangedEventArgs args)
-    {
-        // Sélection vidée (filtre, rechargement) : la fiche affichée reste ouverte.
-        if (args.PropertyName == nameof(CatalogViewModel.SelectedRow) && Catalog.SelectedRow is { } row)
-        {
-            Editor = EditorFor(row);
-        }
-    }
-
-    private ProjectEditorViewModel EditorFor(CatalogRowViewModel row)
-    {
-        if (Editor is { } current && current.Entry.Key == row.Key)
-        {
-            return current;
-        }
-
-        if (pendingEditors.TryGetValue(row.Key, out var pending))
-        {
-            return pending;
-        }
-
-        var editor = editorFactory.Create(row.Entry, types, materials);
-        editor.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(ProjectEditorViewModel.IsDirty))
-            {
-                TrackDirtyState(editor);
-            }
-            else if (args.PropertyName == nameof(ProjectEditorViewModel.Title) && editor.IsNewProject && Catalog.Find(editor.Entry.Key) is { } newRow)
-            {
-                newRow.DraftTitle = editor.Title;
-            }
-        };
-        editor.PublishedToWebsite += (_, previous) => OnPublished(editor, previous);
-        editor.Abandoned += (_, _) => OnAbandoned(editor);
-        return editor;
-    }
-
-    private void TrackDirtyState(ProjectEditorViewModel editor)
-    {
-        var key = editor.Entry.Key;
-        if (editor.IsDirty)
-        {
-            pendingEditors[key] = editor;
-        }
-        else
-        {
-            pendingEditors.Remove(key);
-        }
-
-        if (Catalog.Find(key) is { } row)
-        {
-            row.IsModified = editor.IsDirty;
-            Catalog.RefreshCounts();
-        }
-
-        OnPropertyChanged(nameof(HasPendingChanges));
-    }
-
-    private void OnAbandoned(ProjectEditorViewModel editor)
-    {
-        Editor = Editor == editor ? null : Editor;
-        if (newProjects.Remove(editor.Entry))
-        {
-            Catalog.Remove(editor.Entry.Key);
-        }
-    }
-
-    private void OnPublished(ProjectEditorViewModel editor, CatalogEntry previous)
-    {
-        newProjects.Remove(previous);
-        pendingEditors.Remove(previous.Key);
-        Catalog.Replace(previous.Key, editor.Entry);
-        OnPropertyChanged(nameof(HasPendingChanges));
-
-        if (editor.Entry.Project is { } project)
-        {
-            // Sans effet pour un projet déjà connu ; un nouveau projet prend son rang.
-            Catalog.Order.Insert(project.Slug, project.Position);
-        }
-
-        Catalog.ApplyFilter();
-    }
-
-    private void MarkPendingRows()
-    {
-        foreach (var row in Catalog.AllRows)
-        {
-            row.IsModified = pendingEditors.ContainsKey(row.Key);
-        }
-
-        Catalog.RefreshCounts();
-    }
+    /// <summary>Affaires proposées par « Nouveau projet » : pas encore sur le site, les plus récentes d'abord.</summary>
+    private IEnumerable<CatalogRowViewModel> AffairesToPublish() => Catalog.AllRows
+        .Where(row => row.Status == WebStatus.Absent && !row.IsNewProject)
+        .OrderByDescending(row => row.Year)
+        .ThenByDescending(row => row.Code, StringComparer.Ordinal);
 }

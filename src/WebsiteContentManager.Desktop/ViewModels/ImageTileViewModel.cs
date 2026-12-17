@@ -6,15 +6,6 @@ using WebsiteContentManager.Desktop.Services;
 
 namespace WebsiteContentManager.Desktop.ViewModels;
 
-/// <summary>Actions possibles sur une vignette, traitées par l'éditeur qui l'affiche.</summary>
-public interface IImageTileHost
-{
-    void SetCover(ImageTileViewModel tile);
-    void Remove(ImageTileViewModel tile);
-    void Move(ImageTileViewModel tile, int offset);
-    void AddToGallery(ImageTileViewModel tile);
-}
-
 /// <summary>Vignette d'image (galerie du projet ou photo du NAS).</summary>
 public sealed partial class ImageTileViewModel(DraftImage image, string caption, IImageTileHost host) : ObservableObject
 {

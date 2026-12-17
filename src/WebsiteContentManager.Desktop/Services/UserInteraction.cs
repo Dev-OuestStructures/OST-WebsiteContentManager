@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using WebsiteContentManager.Application.Editing;
 
 namespace WebsiteContentManager.Desktop.Services;
 
@@ -12,7 +13,7 @@ public sealed class UserInteraction(Window owner) : IUserInteraction
 {
     private static readonly FilePickerFileType Images = new("Images")
     {
-        Patterns = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.bmp"],
+        Patterns = [.. ImageFormats.Extensions.Select(extension => "*" + extension)],
     };
 
     public async Task<bool> ConfirmAsync(string title, string message, string confirmLabel)

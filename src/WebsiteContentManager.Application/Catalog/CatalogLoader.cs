@@ -77,9 +77,3 @@ public sealed class CatalogLoader(IAffaireReader affaireReader, IWebsiteGateway 
         }
     }
 }
-
-/// <summary>Ni la base ni le site ne répondent.</summary>
-public sealed class CatalogUnavailableException(IReadOnlyList<string> reasons)
-    : Exception(string.Join(Environment.NewLine, reasons))
-{
-}

@@ -5,13 +5,6 @@ using WebsiteContentManager.Domain.Website;
 
 namespace WebsiteContentManager.Application.Editing;
 
-/// <summary>Brouillon refusé avant tout envoi.</summary>
-public sealed class DraftInvalidException(IReadOnlyList<string> errors)
-    : Exception(string.Join(Environment.NewLine, errors))
-{
-    public IReadOnlyList<string> Errors { get; } = errors;
-}
-
 /// <summary>
 /// Publie un brouillon sur le site : prépare et envoie les nouvelles images
 /// (allégées, recadrées), puis crée ou met à jour le projet. En cas d'échec,
@@ -21,6 +14,11 @@ public sealed class ProjectPublisher(IWebsiteGateway website, IImageReader image
 {
     /// <summary>Envois simultanés : assez pour aller vite sans saturer la connexion.</summary>
     private const int ParallelUploads = 3;
+
+    // Avancement affiché : photos de la galerie, puis image principale, puis enregistrement.
+    private const int GalleryStartPercent = 5;
+    private const int GalleryEndPercent = 85;
+    private const int CoverPercent = 88;
 
     public async Task<WebProject> PublishAsync(
         CatalogEntry entry,
@@ -41,11 +39,11 @@ public sealed class ProjectPublisher(IWebsiteGateway website, IImageReader image
             var (thumbnail, hero) = await PrepareCover(entry, draft, uploaded, progress, cancellationToken).ConfigureAwait(false);
             var content = BuildContent(draft, gallery, thumbnail, hero);
 
-            progress?.Report(new PublishProgress("Enregistrement sur le site", 95));
+            progress?.Report(PublishProgress.SavingOnWebsite);
             var project = entry.Project is { } existing
                 ? await website.UpdateProjectAsync(existing.Slug, content, cancellationToken).ConfigureAwait(false)
                 : await website.CreateProjectAsync(content, entry.Affaire?.Code, position: 0, cancellationToken).ConfigureAwait(false);
-            progress?.Report(new PublishProgress("Publié", 100));
+            progress?.Report(PublishProgress.Done);
             return project;
         }
         catch
@@ -84,7 +82,8 @@ public sealed class ProjectPublisher(IWebsiteGateway website, IImageReader image
                 {
                     uploaded.Add(reference);
                     done++;
-                    progress?.Report(new PublishProgress($"Envoi des photos ({done}/{localCount})", 5 + (80 * done / Math.Max(1, localCount))));
+                    progress?.Report(PublishProgress.Between(
+                        $"Envoi des photos ({done}/{localCount})", done, localCount, GalleryStartPercent, GalleryEndPercent));
                 }
 
                 result[index] = reference;
@@ -112,7 +111,7 @@ public sealed class ProjectPublisher(IWebsiteGateway website, IImageReader image
             return (current.Thumbnail, current.Hero);
         }
 
-        progress?.Report(new PublishProgress("Préparation de l'image principale", 88));
+        progress?.Report(new PublishProgress("Préparation de l'image principale", CoverPercent));
         var source = await imageReader.ReadAsync(draft.Cover, cancellationToken).ConfigureAwait(false);
         var thumbnail = await Upload(imageProcessor.CropToFill(source, ImageSizes.Thumbnail), uploaded, cancellationToken).ConfigureAwait(false);
         var hero = await Upload(imageProcessor.CropToFill(source, ImageSizes.Hero), uploaded, cancellationToken).ConfigureAwait(false);

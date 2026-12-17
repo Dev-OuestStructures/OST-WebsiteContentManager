@@ -75,7 +75,12 @@ Points clés :
   l'accueil. L'application envoie la version de départ ; si le diaporama a changé entre-temps, le
   site refuse (409). Nécessite un site à jour : sinon la rubrique l'indique, le reste fonctionne.
 - **Glisser-déposer** : `Desktop/Behaviors/DragReorder`, commun à la liste, au diaporama et aux
-  photos ; la vue-modèle décide par `IReorderHost`.
+  photos ; la vue-modèle décide par `IReorderHost`, et déplace par `ObservableCollectionExtensions`.
+- **Grandes vues-modèles** (fiche, diaporama, liste, fenêtre principale) : une classe répartie en
+  fichiers partiels, un par sujet (`ProjectEditorViewModel.Images.cs`, `.Publishing.cs`…) ; le
+  premier fichier en donne le plan.
+- **Une seule règle à un seul endroit** : formats de photo acceptés (`Application/Editing/ImageFormats`),
+  recherche instantanée (`Domain/Matching/SearchQuery`), étapes de publication (`PublishProgress`).
 - **Couleurs** : toutes dans `Desktop/Styles/Palette.axaml`, en clair et en sombre, avec les
   teintes de l'administration du site. Les vues utilisent `DynamicResource` ; un état métier
   (qualité, en ligne…) devient une classe de style par `Behaviors/StateClass`.

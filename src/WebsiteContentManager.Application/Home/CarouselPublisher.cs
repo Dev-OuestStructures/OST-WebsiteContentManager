@@ -11,6 +11,9 @@ namespace WebsiteContentManager.Application.Home;
 /// </summary>
 public sealed class CarouselPublisher(IHomeCarouselGateway website, IImageReader imageReader, IImageProcessor imageProcessor)
 {
+    /// <summary>Avancement affiché à la fin de la préparation des photos, avant l'enregistrement.</summary>
+    private const int PhotosEndPercent = 90;
+
     /// <param name="current">Diaporama du site sur lequel le brouillon est construit.</param>
     public async Task<HomeCarousel> PublishAsync(
         HomeCarousel current,
@@ -31,7 +34,7 @@ public sealed class CarouselPublisher(IHomeCarouselGateway website, IImageReader
             var slides = new List<HomeSlide>();
             foreach (var slide in draft.Slides)
             {
-                progress?.Report(new PublishProgress("Préparation des photos", 90 * slides.Count / draft.Slides.Count));
+                progress?.Report(PublishProgress.Between("Préparation des photos", slides.Count, draft.Slides.Count, 0, PhotosEndPercent));
                 if (slide.Image is not DraftImage.Online { Image: var image } || !inPlace.Contains(image))
                 {
                     var source = await imageReader.ReadAsync(slide.Image, cancellationToken).ConfigureAwait(false);
@@ -42,7 +45,7 @@ public sealed class CarouselPublisher(IHomeCarouselGateway website, IImageReader
                 slides.Add(new HomeSlide(slide.Title.Trim(), slide.Path, image));
             }
 
-            progress?.Report(new PublishProgress("Enregistrement sur le site", 95));
+            progress?.Report(PublishProgress.SavingOnWebsite);
             return await website.SaveCarouselAsync(draft.IsVisible, slides, current.Version, cancellationToken).ConfigureAwait(false);
         }
         catch
