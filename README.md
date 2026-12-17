@@ -80,7 +80,7 @@ Points clés :
 - **Logo** : `Desktop/Assets/logo.svg` (et `logo-small.svg` pour 24 pixels et moins) sont les originaux de
   `logo.png` et `logo.ico`. Ses bleus sont ceux de l'application, choisis pour rester lisibles sur fond clair comme sur
   les tuiles sombres de Géode.
-- **Nom, signification et version** affichés : `Desktop/Services/AppIdentity.cs`.
+- **Nom, signification, rôle (titre de la fenêtre) et version** affichés : `Desktop/Services/AppIdentity.cs`.
 - **Rien à moitié** : si l'enregistrement échoue, les images déjà envoyées
   sont retirées du site.
 

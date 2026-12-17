@@ -18,7 +18,7 @@
     <!-- ===== Menu latéral ===== -->
     <Border Classes="rail">
       <DockPanel>
-        <Border DockPanel.Dock="Top" Classes="logo" ToolTip.Tip="{x:Static services:AppIdentity.Title}">
+        <Border DockPanel.Dock="Top" Classes="logo" ToolTip.Tip="{x:Static services:AppIdentity.NameAndMeaning}">
           <Image Source="/Assets/logo.png" Width="36" Height="36" RenderOptions.BitmapInterpolationMode="HighQuality" />
         </Border>
 
