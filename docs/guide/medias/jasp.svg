@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Logo de JASP : le site web (globe) d'Ouest Structures (silhouette). -->
+<mask id="detourage">
+<rect width="128" height="128" fill="#fff"/>
+<g fill="#000" stroke="#000" stroke-linejoin="round">
+<path transform="translate(62 33) scale(1.04) translate(-54 -67)" stroke-width="12" d="M54 122 65 118V83L95 67V88.500L108 82V153H54Z"/>
+</g>
+</mask>
+<g mask="url(#detourage)">
+<g fill="none" stroke="#45ADE6" stroke-width="7.5">
+<circle cx="57" cy="57" r="50"/>
+<ellipse cx="57" cy="57" rx="23" ry="50"/>
+<path d="M10.4 39H103.6M10.4 75H103.6"/>
+</g>
+</g>
+<g transform="translate(62 33) scale(1.04) translate(-54 -67)">
+<path fill="#0090D6" d="M65 83 95 67V153H86V108L65 115Z"/>
+<path fill="#0069A3" d="M54 122 83 111V153H54Z"/>
+<path fill="#0090D6" d="M98 87 108 82V153H98Z"/>
+</g>
+</svg>

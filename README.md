@@ -15,6 +15,8 @@ Application de bureau (Windows, .NET 10, Avalonia) qui remplace l'écran
 
 ## Ce que fait l'application
 
+Mode d'emploi illustré pour les administrateurs (JASP et espace admin du site) : [docs/guide/index.html](docs/guide/index.html), à ouvrir dans un navigateur.
+
 | Besoin | Écran |
 | --- | --- |
 | Retrouver une affaire ou un projet | Liste de gauche : recherche instantanée (numéro, nom, ville, titre, année), filtres courants au-dessus de la liste (Tout, En ligne, À améliorer) ; le bouton « Filtrer et trier » donne les autres (Masqués, Pas sur le site, Sans affaire, Modifiés), les compteurs et le tri (ordre du site, numéro, nom, année, présentation) |
