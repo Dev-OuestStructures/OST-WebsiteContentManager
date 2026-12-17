@@ -8,15 +8,15 @@
 </g>
 </mask>
 <g mask="url(#detourage)">
-<g fill="none" stroke="#F4826A" stroke-width="10">
+<g fill="none" stroke="#45ADE6" stroke-width="10">
 <circle cx="57" cy="57" r="50"/>
 <ellipse cx="57" cy="57" rx="23" ry="50"/>
 <path d="M7 57H107"/>
 </g>
 </g>
 <g transform="translate(56 29) scale(1.1) translate(-54 -67)">
-<path fill="#DB4B36" d="M65 83 95 67V153H86V108L65 115Z"/>
-<path fill="#A93226" d="M54 122 83 111V153H54Z"/>
-<path fill="#DB4B36" d="M98 87 108 82V153H98Z"/>
+<path fill="#0090D6" d="M65 83 95 67V153H86V108L65 115Z"/>
+<path fill="#0069A3" d="M54 122 83 111V153H54Z"/>
+<path fill="#0090D6" d="M98 87 108 82V153H98Z"/>
 </g>
 </svg>

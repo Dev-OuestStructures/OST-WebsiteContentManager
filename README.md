@@ -78,7 +78,8 @@ Points clés :
   teintes de l'administration du site. Les vues utilisent `DynamicResource` ; un état métier
   (qualité, en ligne…) devient une classe de style par `Behaviors/StateClass`.
 - **Logo** : `Desktop/Assets/logo.svg` (et `logo-small.svg` pour 24 pixels et moins) sont les originaux de
-  `logo.png` et `logo.ico`. Le rouge est celui du jaspe, comme les autres logiciels de Géode portent un nom de minéral.
+  `logo.png` et `logo.ico`. Ses bleus sont ceux de l'application, choisis pour rester lisibles sur fond clair comme sur
+  les tuiles sombres de Géode.
 - **Nom, signification et version** affichés : `Desktop/Services/AppIdentity.cs`.
 - **Rien à moitié** : si l'enregistrement échoue, les images déjà envoyées
   sont retirées du site.
