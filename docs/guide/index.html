@@ -16,11 +16,37 @@
     <img src="medias/jasp.svg" alt="" />
     <div>
       <h1>JASP Documentation</h1>
-      <p>Comment tenir à jour le site d'Ouest Structures avec <strong style="color:#fff">JASP</strong>, l'application installée sur votre PC, et avec l'<strong style="color:#fff">espace admin</strong> du site, dans le navigateur.</p>
-      <p class="edition">Pas besoin de connaissances techniques : chaque geste est expliqué pas à pas, avec une petite animation.</p>
+      <p>Edition du site web</p>
     </div>
   </div>
 </header>
+
+<!-- Les deux rôles : l'essentiel à retenir, dès le premier écran -->
+<section class="roles" aria-label="Le rôle de chaque outil">
+  <div class="roles__grille">
+    <article class="role">
+      <div class="role__outil"><img src="medias/jasp.svg" alt="" /><div><b>JASP</b><span>Application sur votre PC</span></div></div>
+      <p class="role__but">Modifier le contenu des pages web <br />Modifier l'ordre d'affichage</p>
+      <ul>
+        <li>Textes et photos des projets</li>
+        <li>Nouveau projet, prérempli depuis OST-Gestion</li>
+        <li>Ordre des projets, diaporama de l'accueil</li>
+      </ul>
+      <a class="role__lien" href="#jasp">Utiliser JASP →</a>
+    </article>
+    <article class="role role--admin">
+      <div class="role__outil"><img src="medias/site.png" alt="" /><div><b>Espace admin</b><span>Navigateur : adresse du site + /admin</span></div></div>
+      <p class="role__but">Ajouter des pages <br />Modifier la structure des pages</p>
+      <ul>
+        <li>Disposition des éléments sur les pages</li>
+        <li>Nouvelles pages (Recrutement, Compétences…)</li>
+        <li>Équipe, contact, apparence</li>
+      </ul>
+      <a class="role__lien" href="#admin">Utiliser l'espace admin →</a>
+    </article>
+  </div>
+  <p class="regle">Changer <strong>ce qui est écrit ou montré</strong> → <span class="j">JASP</span>. Changer <strong>comment c'est rangé</strong>, ou créer une page → <span class="a">espace admin</span>.</p>
+</section>
 
 <div class="page">
   <details class="sommaire" open>
@@ -28,52 +54,38 @@
     <nav aria-label="Sommaire">
       <h2>Sommaire</h2>
       <ol>
-        <li><a href="#decouvrir">1. Pour commencer</a>
+        <li><a href="#decouvrir">1. Vue d'ensemble</a>
           <ol>
-            <li><a href="#deux-outils">Deux outils, un seul site</a></li>
-            <li><a href="#quel-outil">Quel outil pour quoi ?</a></li>
-            <li><a href="#vie-projet">La vie d'un projet</a></li>
+            <li><a href="#circuit">Comment circulent les données</a></li>
           </ol>
         </li>
         <li><a href="#jasp">2. JASP <span class="pastille-outil pastille-outil--jasp">PC</span></a>
           <ol>
-            <li><a href="#jasp-installer">Installer et démarrer</a></li>
-            <li><a href="#jasp-ecran">L'écran en un coup d'œil</a></li>
-            <li><a href="#jasp-trouver">Trouver un projet</a></li>
-            <li><a href="#jasp-textes">Modifier les textes et publier</a></li>
-            <li><a href="#jasp-images">Les photos</a></li>
-            <li><a href="#jasp-onglets">Partenaires, catégories, lieu</a></li>
-            <li><a href="#jasp-qualite">La qualité de la présentation</a></li>
+            <li><a href="#jasp-installer">Installer</a></li>
+            <li><a href="#jasp-modifier">Modifier un projet</a></li>
+            <li><a href="#jasp-images">Ajouter ou modifier les photos</a></li>
             <li><a href="#jasp-nouveau">Ajouter un projet</a></li>
-            <li><a href="#jasp-masquer">Masquer un projet</a></li>
             <li><a href="#jasp-ordre">L'ordre des projets</a></li>
-            <li><a href="#jasp-accueil">Le diaporama de l'accueil</a></li>
-            <li><a href="#jasp-rapprochement">Le rapprochement</a></li>
-            <li><a href="#jasp-plusieurs">Travailler à plusieurs</a></li>
-            <li><a href="#jasp-confort">Clair, sombre et raccourcis</a></li>
+            <li><a href="#jasp-accueil">Le diaporama</a></li>
           </ol>
         </li>
-        <li><a href="#admin">3. L'espace admin <span class="pastille-outil pastille-outil--admin">Web</span></a>
+        <li><a href="#admin">3. Espace admin <span class="pastille-outil pastille-outil--admin">Web</span></a>
           <ol>
-            <li><a href="#admin-acces">Obtenir son accès</a></li>
-            <li><a href="#admin-connexion">Se connecter</a></li>
+            <li><a href="#admin-acces">Se connecter</a></li>
             <li><a href="#admin-menu">Le menu</a></li>
-            <li><a href="#admin-equipe">La page Équipe</a></li>
+            <li><a href="#admin-pages">Les pages</a></li>
+            <li><a href="#admin-accueil">Accueil et Contact</a></li>
+            <li><a href="#admin-equipe">L'équipe</a></li>
             <li><a href="#admin-projets">Les projets</a></li>
-            <li><a href="#admin-pages">Les pages (éditeur par blocs)</a></li>
-            <li><a href="#admin-accueil">La page d'accueil</a></li>
-            <li><a href="#admin-contact">La page Contact</a></li>
-            <li><a href="#admin-apparence">L'apparence du site</a></li>
-            <li><a href="#admin-comptes">Les administrateurs</a></li>
-            <li><a href="#admin-mot-de-passe">Changer son mot de passe</a></li>
+            <li><a href="#admin-apparence">L'apparence</a></li>
           </ol>
         </li>
-        <li><a href="#aide">4. Bon à savoir</a>
+        <li><a href="#aide">4. Aide</a>
           <ol>
-            <li><a href="#aide-ou">Où se règle chaque chose ?</a></li>
-            <li><a href="#aide-raccourcis">Tous les raccourcis</a></li>
-            <li><a href="#aide-faq">Questions et dépannage</a></li>
-            <li><a href="#aide-mots">Petit lexique</a></li>
+            <li><a href="#aide-ecran">L'écran de JASP</a></li>
+            <li><a href="#aide-raccourcis">Raccourcis</a></li>
+            <li><a href="#aide-faq">Dépannage</a></li>
+            <li><a href="#aide-mots">Lexique</a></li>
           </ol>
         </li>
       </ol>
@@ -84,475 +96,233 @@
 
 <!-- ===================================================================== -->
 <section class="partie partie--bonus" id="decouvrir" aria-labelledby="t-decouvrir">
-  <div class="partie__titre"><span class="numero">1</span><h2 id="t-decouvrir">Pour commencer</h2></div>
-  <p class="partie__chapeau">Trois minutes pour comprendre comment le site est tenu à jour.</p>
+  <div class="partie__titre"><span class="numero">1</span><h2 id="t-decouvrir">Vue d'ensemble</h2></div>
 
-  <h3 id="deux-outils">Deux outils, un seul site</h3>
-  <p>Le site <strong>ouest-structures.com</strong> se modifie avec deux outils. Ils travaillent sur les <strong>mêmes contenus</strong> : ce que l'un enregistre, l'autre le voit aussitôt.</p>
-
-  <div class="outils">
-    <div class="outil">
-      <h4><img src="medias/jasp.svg" alt="" /> JASP</h4>
-      <p class="ou">Application installée sur votre PC Windows. Icône bleue « globe » dans le menu Démarrer.</p>
-      <ul>
-        <li>Les <strong>projets</strong> (réalisations) : textes, photos, partenaires…</li>
-        <li>L'<strong>ordre</strong> des projets sur le site.</li>
-        <li>Le <strong>diaporama</strong> de la page d'accueil.</li>
-        <li>Elle part des <strong>affaires</strong> de l'entreprise et des photos du NAS.</li>
-      </ul>
-    </div>
-    <div class="outil outil--admin">
-      <h4><img src="medias/site.png" alt="" /> L'espace admin</h4>
-      <p class="ou">Dans le navigateur, à l'adresse du site suivie de <strong>/admin</strong>. Avec un compte personnel.</p>
-      <ul>
-        <li>La page <strong>Équipe</strong> (photos et fonctions).</li>
-        <li>Les <strong>pages</strong> (Compétences, Recrutement…).</li>
-        <li>Les pages <strong>Accueil</strong> et <strong>Contact</strong>, l'<strong>apparence</strong>.</li>
-        <li>Les <strong>comptes</strong> des administrateurs.</li>
-      </ul>
-    </div>
-  </div>
-
+  <h3 id="circuit">Comment circulent les données</h3>
   <figure class="schema">
-    <svg viewBox="0 0 900 400" role="img" aria-labelledby="s1-titre s1-desc">
-      <title id="s1-titre">Comment les informations circulent</title>
-      <desc id="s1-desc">JASP lit les affaires dans la base de gestion et les photos sur le NAS, puis publie sur le site. L'espace admin enregistre aussi sur le site. Le site prévient JASP de chaque changement. Les visiteurs voient le site.</desc>
+    <svg viewBox="0 0 960 464" role="img" aria-labelledby="s1-titre s1-desc">
+      <title id="s1-titre">JASP et l'espace admin partagent les mêmes données</title>
+      <desc id="s1-desc">En haut à gauche, le NAS contient la base de gestion OST-Gestion et les photos des affaires (lecteur X:). JASP, en dessous, les lit sans jamais les modifier. À droite, le site web, hébergé chez Infomaniak, contient les pages du site et l'espace admin. JASP et l'espace admin échangent leurs données dans les deux sens : ce que l'un enregistre, l'autre le voit aussitôt.</desc>
       <defs>
-        <marker id="s1-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5f6d7a"/></marker>
-        <marker id="s1-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0069a3"/></marker>
-        <marker id="s1-fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b4fbb"/></marker>
+        <marker id="s1-r" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto"><path d="M1 1.5 L11 6 L1 10.5 L3.5 6 z" fill="#3d4b59" stroke="#3d4b59" stroke-width="1" stroke-linejoin="round"/></marker>
+        <filter id="s1-ombre" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f2337" flood-opacity="0.10"/></filter>
+        <g id="s1-coche-b"><circle r="8" fill="#0069a3"/><path d="M-4 0 l3 3 l5 -6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="s1-coche-v"><circle r="8" fill="#6b4fbb"/><path d="M-4 0 l3 3 l5 -6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
       </defs>
-      <!-- sources -->
-      <rect x="20" y="50" width="220" height="90" rx="12" fill="#f6f8fa" stroke="#9aa8b5" stroke-width="1.5"/>
-      <text x="130" y="84" text-anchor="middle" font-size="16" font-weight="700" fill="#17212b">Base de gestion</text>
-      <text x="130" y="106" text-anchor="middle" font-size="13" fill="#5f6d7a">les affaires d'OST-Gestion</text>
-      <text x="130" y="125" text-anchor="middle" font-size="13" fill="#5f6d7a">lue, jamais modifiée</text>
-      <rect x="20" y="240" width="220" height="90" rx="12" fill="#f6f8fa" stroke="#9aa8b5" stroke-width="1.5"/>
-      <text x="130" y="274" text-anchor="middle" font-size="16" font-weight="700" fill="#17212b">NAS (lecteur X:)</text>
-      <text x="130" y="296" text-anchor="middle" font-size="13" fill="#5f6d7a">les photos des affaires</text>
-      <text x="130" y="315" text-anchor="middle" font-size="13" fill="#5f6d7a">lues, jamais modifiées</text>
-      <!-- JASP -->
-      <rect x="340" y="130" width="210" height="130" rx="16" fill="#eef7fd" stroke="#0069a3" stroke-width="2.5"/>
-      <text x="445" y="178" text-anchor="middle" font-size="22" font-weight="800" fill="#0069a3">JASP</text>
-      <text x="445" y="202" text-anchor="middle" font-size="13" fill="#33414e">sur votre PC</text>
-      <text x="445" y="222" text-anchor="middle" font-size="13" fill="#33414e">projets · ordre · diaporama</text>
-      <!-- site -->
-      <rect x="660" y="130" width="220" height="130" rx="16" fill="#ffffff" stroke="#0b3a5c" stroke-width="2.5"/>
-      <text x="770" y="178" text-anchor="middle" font-size="20" font-weight="800" fill="#0b3a5c">Le site web</text>
-      <text x="770" y="202" text-anchor="middle" font-size="13" fill="#33414e">garde tous les contenus</text>
-      <text x="770" y="222" text-anchor="middle" font-size="13" fill="#33414e">et les montre au public</text>
-      <!-- visiteurs -->
-      <rect x="680" y="10" width="180" height="56" rx="28" fill="#e6f5ec" stroke="#1f8a4c" stroke-width="1.5"/>
-      <text x="770" y="44" text-anchor="middle" font-size="15" font-weight="700" fill="#1f8a4c">Les visiteurs</text>
-      <!-- admin -->
-      <rect x="660" y="320" width="220" height="70" rx="16" fill="#f1edfb" stroke="#6b4fbb" stroke-width="2.5"/>
-      <text x="770" y="350" text-anchor="middle" font-size="17" font-weight="800" fill="#6b4fbb">L'espace admin</text>
-      <text x="770" y="372" text-anchor="middle" font-size="13" fill="#33414e">dans le navigateur</text>
-      <!-- flèches -->
-      <path d="M240 100 C 290 100, 300 160, 338 168" fill="none" stroke="#5f6d7a" stroke-width="2" marker-end="url(#s1-f)"/>
-      <text x="262" y="132" font-size="12.5" fill="#5f6d7a">lit</text>
-      <path d="M240 285 C 290 285, 300 230, 338 222" fill="none" stroke="#5f6d7a" stroke-width="2" marker-end="url(#s1-f)"/>
-      <text x="258" y="250" font-size="12.5" fill="#5f6d7a">photos</text>
-      <path d="M552 172 L 656 172" fill="none" stroke="#0069a3" stroke-width="3" marker-end="url(#s1-fb)"/>
-      <text x="604" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#0069a3">publie</text>
-      <path d="M658 222 L 554 222" fill="none" stroke="#0069a3" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s1-fb)"/>
-      <text x="604" y="244" text-anchor="middle" font-size="12.5" fill="#0069a3">prévient en direct</text>
-      <path d="M770 318 L 770 264" fill="none" stroke="#6b4fbb" stroke-width="3" marker-end="url(#s1-fv)"/>
-      <text x="780" y="297" font-size="13" font-weight="700" fill="#6b4fbb">enregistre</text>
-      <path d="M770 128 L 770 70" fill="none" stroke="#1f8a4c" stroke-width="2" marker-end="url(#s1-f)"/>
-      <text x="780" y="104" font-size="12.5" fill="#1f8a4c">consultent</text>
+
+      <!-- ============ NAS ============ -->
+      <g filter="url(#s1-ombre)">
+        <rect x="20" y="20" width="380" height="124" rx="16" fill="#ffffff" stroke="#1f8a4c" stroke-width="2"/>
+      </g>
+      <path d="M36 20 h348 a16 16 0 0 1 16 16 v12 h-380 v-12 a16 16 0 0 1 16 -16 z" fill="#e6f5ec"/>
+      <text x="40" y="42" font-size="15" font-weight="800" fill="#1f8a4c">NAS</text>
+      <!-- base de gestion -->
+      <rect x="36" y="64" width="168" height="62" rx="10" fill="#f6faf8" stroke="#cfe7d9"/>
+      <path d="M52 81 v24 a13 4.5 0 0 0 26 0 v-24" fill="#fff" stroke="#1f8a4c" stroke-width="2"/>
+      <ellipse cx="65" cy="81" rx="13" ry="4.5" fill="#fff" stroke="#1f8a4c" stroke-width="2"/>
+      <path d="M52 93 a13 4.5 0 0 0 26 0" fill="none" stroke="#1f8a4c" stroke-width="1.5"/>
+      <text x="88" y="91" font-size="13.5" font-weight="700" fill="#17212b">Base de gestion</text>
+      <text x="88" y="109" font-size="12" fill="#5f6d7a">affaires OST-Gestion</text>
+      <!-- photos -->
+      <rect x="216" y="64" width="168" height="62" rx="10" fill="#f6faf8" stroke="#cfe7d9"/>
+      <path d="M232 80 h10 l4 5 h16 v24 h-30 z" fill="#fff" stroke="#1f8a4c" stroke-width="2" stroke-linejoin="round"/>
+      <text x="272" y="91" font-size="13.5" font-weight="700" fill="#17212b">Photos</text>
+      <text x="272" y="109" font-size="12" fill="#5f6d7a">lecteur X:</text>
+
+      <!-- ============ JASP ============ -->
+      <g filter="url(#s1-ombre)">
+        <rect x="20" y="204" width="380" height="240" rx="16" fill="#ffffff" stroke="#0069a3" stroke-width="2"/>
+      </g>
+      <path d="M36 204 h348 a16 16 0 0 1 16 16 v52 h-380 v-52 a16 16 0 0 1 16 -16 z" fill="#eef7fd"/>
+      <image href="medias/jasp.svg" x="38" y="218" width="40" height="40"/>
+      <text x="90" y="238" font-size="22" font-weight="800" fill="#0069a3">JASP</text>
+      <text x="90" y="258" font-size="12.5" fill="#5f6d7a">appli sur votre PC</text>
+      <g font-size="14" fill="#33414e">
+        <use href="#s1-coche-b" x="48" y="304"/><text x="66" y="309">Textes et photos des projets</text>
+        <use href="#s1-coche-b" x="48" y="338"/><text x="66" y="343">Nouveaux projets</text>
+        <use href="#s1-coche-b" x="48" y="372"/><text x="66" y="377">Ordre des projets</text>
+        <use href="#s1-coche-b" x="48" y="406"/><text x="66" y="411">Diaporama de l'accueil</text>
+      </g>
+
+      <!-- ============ Site web ============ -->
+      <g filter="url(#s1-ombre)">
+        <rect x="580" y="20" width="360" height="424" rx="16" fill="#f6f8fa" stroke="#8a98a6" stroke-width="2"/>
+      </g>
+      <path d="M596 20 h328 a16 16 0 0 1 16 16 v12 h-360 v-12 a16 16 0 0 1 16 -16 z" fill="#e6ebf0"/>
+      <text x="600" y="42" font-size="15" font-weight="800" fill="#33414e">Site web</text>
+      <text x="920" y="42" text-anchor="end" font-size="12" fill="#5f6d7a">Infomaniak</text>
+
+      <!-- Pages du site (fenêtre de navigateur) -->
+      <rect x="596" y="64" width="328" height="120" rx="10" fill="#fff" stroke="#d6dde4" stroke-width="1.5"/>
+      <path d="M606 64 h308 a10 10 0 0 1 10 10 v16 h-328 v-16 a10 10 0 0 1 10 -10 z" fill="#eef1f4"/>
+      <circle cx="610" cy="77" r="3.5" fill="#f1a7a9"/><circle cx="621" cy="77" r="3.5" fill="#f5d48a"/><circle cx="632" cy="77" r="3.5" fill="#a9dcb9"/>
+      <rect x="646" y="70" width="266" height="14" rx="7" fill="#fff"/>
+      <text x="656" y="81" font-size="10.5" fill="#5f6d7a">ouest-structures.com</text>
+      <text x="612" y="124" font-size="16" font-weight="800" fill="#33414e">Pages du site</text>
+      <text x="612" y="146" font-size="12.5" fill="#5f6d7a">ce que tout le monde voit</text>
+      <g fill="#e6ebf0">
+        <rect x="780" y="100" width="130" height="36" rx="5"/>
+        <rect x="780" y="144" width="96" height="7" rx="3"/>
+        <rect x="780" y="157" width="40" height="18" rx="3"/>
+        <rect x="825" y="157" width="40" height="18" rx="3"/>
+        <rect x="870" y="157" width="40" height="18" rx="3"/>
+      </g>
+
+      <!-- Espace admin -->
+      <rect x="596" y="204" width="328" height="224" rx="10" fill="#fff" stroke="#c9b8f5" stroke-width="1.5"/>
+      <path d="M606 204 h308 a10 10 0 0 1 10 10 v54 h-328 v-54 a10 10 0 0 1 10 -10 z" fill="#f1edfb"/>
+      <g transform="translate(614 220)">
+        <rect width="36" height="32" rx="6" fill="#fff" stroke="#6b4fbb" stroke-width="2"/>
+        <path d="M0 9 h36" stroke="#6b4fbb" stroke-width="2"/>
+        <rect x="5" y="14" width="8" height="13" rx="2" fill="#c9b8f5"/>
+        <rect x="16" y="14" width="15" height="5" rx="2" fill="#c9b8f5"/>
+        <rect x="16" y="22" width="11" height="5" rx="2" fill="#c9b8f5"/>
+      </g>
+      <text x="662" y="238" font-size="22" font-weight="800" fill="#6b4fbb">Espace admin</text>
+      <text x="662" y="258" font-size="12.5" fill="#5f6d7a">dans votre navigateur, …/admin</text>
+      <g font-size="14" fill="#33414e">
+        <use href="#s1-coche-v" x="624" y="304"/><text x="642" y="309">Disposition des pages</text>
+        <use href="#s1-coche-v" x="624" y="338"/><text x="642" y="343">Nouvelles pages</text>
+        <use href="#s1-coche-v" x="624" y="372"/><text x="642" y="377">Équipe et contact</text>
+        <use href="#s1-coche-v" x="624" y="406"/><text x="642" y="411">Apparence du site</text>
+      </g>
+
+      <!-- NAS → JASP -->
+      <path d="M120 146 L 120 202" fill="none" stroke="#3d4b59" stroke-width="3" stroke-linecap="round" marker-end="url(#s1-r)"/>
+      <path d="M300 146 L 300 202" fill="none" stroke="#3d4b59" stroke-width="3" stroke-linecap="round" marker-end="url(#s1-r)"/>
+      <rect x="158" y="162" width="104" height="24" rx="12" fill="#fff" stroke="#c9d3dc" stroke-width="1.5"/>
+      <text x="210" y="178.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3d4b59">Lecture seule</text>
+
+      <!-- JASP ⇄ espace admin -->
+      <path d="M402 296 L 594 296" fill="none" stroke="#3d4b59" stroke-width="3" stroke-linecap="round" marker-end="url(#s1-r)"/>
+      <path d="M594 360 L 402 360" fill="none" stroke="#3d4b59" stroke-width="3" stroke-linecap="round" marker-end="url(#s1-r)"/>
+      <rect x="408" y="315" width="166" height="26" rx="13" fill="#fff" stroke="#c9d3dc" stroke-width="1.5"/>
+      <text x="491" y="332.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3d4b59">Données synchronisées</text>
     </svg>
-    <figcaption><strong>Rien n'est jamais modifié dans OST-Gestion ni sur le NAS.</strong> JASP y lit seulement les informations utiles. Tout ce que vous changez est enregistré sur le site.</figcaption>
+    <figcaption>JASP et l'espace admin modifient <strong>les mêmes données</strong>, gardées sur le site : ce que l'un enregistre, l'autre le voit aussitôt. JASP lit le NAS sans jamais le modifier.</figcaption>
   </figure>
 
-  <h3 id="quel-outil">Quel outil pour quoi ?</h3>
-  <p>Cliquez sur ce que vous voulez faire pour aller directement à l'explication.</p>
-  <div class="cartes">
-    <a class="carte" href="#jasp-nouveau"><strong>Mettre un nouveau projet en ligne</strong><span>JASP · bouton « Nouveau »</span></a>
-    <a class="carte" href="#jasp-textes"><strong>Corriger le texte d'un projet</strong><span>JASP · onglet Textes</span></a>
-    <a class="carte" href="#jasp-images"><strong>Ajouter des photos à un projet</strong><span>JASP · onglet Images</span></a>
-    <a class="carte" href="#jasp-masquer"><strong>Retirer un projet du site</strong><span>JASP · « Visible sur le site »</span></a>
-    <a class="carte" href="#jasp-ordre"><strong>Mettre un projet en tête de liste</strong><span>JASP · Ordre du site</span></a>
-    <a class="carte" href="#jasp-accueil"><strong>Changer les photos de l'accueil</strong><span>JASP · Accueil (ou espace admin)</span></a>
-    <a class="carte" href="#admin-equipe"><strong>Ajouter un collègue sur la page Équipe</strong><span>Espace admin · Équipe</span></a>
-    <a class="carte" href="#admin-pages"><strong>Modifier la page Recrutement</strong><span>Espace admin · Pages</span></a>
-    <a class="carte" href="#admin-contact"><strong>Changer une adresse d'agence</strong><span>Espace admin · Contact</span></a>
-    <a class="carte" href="#admin-apparence"><strong>Changer une couleur ou le logo</strong><span>Espace admin · Apparence</span></a>
-    <a class="carte" href="#admin-comptes"><strong>Donner l'accès à un collègue</strong><span>Espace admin · Administrateurs</span></a>
-    <a class="carte" href="#aide-faq"><strong>Quelque chose ne marche pas</strong><span>Questions et dépannage</span></a>
-  </div>
-
-  <h3 id="vie-projet">La vie d'un projet, du chantier au site</h3>
-  <p>Un projet du site part presque toujours d'une <strong>affaire</strong> d'OST-Gestion. JASP reprend ce qu'elle contient (nom, ville, année, mission, partenaires, photos du dossier). Vous n'avez plus qu'à relire, compléter et publier.</p>
-
-  <figure class="schema">
-    <svg viewBox="0 0 900 250" role="img" aria-labelledby="s2-titre s2-desc">
-      <title id="s2-titre">Les étapes de la vie d'un projet</title>
-      <desc id="s2-desc">1 l'affaire existe dans OST-Gestion ; 2 bouton Nouveau dans JASP, fiche préremplie ; 3 compléter textes, photos, partenaires ; 4 publier avec Ctrl+S ; 5 le projet est en ligne. Ensuite, au besoin : ordre sur le site, diaporama de l'accueil, masquer.</desc>
-      <defs><marker id="s2-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0069a3"/></marker></defs>
-      <g font-size="13" fill="#33414e" text-anchor="middle">
-        <rect x="8" y="20" width="148" height="104" rx="14" fill="#f6f8fa" stroke="#9aa8b5" stroke-width="1.5"/>
-        <circle cx="82" cy="20" r="14" fill="#5f6d7a"/><text x="82" y="25" fill="#fff" font-weight="700">1</text>
-        <text x="82" y="62" font-size="15" font-weight="700" fill="#17212b">L'affaire</text>
-        <text x="82" y="84">existe dans</text><text x="82" y="102">OST-Gestion</text>
-
-        <rect x="190" y="20" width="148" height="104" rx="14" fill="#eef7fd" stroke="#0069a3" stroke-width="2"/>
-        <circle cx="264" cy="20" r="14" fill="#0069a3"/><text x="264" y="25" fill="#fff" font-weight="700">2</text>
-        <text x="264" y="62" font-size="15" font-weight="700" fill="#17212b">« Nouveau »</text>
-        <text x="264" y="84">fiche déjà</text><text x="264" y="102">préremplie</text>
-
-        <rect x="372" y="20" width="148" height="104" rx="14" fill="#eef7fd" stroke="#0069a3" stroke-width="2"/>
-        <circle cx="446" cy="20" r="14" fill="#0069a3"/><text x="446" y="25" fill="#fff" font-weight="700">3</text>
-        <text x="446" y="62" font-size="15" font-weight="700" fill="#17212b">Compléter</text>
-        <text x="446" y="84">textes, photos,</text><text x="446" y="102">partenaires…</text>
-
-        <rect x="554" y="20" width="148" height="104" rx="14" fill="#eef7fd" stroke="#0069a3" stroke-width="2"/>
-        <circle cx="628" cy="20" r="14" fill="#0069a3"/><text x="628" y="25" fill="#fff" font-weight="700">4</text>
-        <text x="628" y="62" font-size="15" font-weight="700" fill="#17212b">Publier</text>
-        <text x="628" y="84">bouton bleu</text><text x="628" y="102">ou Ctrl+S</text>
-
-        <rect x="736" y="20" width="156" height="104" rx="14" fill="#e6f5ec" stroke="#1f8a4c" stroke-width="2"/>
-        <circle cx="814" cy="20" r="14" fill="#1f8a4c"/><text x="814" y="25" fill="#fff" font-weight="700">5</text>
-        <text x="814" y="62" font-size="15" font-weight="700" fill="#17212b">En ligne</text>
-        <text x="814" y="84">visible par</text><text x="814" y="102">tout le monde</text>
-      </g>
-      <g stroke="#0069a3" stroke-width="2.5" fill="none" marker-end="url(#s2-f)">
-        <path d="M158 72 L 186 72"/><path d="M340 72 L 368 72"/><path d="M522 72 L 550 72"/><path d="M704 72 L 732 72"/>
-        <path d="M814 126 L 814 160"/>
-      </g>
-      <rect x="430" y="166" width="462" height="70" rx="14" fill="#fff" stroke="#9aa8b5" stroke-width="1.5" stroke-dasharray="5 4"/>
-      <text x="661" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="#17212b">Ensuite, quand vous voulez</text>
-      <text x="661" y="217" text-anchor="middle" font-size="13" fill="#33414e">choisir sa place dans la liste · le mettre à l'accueil · le masquer</text>
-    </svg>
-    <figcaption>Un projet ancien, repris de l'ancien site, n'a pas toujours d'affaire : on le relie une fois pour toutes avec le <a href="#jasp-rapprochement">rapprochement</a>.</figcaption>
-  </figure>
 </section>
 
 <!-- ===================================================================== -->
 <section class="partie" id="jasp" aria-labelledby="t-jasp">
-  <div class="partie__titre"><span class="numero">2</span><h2 id="t-jasp">JASP, l'éditeur du site</h2></div>
-  <p class="partie__chapeau">L'application de bureau pour les projets, leur ordre et le diaporama de l'accueil.</p>
+  <div class="partie__titre"><span class="numero">2</span><h2 id="t-jasp">JASP</h2></div>
+  <p class="partie__chapeau">Modifier vite le contenu des pages existantes.</p>
 
-  <h3 id="jasp-installer">Installer et démarrer</h3>
+  <h3 id="jasp-installer">Installer</h3>
   <ol class="etapes">
-    <li>Lancez <strong>Installer.exe</strong> (ou <strong>Installer.msi</strong>, c'est la même chose) fourni par le service informatique. Windows demande l'autorisation d'installer : acceptez.</li>
-    <li>À la fin, une fenêtre annonce que l'installation est terminée. JASP apparaît dans le <strong>menu Démarrer</strong> et sur le <strong>bureau</strong>.</li>
-    <li>Ouvrez JASP. La liste des projets s'affiche en quelques secondes.</li>
-  </ol>
-  <p>Pour installer une <strong>nouvelle version</strong>, lancez simplement le nouvel installateur : il remplace l'ancienne version, vos réglages sont gardés.</p>
-
-  <h4>La clé du site (une seule fois)</h4>
-  <p>JASP a besoin d'une <strong>clé</strong> pour avoir le droit d'écrire sur le site. Elle est normalement déjà fournie avec l'application. Si on vous en donne une nouvelle :</p>
-  <ol class="etapes">
-    <li>Cliquez sur la <strong>roue dentée</strong>, en bas du menu de gauche.</li>
-    <li>Collez la clé dans le champ <span class="ui">Clé API du site</span>.</li>
-    <li>Cliquez sur <span class="ui">Vérifier et enregistrer</span>. JASP l'essaie sur le site avant de la garder.</li>
+    <li>Lancez <strong>Installer.exe</strong> (ou Installer.msi). JASP arrive dans le menu Démarrer et sur le bureau. Une nouvelle version s'installe de la même façon, par-dessus.</li>
+    <li>Si on vous donne une nouvelle <strong>clé du site</strong> : roue dentée en bas à gauche, collez-la, <span class="ui">Vérifier et enregistrer</span>. Cette clé est un secret.</li>
   </ol>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/jasp-reglages.gif"><img src="medias/jasp-reglages.gif" alt="Animation : clic sur la roue dentée, la fenêtre Réglages s'ouvre avec le champ de la clé API, puis passage en affichage sombre et retour." loading="lazy" width="896" height="560" /></a>
-    <figcaption>La roue dentée ouvre les réglages ; la lune juste en dessous passe JASP en sombre.</figcaption>
+    <figcaption>La roue dentée ouvre les réglages ; la lune passe JASP en sombre.</figcaption>
   </figure>
-  <div class="encadre encadre--attention"><div><p>La clé est un <strong>secret</strong> : ne l'envoyez pas par e-mail en dehors de l'entreprise. Elle est gardée chiffrée sur votre PC. <span class="ui">Revenir à la clé fournie avec l'application</span> efface celle que vous avez collée.</p></div></div>
 
-  <h3 id="jasp-ecran">L'écran en un coup d'œil</h3>
-  <p class="resume">À gauche la <strong>liste</strong> des projets, à droite la <strong>fiche</strong> du projet choisi. Rien n'est envoyé au site tant que vous n'avez pas cliqué sur le bouton bleu du bas.</p>
-  <figure>
-    <div class="ecran annotee">
-      <img src="medias/jasp-ecran.webp" alt="L'écran principal de JASP : la liste des projets à gauche et la fiche du Complexe sportif de Château-Gontier à droite." width="1280" height="800" />
-      <span class="repere" style="left:4.7%;top:11.6%">1</span>
-      <span class="repere" style="left:37.4%;top:2.6%">2</span>
-      <span class="repere" style="left:35.4%;top:10%">3</span>
-      <span class="repere" style="left:27%;top:15.75%">4</span>
-      <span class="repere" style="left:6.6%;top:52.5%">5</span>
-      <span class="repere" style="left:68.75%;top:12.5%">6</span>
-      <span class="repere" style="left:82%;top:28%">7</span>
-      <span class="repere" style="left:75.5%;top:29%">8</span>
-      <span class="repere" style="left:96.6%;top:32.75%">9</span>
-      <span class="repere" style="left:73%;top:37.9%">10</span>
-      <span class="repere" style="left:54%;top:96.25%">11</span>
-      <span class="repere" style="left:4.9%;top:83.25%">12</span>
-      <span class="repere" style="left:4.9%;top:93.5%">13</span>
-    </div>
-    <ol class="legende">
-      <li><strong>Menu</strong> : Projets, Accueil (diaporama), Rapprochement.</li>
-      <li><span class="ui">Nouveau</span> : ajouter un projet au site.</li>
-      <li><strong>Recherche</strong> : numéro, nom, ville, année…</li>
-      <li><strong>Filtres</strong> rapides, et l'icône « Filtrer et trier » à droite.</li>
-      <li><strong>Liste</strong> des projets, dans l'ordre du site. Le point de couleur indique la qualité.</li>
-      <li><strong>Image principale</strong> de la fiche.</li>
-      <li><span class="ui">Visible sur le site</span> : montrer ou masquer le projet.</li>
-      <li><span class="ui">Présentation …</span> : ce qu'il manque pour une belle fiche.</li>
-      <li><span class="ui">Voir sur le site</span> : ouvre la page publique.</li>
-      <li><strong>Onglets</strong> : Textes, Images, Partenaires, Catégories, Lieu.</li>
-      <li><strong>Barre du bas</strong> : ce qui a changé, <span class="ui">Annuler</span>, et le bouton bleu pour publier.</li>
-      <li><strong>Réglages</strong> (roue dentée) et <strong>clair / sombre</strong> (lune).</li>
-      <li><strong>Témoins</strong> de la base de gestion et du site : point vert = tout va bien.</li>
-    </ol>
-  </figure>
-  <div class="encadre encadre--info"><div><p>Survolez un témoin (13) pour lire son état : <em>Base de gestion · connectée</em>, <em>Site web · en direct</em>. S'il n'est plus vert, voir <a href="#aide-faq">Questions et dépannage</a>.</p></div></div>
-
-  <h3 id="jasp-trouver">Trouver un projet</h3>
-  <ul>
-    <li><strong>Tapez</strong> dans la recherche (ou <kbd>Ctrl</kbd>+<kbd>F</kbd>) : la liste se filtre à chaque lettre. Les accents et majuscules ne comptent pas.</li>
-    <li><strong>Tout / En ligne / À améliorer</strong> : les trois filtres les plus utiles, juste sous la recherche.</li>
-    <li>L'icône <strong>Filtrer et trier</strong> (à droite des filtres) donne les autres : <em>Masqués</em>, <em>Pas sur le site</em>, <em>Sans affaire</em>, <em>Modifiés</em>, avec leur nombre, et le <strong>tri</strong> (ordre du site, numéro d'affaire, nom, année, présentation).</li>
-    <li>La petite croix (ou <kbd>Échap</kbd>) vide la recherche.</li>
-  </ul>
-  <figure class="anime etroit">
-    <a class="ecran agrandir" href="medias/jasp-recherche.gif"><img src="medias/jasp-recherche.gif" alt="Animation : saisie de « vannes » dans la recherche, clic sur « À améliorer » puis « Tout », ouverture du menu Filtrer et trier, puis effacement de la recherche." loading="lazy" width="512" height="640" /></a>
-    <figcaption>Recherche « vannes », filtre « À améliorer », puis le menu « Filtrer et trier ».</figcaption>
-  </figure>
-  <div class="tableau"><table>
-    <thead><tr><th>Filtre</th><th>Ce qu'il montre</th></tr></thead>
-    <tbody>
-      <tr><td>En ligne</td><td>Les projets visibles par le public.</td></tr>
-      <tr><td>À améliorer</td><td>Les projets en ligne dont la présentation est faible (point rouge, orange ou jaune).</td></tr>
-      <tr><td>Masqués</td><td>Les projets enregistrés sur le site mais cachés au public.</td></tr>
-      <tr><td>Pas sur le site</td><td>Les affaires d'OST-Gestion qui n'ont pas encore de projet sur le site.</td></tr>
-      <tr><td>Sans affaire</td><td>Les projets du site qui ne sont reliés à aucune affaire (voir le <a href="#jasp-rapprochement">rapprochement</a>).</td></tr>
-      <tr><td>Modifiés</td><td>Les fiches changées dans JASP mais pas encore publiées (petit crayon dans la liste).</td></tr>
-    </tbody>
-  </table></div>
-
-  <h3 id="jasp-textes">Modifier les textes et publier</h3>
+  <h3 id="jasp-modifier">Modifier un projet</h3>
   <ol class="etapes">
-    <li>Cliquez sur le projet dans la liste. Sa fiche s'ouvre à droite, sur l'onglet <span class="ui">Textes</span>.</li>
-    <li>Modifiez ce que vous voulez. La barre du bas compte et nomme les changements (« 2 modifications : Texte descriptif, Chantier en cours »).</li>
-    <li>Cliquez sur <span class="ui">Enregistrer sur le site</span> (ou <kbd>Ctrl</kbd>+<kbd>S</kbd>). Le message <em>« Publié : la fiche est en ligne. »</em> confirme.</li>
+    <li>Cliquez sur le projet dans la liste. Pour le trouver, tapez un numéro, un nom ou une ville dans la recherche (<kbd>Ctrl</kbd>+<kbd>F</kbd>).</li>
+    <li>Modifiez la fiche. La barre du bas liste les changements.</li>
+    <li><span class="ui">Enregistrer sur le site</span> ou <kbd>Ctrl</kbd>+<kbd>S</kbd>. C'est en ligne.</li>
   </ol>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/jasp-fiche.gif"><img src="medias/jasp-fiche.gif" alt="Animation : ouverture de la fiche Climax Angers, ajout d'une phrase au texte descriptif, clic sur Projet livré, la barre du bas indique 2 modifications, puis Ctrl+S et le message Publié." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Ajouter une phrase, marquer le projet comme livré, publier.</figcaption>
+    <figcaption>Ajouter une phrase, marquer le projet livré, publier.</figcaption>
   </figure>
   <div class="tableau"><table>
-    <thead><tr><th>Champ</th><th>À quoi il sert</th></tr></thead>
+    <thead><tr><th>Onglet</th><th>Contenu</th></tr></thead>
     <tbody>
-      <tr><td>Titre affiché sur le site</td><td>Le nom du projet, en grand sur sa page. <span class="ui">Proposer un titre</span> le compose à partir de l'affaire (nom + ville).</td></tr>
-      <tr><td>Mission</td><td>Ce qu'a fait Ouest Structures (EXE, APD/PRO…). <span class="ui">Par défaut</span> reprend la mission déduite de l'affaire.</td></tr>
-      <tr><td>Coût</td><td>Le coût de construction affiché. <span class="ui">Depuis l'affaire</span> reprend le montant d'OST-Gestion.</td></tr>
-      <tr><td>Année affichée</td><td>L'année montrée sur le site (flèches ou saisie).</td></tr>
-      <tr><td>Chantier en cours / Projet livré</td><td>Un chantier en cours porte un bandeau « En cours » sur le site.</td></tr>
-      <tr><td>Texte descriptif</td><td>La description, jusqu'à 5 000 caractères (compteur à droite). Un retour à la ligne = un nouveau paragraphe.</td></tr>
+      <tr><td>Textes</td><td>Titre, mission, coût, année, en cours / livré, description. Les liens <em>Proposer un titre</em>, <em>Par défaut</em>, <em>Depuis l'affaire</em> reprennent OST-Gestion.</td></tr>
+      <tr><td>Images</td><td>Les photos de la fiche (voir ci-dessous).</td></tr>
+      <tr><td>Partenaires</td><td>Cochés = affichés. <em>Ajouter un nom…</em> pour un partenaire absent.</td></tr>
+      <tr><td>Catégories</td><td>Types de projet et matériaux : les filtres de la page Projets.</td></tr>
+      <tr><td>Lieu</td><td>Le point sur la carte : celui de l'affaire, ou des coordonnées copiées depuis Google Maps (clic droit sur le lieu).</td></tr>
     </tbody>
   </table></div>
-  <figure>
-    <a class="ecran agrandir" href="medias/jasp-fiche-publiee.webp"><img src="medias/jasp-fiche-publiee.webp" alt="La fiche Climax Angers après publication : la barre du bas affiche « Publié : la fiche est en ligne »." loading="lazy" width="1280" height="800" /></a>
-    <figcaption>Après publication, la barre du bas le confirme en vert.</figcaption>
-  </figure>
-  <div class="encadre encadre--astuce"><div>
-    <p><strong>Pas de panique :</strong> tant que vous n'avez pas publié, <span class="ui">Annuler</span> remet la fiche comme sur le site. Vous pouvez aussi passer à un autre projet : vos changements restent en mémoire (crayon dans la liste) et JASP vous prévient avant de se fermer s'il reste quelque chose à publier.</p>
-  </div></div>
-
-  <h3 id="jasp-images">Les photos</h3>
-  <p class="resume">Onglet <span class="ui">Images</span>. Les photos de la fiche apparaissent en haut ; la première étoilée est l'<strong>image principale</strong> (vignette dans la liste des projets et grande photo en tête de page).</p>
-  <h4>Trois façons d'ajouter une photo</h4>
   <ul>
-    <li><strong>Glisser</strong> des fichiers depuis l'Explorateur Windows n'importe où sur la fiche.</li>
-    <li><span class="ui">Parcourir…</span> pour choisir des fichiers (JPEG, PNG ou WebP).</li>
-    <li><strong>Depuis le NAS</strong> : ouvrez <span class="ui">Photos de l'affaire sur le NAS</span>, puis <span class="ui">Afficher les photos du dossier</span>. Survolez une photo et cliquez sur <span class="ui">Ajouter</span>.</li>
+    <li><strong>Masquer</strong> un projet : décochez <span class="ui">Visible sur le site</span>, puis enregistrez. Rien n'est supprimé.</li>
+    <li><span class="ui">Annuler</span> remet la fiche comme sur le site, tant que vous n'avez pas publié.</li>
+    <li>Si quelqu'un a publié le même projet entre-temps, JASP demande : <span class="ui">Garder ma version</span> ou <span class="ui">Prendre la version du site</span>.</li>
+  </ul>
+
+  <h3 id="jasp-images">Ajouter ou modifier les photos</h3>
+  <ul>
+    <li><strong>Ajouter</strong> : glissez des fichiers sur la fiche, <span class="ui">Parcourir…</span>, ou <span class="ui">Photos de l'affaire sur le NAS</span> → <span class="ui">Afficher les photos du dossier</span> → <span class="ui">Ajouter</span>.</li>
+    <li>★ = <strong>image principale</strong> (vignette et grande photo du projet). Glissez les photos pour les ranger ; ✕ les retire.</li>
+    <li>Inutile de réduire les photos : JASP s'en charge.</li>
   </ul>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/jasp-images.gif"><img src="medias/jasp-images.gif" alt="Animation : onglet Images du Dépôt de bus de Rennes, ouverture des photos du NAS, ajout d'une photo à la fiche, puis clic sur l'étoile pour en faire l'image principale, et publication." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Ajouter une photo du NAS, en faire l'image principale avec l'étoile, publier.</figcaption>
+    <figcaption>Ajouter une photo du NAS, l'étoiler, publier.</figcaption>
   </figure>
-  <h4>Ranger les photos</h4>
-  <p>Survolez une photo de la fiche pour voir ses boutons :</p>
-  <div class="tableau"><table>
-    <tbody>
-      <tr><td>★ Étoile</td><td>En faire l'<strong>image principale</strong>. Le recadrage de la vignette et de l'en-tête est automatique.</td></tr>
-      <tr><td>‹ ›</td><td>Avancer ou reculer la photo. On peut aussi la <strong>glisser</strong> à sa place.</td></tr>
-      <tr><td>✕</td><td>Retirer la photo de la fiche (le fichier du NAS n'est pas touché).</td></tr>
-    </tbody>
-  </table></div>
-  <div class="duo">
-    <figure>
-      <a class="ecran agrandir" href="medias/jasp-images-nas.webp"><img src="medias/jasp-images-nas.webp" alt="Les photos du dossier de l'affaire sur le NAS, affichées sous forme de vignettes." loading="lazy" width="1280" height="800" /></a>
-      <figcaption>Les photos du dossier de l'affaire, sur le NAS.</figcaption>
-    </figure>
-    <figure>
-      <a class="ecran agrandir" href="medias/jasp-images.webp"><img src="medias/jasp-images.webp" alt="Une photo marquée « Principale » avec ses boutons étoile, flèches et croix." loading="lazy" width="1280" height="800" /></a>
-      <figcaption>La photo « Principale » et ses boutons.</figcaption>
-    </figure>
-  </div>
-  <div class="encadre encadre--astuce"><div><p>Pas besoin de réduire les photos avant : JASP les allège tout seul (2 000 pixels au plus) et les redresse si elles ont été prises en portrait.</p></div></div>
 
-  <h3 id="jasp-onglets">Partenaires, catégories et lieu</h3>
-  <figure class="anime">
-    <a class="ecran agrandir" href="medias/jasp-onglets.gif"><img src="medias/jasp-onglets.gif" alt="Animation : passage successif sur les onglets Images, Partenaires, Catégories et Lieu de la fiche Climax Angers." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Le tour des onglets d'une fiche.</figcaption>
-  </figure>
-  <h4>Partenaires</h4>
-  <p>Architectes, maîtres d'ouvrage et entreprises de l'affaire sont proposés automatiquement : une case cochée = affiché sur le site, décochez pour le retirer. Pour en ajouter un qui manque, tapez son nom dans <span class="ui">Ajouter un nom…</span> de la bonne colonne, puis <kbd>Entrée</kbd>.</p>
-  <h4>Catégories</h4>
-  <p>Cliquez sur les étiquettes pour cocher les <strong>types de projet</strong> (Équipements publics, Habitat…) et les <strong>matériaux et techniques</strong> (Béton coulé en place, Charpente métallique…). Ce sont les filtres de la page Projets du site : un projet bien classé est plus facile à trouver. La liste des catégories elle-même se gère dans l'<a href="#admin-projets">espace admin</a>.</p>
-  <h4>Lieu</h4>
-  <p>La position du projet sur la carte du site. <span class="ui">Reprendre celle de l'affaire</span> utilise l'adresse d'OST-Gestion. Sinon, dans Google Maps, faites un <strong>clic droit</strong> sur le lieu, cliquez sur les coordonnées pour les copier, collez-les dans <span class="ui">Saisir les coordonnées</span> et cliquez sur <span class="ui">Placer</span>. <span class="ui">Retirer de la carte</span> enlève le point.</p>
-  <div class="duo">
-    <figure><a class="ecran agrandir" href="medias/jasp-partenaires.webp"><img src="medias/jasp-partenaires.webp" alt="Onglet Partenaires : colonnes Architectes, Maîtres d'ouvrage et Entreprises." loading="lazy" width="1280" height="800" /></a><figcaption>Onglet Partenaires.</figcaption></figure>
-    <figure><a class="ecran agrandir" href="medias/jasp-categories.webp"><img src="medias/jasp-categories.webp" alt="Onglet Catégories : étiquettes des types de projet et des matériaux, certaines cochées." loading="lazy" width="1280" height="800" /></a><figcaption>Onglet Catégories.</figcaption></figure>
-  </div>
-
-  <h3 id="jasp-qualite">La qualité de la présentation</h3>
-  <p class="resume">Chaque projet a une note, du point <strong>rouge</strong> au point <strong>vert</strong>. Elle dit si la fiche donne envie : un titre, des photos, un texte, des partenaires.</p>
-  <div class="echelle" role="list">
-    <div role="listitem" style="border-color:#c0392b"><b>Nulle</b>pas de titre</div>
-    <div role="listitem" style="border-color:#e67e22"><b>Mauvaise</b>pas d'image</div>
-    <div role="listitem" style="border-color:#e2b100"><b>Moyenne</b>pas de texte ou pas de partenaire</div>
-    <div role="listitem" style="border-color:#7cb342"><b>Bonne</b>tout y est, avec 1 image</div>
-    <div role="listitem" style="border-color:#1f8a4c"><b>Excellente</b>tout y est, avec plusieurs images</div>
-  </div>
-  <p>Dans la fiche, cliquez sur <span class="ui">Présentation …</span> (à côté du badge « En ligne ») : la liste <strong>Pour améliorer la fiche</strong> dit exactement ce qui manque. Elle se met à jour pendant que vous tapez.</p>
-  <figure class="anime">
-    <a class="ecran agrandir" href="medias/jasp-qualite.gif"><img src="medias/jasp-qualite.gif" alt="Animation : clic sur « Présentation moyenne » de la fiche La Ruche, une liste indique ce qu'il faut ajouter." loading="lazy" width="896" height="560" /></a>
-    <figcaption>« Présentation moyenne » : la liste dit quoi ajouter.</figcaption>
-  </figure>
-  <div class="encadre encadre--astuce"><div><p>Le filtre <span class="ui">À améliorer</span> de la liste réunit les projets en ligne à compléter en priorité.</p></div></div>
-
-  <h3 id="jasp-nouveau">Ajouter un projet au site</h3>
+  <h3 id="jasp-nouveau">Ajouter un projet</h3>
   <ol class="etapes">
-    <li>Cliquez sur <span class="ui">+ Nouveau</span> (ou <kbd>Ctrl</kbd>+<kbd>N</kbd>). La liste des affaires <strong>qui ne sont pas encore sur le site</strong> s'ouvre.</li>
-    <li>Tapez un numéro, un nom ou une ville, puis cliquez sur l'affaire.</li>
-    <li>La fiche s'ouvre, <strong>déjà remplie</strong> avec ce que contient l'affaire. Relisez, ajoutez des photos et un texte.</li>
-    <li>Cliquez sur <span class="ui">Publier sur le site</span> (<kbd>Ctrl</kbd>+<kbd>S</kbd>). Le projet prend sa place dans la liste.</li>
+    <li><span class="ui">+ Nouveau</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) : la liste des affaires pas encore sur le site s'ouvre.</li>
+    <li>Cherchez l'affaire et cliquez dessus : la fiche est <strong>préremplie</strong>.</li>
+    <li>Ajoutez photos et texte, puis <span class="ui">Publier sur le site</span>.</li>
   </ol>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/jasp-nouveau.gif"><img src="medias/jasp-nouveau.gif" alt="Animation : clic sur Nouveau, recherche « ilot », choix de l'affaire Ilot Capstone Nantes, la fiche préremplie s'ouvre puis est publiée." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Choisir l'affaire, relire la fiche préremplie, publier.</figcaption>
   </figure>
-  <p>Pour un projet qui n'a <strong>pas d'affaire</strong> (rare), cliquez sur <span class="ui">Créer un projet sans affaire</span> en bas de la liste : la fiche est vide et reste en tête de liste jusqu'à sa publication.</p>
-  <div class="encadre encadre--astuce"><div><p>Un nouveau projet peut être publié <strong>masqué</strong> : décochez <span class="ui">Visible sur le site</span> avant de publier, il sera enregistré mais invisible du public, le temps de le compléter.</p></div></div>
+  <p>Sans affaire : <span class="ui">Créer un projet sans affaire</span>, en bas de la liste. Pour préparer un projet sans le montrer, décochez <span class="ui">Visible sur le site</span> avant de publier.</p>
 
-  <h3 id="jasp-masquer">Masquer ou remontrer un projet</h3>
-  <p>L'interrupteur <span class="ui">Visible sur le site</span>, en haut de la fiche, puis <span class="ui">Enregistrer sur le site</span>. Un projet masqué n'est pas supprimé : il garde ses textes et ses photos, et on peut le remontrer à tout moment. Pour le voir tel qu'il serait en ligne, utilisez <span class="ui">Aperçu</span> (il faut être connecté à l'espace admin dans le navigateur).</p>
-
-  <h3 id="jasp-ordre">Choisir l'ordre des projets sur le site</h3>
-  <p class="resume">La page Projets du site montre les projets dans l'ordre de la liste de JASP (triée par « Ordre du site »). Le numéro à gauche de chaque ligne est sa place.</p>
+  <h3 id="jasp-ordre">L'ordre des projets</h3>
   <ol class="etapes">
-    <li>Vérifiez que la liste est triée par <span class="ui">Ordre du site</span> (menu « Filtrer et trier »).</li>
-    <li><strong>Glissez</strong> une ligne à sa nouvelle place. Une barre bleue apparaît en bas : « 1 déplacement ».</li>
-    <li>Cliquez sur <span class="ui">Enregistrer l'ordre</span>. C'est seulement à ce moment que le site change.</li>
+    <li>Tri <span class="ui">Ordre du site</span> (icône à droite des filtres).</li>
+    <li>Glissez la ligne à sa place.</li>
+    <li><span class="ui">Enregistrer l'ordre</span>. Le site ne change qu'à ce moment.</li>
   </ol>
   <figure class="anime etroit">
     <a class="ecran agrandir" href="medias/jasp-ordre.gif"><img src="medias/jasp-ordre.gif" alt="Animation : tri par Ordre du site, la ligne Vélodrome Loudéac est glissée en première position, puis clic sur Enregistrer l'ordre." loading="lazy" width="512" height="640" /></a>
-    <figcaption>Glisser le Vélodrome en tête, puis « Enregistrer l'ordre ».</figcaption>
   </figure>
-  <p>Autres façons de déplacer la ligne sélectionnée :</p>
-  <ul>
-    <li><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> : une place plus haut ou plus bas ; <kbd>Alt</kbd>+<kbd>Début</kbd> / <kbd>Alt</kbd>+<kbd>Fin</kbd> : tout en haut ou tout en bas.</li>
-    <li><strong>Clic droit</strong> : Monter, Descendre, Placer en premier, Placer en dernier, <span class="ui">Placer à une position…</span> (pour taper directement un numéro).</li>
-    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> annule le dernier déplacement ; <span class="ui">Tout annuler</span> les annule tous.</li>
-  </ul>
+  <p>Aussi : <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, clic droit (<em>Placer en premier</em>, <em>à une position…</em>), <kbd>Ctrl</kbd>+<kbd>Z</kbd> pour annuler un déplacement.</p>
 
-  <h3 id="jasp-accueil">Le diaporama de la page d'accueil</h3>
-  <p class="resume">Menu <strong>Accueil</strong> (la maison). Ce sont les grandes photos qui défilent en haut de l'accueil du site : jusqu'à <strong>12 projets</strong>.</p>
-  <ul>
-    <li><span class="ui">+ Ajouter un projet</span> : cherchez un projet en ligne et cliquez dessus.</li>
-    <li><strong>Glissez</strong> les lignes pour changer l'ordre (ou <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>).</li>
-    <li>À droite : le <strong>titre affiché sur la photo</strong> et le <strong>choix de la photo</strong> parmi celles de la fiche (ou <span class="ui">Parcourir…</span>), avec un aperçu.</li>
-    <li>La croix d'une ligne la retire du diaporama (le projet reste sur le site).</li>
-    <li><span class="ui">Diaporama affiché sur l'accueil</span> : montrer ou cacher tout le diaporama.</li>
-  </ul>
-  <p>Rien ne change sur le site avant <span class="ui">Enregistrer sur le site</span> (<kbd>Ctrl</kbd>+<kbd>S</kbd>). <span class="ui">Voir l'accueil</span> ouvre la page publique.</p>
+  <h3 id="jasp-accueil">Le diaporama de l'accueil</h3>
+  <p>Menu <strong>Accueil</strong> (la maison) : jusqu'à 12 projets. <span class="ui">+ Ajouter un projet</span>, glisser pour l'ordre, à droite le titre et la photo, la croix pour retirer. Puis <span class="ui">Enregistrer sur le site</span>.</p>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/jasp-accueil.gif"><img src="medias/jasp-accueil.gif" alt="Animation : rubrique Accueil, ajout du projet Climax Angers, déplacement de la diapositive en deuxième position, choix d'une autre photo, puis enregistrement." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Ajouter Climax au diaporama, le placer en 2<sup>e</sup>, choisir sa photo, enregistrer.</figcaption>
-  </figure>
-  <div class="encadre encadre--info"><div><p>La photo d'une diapositive est une <strong>copie</strong> : modifier ensuite les photos de la fiche ne change pas l'accueil. Le même diaporama se règle aussi dans l'espace admin (<a href="#admin-accueil">page d'accueil</a>) : les deux outils montrent toujours la même chose.</p></div></div>
-
-  <h3 id="jasp-rapprochement">Le rapprochement : relier les anciens projets à leur affaire</h3>
-  <p>Les projets repris de l'ancien site ne savaient pas à quelle affaire ils correspondaient. Les relier permet à JASP de proposer les partenaires, les photos du NAS, la mission, le coût… Cela se fait <strong>une fois pour toutes</strong> par projet.</p>
-  <ol class="etapes">
-    <li>Menu <strong>Rapprochement</strong> (le maillon de chaîne ; le nombre indique les projets à relier).</li>
-    <li>Pour chaque projet du site, JASP propose une affaire avec un taux de confiance. <span class="ui">Cocher les propositions sûres</span> coche d'un coup celles dont il est certain.</li>
-    <li>Pour une proposition fausse, cherchez la bonne affaire dans le champ <span class="ui">Autre affaire</span>, ou laissez la ligne décochée.</li>
-    <li><span class="ui">Relier les projets cochés</span> enregistre le tout.</li>
-  </ol>
-  <figure class="anime">
-    <a class="ecran agrandir" href="medias/jasp-rapprochement.gif"><img src="medias/jasp-rapprochement.gif" alt="Animation : écran Rapprochement, clic sur « Cocher les propositions sûres » puis sur « Relier les projets cochés »." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Cocher les propositions sûres, puis relier.</figcaption>
   </figure>
 
-  <h3 id="jasp-plusieurs">Travailler à plusieurs</h3>
-  <p class="resume">Plusieurs personnes peuvent travailler en même temps, dans JASP sur différents postes et dans l'espace admin. <strong>Personne n'écrase le travail d'un autre sans le savoir.</strong></p>
-  <figure class="schema">
-    <svg viewBox="0 0 900 300" role="img" aria-labelledby="s3-titre s3-desc">
-      <title id="s3-titre">Plusieurs postes reliés au même site</title>
-      <desc id="s3-desc">Deux postes JASP et l'espace admin enregistrent sur le site ; le site prévient aussitôt tous les autres, qui se mettent à jour seuls.</desc>
-      <defs>
-        <marker id="s3-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0069a3"/></marker>
-        <marker id="s3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f8a4c"/></marker>
-      </defs>
-      <rect x="20" y="20" width="210" height="80" rx="14" fill="#eef7fd" stroke="#0069a3" stroke-width="2"/>
-      <text x="125" y="55" text-anchor="middle" font-size="16" font-weight="700" fill="#0069a3">JASP · poste A</text>
-      <text x="125" y="78" text-anchor="middle" font-size="13" fill="#33414e">publie une fiche</text>
-      <rect x="20" y="200" width="210" height="80" rx="14" fill="#eef7fd" stroke="#0069a3" stroke-width="2"/>
-      <text x="125" y="235" text-anchor="middle" font-size="16" font-weight="700" fill="#0069a3">JASP · poste B</text>
-      <text x="125" y="258" text-anchor="middle" font-size="13" fill="#33414e">voit le changement</text>
-      <rect x="360" y="105" width="180" height="90" rx="16" fill="#fff" stroke="#0b3a5c" stroke-width="2.5"/>
-      <text x="450" y="145" text-anchor="middle" font-size="17" font-weight="800" fill="#0b3a5c">Le site web</text>
-      <text x="450" y="168" text-anchor="middle" font-size="13" fill="#33414e">prévient tout le monde</text>
-      <rect x="670" y="110" width="210" height="80" rx="14" fill="#f1edfb" stroke="#6b4fbb" stroke-width="2"/>
-      <text x="775" y="145" text-anchor="middle" font-size="16" font-weight="700" fill="#6b4fbb">Espace admin</text>
-      <text x="775" y="168" text-anchor="middle" font-size="13" fill="#33414e">dans un navigateur</text>
-      <path d="M232 70 C 300 70, 320 110, 360 128" fill="none" stroke="#0069a3" stroke-width="3" marker-end="url(#s3-f)"/>
-      <text x="282" y="62" font-size="13" font-weight="700" fill="#0069a3">1 · enregistre</text>
-      <path d="M360 172 C 320 192, 300 238, 234 240" fill="none" stroke="#1f8a4c" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#s3-g)"/>
-      <text x="252" y="292" font-size="13" font-weight="700" fill="#1f8a4c">2 · mise à jour automatique</text>
-      <path d="M542 150 L 666 150" fill="none" stroke="#1f8a4c" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#s3-g)"/>
-      <text x="604" y="138" text-anchor="middle" font-size="12.5" fill="#1f8a4c">à l'ouverture</text>
-    </svg>
-    <figcaption>Dans JASP, ce que les autres enregistrent apparaît tout seul, sans rien actualiser (témoin du globe vert, « Site web · en direct »). <kbd>F5</kbd> force une relecture complète, base de gestion comprise.</figcaption>
-  </figure>
-  <h4>Et si deux personnes modifient le même projet ?</h4>
-  <p>Si quelqu'un publie une fiche que vous êtes en train de modifier, JASP vous arrête avant d'enregistrer et vous laisse choisir :</p>
-  <ul>
-    <li><span class="ui">Garder ma version</span> : votre enregistrement remplacera la version du site.</li>
-    <li><span class="ui">Prendre la version du site</span> : vos modifications non enregistrées sont abandonnées.</li>
-  </ul>
-  <p>Même principe pour l'ordre des projets (vos déplacements sont rejoués sur le nouvel ordre) et pour le diaporama de l'accueil.</p>
-
-  <h3 id="jasp-confort">Clair, sombre et raccourcis</h3>
-  <p>La <strong>lune</strong> (ou le soleil) en bas du menu passe JASP en affichage sombre ou clair. Le choix est propre à chaque poste.</p>
-  <figure>
-    <a class="ecran agrandir" href="medias/jasp-sombre.webp"><img src="medias/jasp-sombre.webp" alt="JASP en affichage sombre." loading="lazy" width="1280" height="800" /></a>
-    <figcaption>JASP en affichage sombre.</figcaption>
-  </figure>
-  <p>Les raccourcis clavier sont réunis dans <a href="#aide-raccourcis">Tous les raccourcis</a>.</p>
   <a class="retour-haut" href="#contenu">↑ Haut de page</a>
 </section>
 
 <!-- ===================================================================== -->
 <section class="partie partie--admin" id="admin" aria-labelledby="t-admin">
-  <div class="partie__titre"><span class="numero">3</span><h2 id="t-admin">L'espace admin du site</h2></div>
-  <p class="partie__chapeau">Dans le navigateur, pour l'équipe, les pages, l'accueil, le contact, l'apparence et les comptes.</p>
+  <div class="partie__titre"><span class="numero">3</span><h2 id="t-admin">L'espace admin</h2></div>
+  <p class="partie__chapeau">Aller sur <strong>https://poc.ouest-structures.com/admin</strong>.</p>
 
-  <div class="encadre encadre--info"><div><p>Adresse : celle du site suivie de <strong>/admin</strong> (par exemple <em>https://www.ouest-structures.com/admin</em>). Ajoutez-la à vos favoris. Les captures de ce guide viennent d'une copie d'essai du site : noms et adresses peuvent différer des vôtres.</p></div></div>
-
-  <h3 id="admin-acces">Obtenir son accès</h3>
-  <p>Chaque administrateur a son <strong>propre compte</strong>, à son adresse e-mail. C'est le <strong>super admin</strong> (le responsable du site) qui ajoute les comptes. Il a deux façons de le faire :</p>
+  <h3 id="admin-acces">Se connecter</h3>
+  <ol class="etapes">
+    <li>Saisissez votre adresse e-mail et votre mot de passe, puis <span class="ui">Se connecter</span>.</li>
+  </ol>
+  <figure class="anime">
+    <a class="ecran agrandir" href="medias/admin-connexion.gif"><img src="medias/admin-connexion.gif" alt="Animation : saisie de l'adresse e-mail et du mot de passe sur la page Connexion, puis clic sur Se connecter et arrivée dans l'espace admin." loading="lazy" width="896" height="560" /></a>
+  </figure>
+  <h4>La première fois</h4>
   <figure class="schema">
     <svg viewBox="0 0 900 380" role="img" aria-labelledby="s4-titre s4-desc">
-      <title id="s4-titre">Les deux façons d'obtenir son accès</title>
-      <desc id="s4-desc">Le super admin ajoute l'adresse. Par e-mail : la personne clique sur « Mot de passe oublié ou première connexion ? », reçoit un code à 8 chiffres et choisit son mot de passe. Par mot de passe provisoire : le super admin le transmet, la personne se connecte avec et doit aussitôt en choisir un autre. Ensuite : connexion normale.</desc>
+      <title id="s4-titre">Première connexion</title>
+      <desc id="s4-desc">Si vous avez reçu une invitation par e-mail : cliquez sur « Mot de passe oublié ou première connexion ? », saisissez votre adresse, recevez un code à 8 chiffres et choisissez votre mot de passe. Si on vous a donné un mot de passe provisoire : connectez-vous avec, puis choisissez le vôtre sur l'écran qui s'ouvre. Ensuite : adresse et mot de passe.</desc>
       <defs><marker id="s4-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b4fbb"/></marker></defs>
       <rect x="270" y="10" width="360" height="62" rx="14" fill="#6b4fbb"/>
-      <text x="450" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Le super admin ajoute votre adresse</text>
-      <text x="450" y="58" text-anchor="middle" font-size="13" fill="#e9e3fa">menu Administrateurs</text>
+      <text x="450" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Ouvrez l'adresse du site + /admin</text>
+      <text x="450" y="58" text-anchor="middle" font-size="13" fill="#e9e3fa">puis, selon ce que vous avez reçu :</text>
       <g text-anchor="middle">
         <rect x="30" y="112" width="360" height="62" rx="14" fill="#f1edfb" stroke="#6b4fbb" stroke-width="2"/>
-        <text x="210" y="139" font-size="15" font-weight="700" fill="#17212b">« Par e-mail »</text>
-        <text x="210" y="160" font-size="13" fill="#33414e">vous recevez une invitation</text>
+        <text x="210" y="139" font-size="15" font-weight="700" fill="#17212b">Une invitation par e-mail</text>
+        <text x="210" y="160" font-size="13" fill="#33414e">vous n'avez pas encore de mot de passe</text>
         <rect x="510" y="112" width="360" height="62" rx="14" fill="#f1edfb" stroke="#6b4fbb" stroke-width="2"/>
-        <text x="690" y="139" font-size="15" font-weight="700" fill="#17212b">« Mot de passe provisoire »</text>
-        <text x="690" y="160" font-size="13" fill="#33414e">le super admin vous le donne de vive voix</text>
+        <text x="690" y="139" font-size="15" font-weight="700" fill="#17212b">Un mot de passe provisoire</text>
+        <text x="690" y="160" font-size="13" fill="#33414e">donné de vive voix</text>
         <rect x="30" y="206" width="360" height="86" rx="14" fill="#fff" stroke="#9aa8b5" stroke-width="1.5"/>
         <text x="210" y="232" font-size="13.5" fill="#33414e">« Mot de passe oublié ou première connexion ? »</text>
-        <text x="210" y="254" font-size="13.5" fill="#33414e">→ code à 8 chiffres reçu par e-mail</text>
-        <text x="210" y="276" font-size="13.5" fill="#33414e">→ vous choisissez votre mot de passe</text>
+        <text x="210" y="254" font-size="13.5" fill="#33414e">→ saisissez le code à 8 chiffres reçu</text>
+        <text x="210" y="276" font-size="13.5" fill="#33414e">→ choisissez votre mot de passe</text>
         <rect x="510" y="206" width="360" height="86" rx="14" fill="#fff" stroke="#9aa8b5" stroke-width="1.5"/>
-        <text x="690" y="232" font-size="13.5" fill="#33414e">1<tspan dy="-5" font-size="10">re</tspan><tspan dy="5"> connexion avec le provisoire</tspan></text>
-        <text x="690" y="254" font-size="13.5" fill="#33414e">→ l'écran « Choisir votre mot de passe »</text>
-        <text x="690" y="276" font-size="13.5" fill="#33414e">s'impose : vous choisissez le vôtre</text>
+        <text x="690" y="232" font-size="13.5" fill="#33414e">Connectez-vous avec</text>
+        <text x="690" y="254" font-size="13.5" fill="#33414e">→ l'écran « Choisir votre mot de passe » s'ouvre</text>
+        <text x="690" y="276" font-size="13.5" fill="#33414e">→ choisissez le vôtre</text>
         <rect x="250" y="318" width="400" height="54" rx="27" fill="#e6f5ec" stroke="#1f8a4c" stroke-width="2"/>
         <text x="450" y="350" font-size="15" font-weight="700" fill="#1f8a4c">Ensuite : adresse + mot de passe, c'est tout</text>
       </g>
@@ -562,331 +332,168 @@
         <path d="M210 294 C 220 312, 260 330, 248 340"/><path d="M690 294 C 680 312, 640 330, 652 340"/>
       </g>
     </svg>
-    <figcaption>Dans les deux cas, <strong>vous seul connaissez votre mot de passe définitif</strong> : même le super admin ne le voit jamais.</figcaption>
+    <figcaption>Mot de passe : 12 caractères au moins (une phrase facile à retenir convient). Le code reçu par e-mail vaut 15 minutes et 5 essais. Vous restez connecté 8 heures.</figcaption>
   </figure>
-
-  <h3 id="admin-connexion">Se connecter</h3>
-  <ol class="etapes">
-    <li>Ouvrez l'adresse de l'espace admin.</li>
-    <li>Saisissez votre <strong>adresse e-mail</strong> et votre <strong>mot de passe</strong>.</li>
-    <li>Cliquez sur <span class="ui">Se connecter</span>. Vous restez connecté 8 heures.</li>
-  </ol>
-  <figure class="anime">
-    <a class="ecran agrandir" href="medias/admin-connexion.gif"><img src="medias/admin-connexion.gif" alt="Animation : saisie de l'adresse e-mail et du mot de passe sur la page Connexion, puis clic sur Se connecter et arrivée dans l'espace admin." loading="lazy" width="896" height="560" /></a>
-    <figcaption>La page de connexion.</figcaption>
-  </figure>
-  <h4>Première connexion par e-mail, ou mot de passe oublié</h4>
-  <ol class="etapes">
-    <li>Sur la page de connexion, cliquez sur <span class="ui">Mot de passe oublié ou première connexion ?</span></li>
-    <li>Saisissez votre adresse e-mail et cliquez sur <span class="ui">Envoyer le code</span>.</li>
-    <li>Ouvrez l'e-mail reçu : il contient un <strong>code à 8 chiffres</strong>, valable <strong>15 minutes</strong>.</li>
-    <li>Saisissez ce code et choisissez votre mot de passe (au moins 12 caractères : une phrase facile à retenir convient très bien).</li>
-  </ol>
-  <figure class="etroit">
-    <a class="ecran agrandir" href="medias/admin-oubli.webp"><img src="medias/admin-oubli.webp" alt="Page « Définir le mot de passe », étape 1 sur 2 : champ adresse e-mail et bouton Envoyer le code." loading="lazy" width="1280" height="800" /></a>
-    <figcaption>Étape 1 : demander le code.</figcaption>
-  </figure>
-  <div class="encadre encadre--attention"><div><ul>
-    <li>Pas d'e-mail ? Regardez dans les <strong>indésirables</strong>, et vérifiez l'adresse saisie. Par sécurité, le site ne dit jamais si une adresse a un compte ou non.</li>
-    <li>Le code s'utilise une seule fois, avec <strong>5 essais</strong> au plus. Après, demandez-en un nouveau.</li>
-    <li>Trop de tentatives d'affilée bloquent quelques minutes : patientez un quart d'heure.</li>
-  </ul></div></div>
-  <h4>Première connexion avec un mot de passe provisoire</h4>
-  <p>Connectez-vous normalement avec le mot de passe que le super admin vous a donné. L'écran <strong>Choisir votre mot de passe</strong> s'affiche alors à la place de l'espace admin : saisissez deux fois votre nouveau mot de passe (différent du provisoire) et cliquez sur <span class="ui">Enregistrer et continuer</span>.</p>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/admin-provisoire.gif"><img src="medias/admin-provisoire.gif" alt="Animation : connexion avec un mot de passe provisoire, l'écran Choisir votre mot de passe apparaît, saisie du nouveau mot de passe deux fois, puis Enregistrer et continuer." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Le provisoire ne sert qu'une fois : il faut choisir le sien pour continuer.</figcaption>
+    <figcaption>Avec un mot de passe provisoire : choisissez le vôtre, deux fois, puis <span class="ui">Enregistrer et continuer</span>.</figcaption>
   </figure>
+  <p><strong>Mot de passe oublié</strong> : même lien <span class="ui">Mot de passe oublié ou première connexion ?</span> sur la page de connexion. Pour le changer, menu du compte (votre nom, en bas à gauche) → <span class="ui">Mot de passe</span>.</p>
 
   <h3 id="admin-menu">Le menu</h3>
   <figure>
     <div class="ecran annotee">
       <img src="medias/admin-equipe.webp" alt="L'espace admin ouvert sur la page Équipe, avec le menu à gauche." width="1280" height="800" />
       <span class="repere" style="left:18.4%;top:26.25%">1</span>
-      <span class="repere" style="left:18.4%;top:51.25%">2</span>
+      <span class="repere" style="left:18.4%;top:48.75%">2</span>
       <span class="repere" style="left:19.1%;top:93.5%">3</span>
-      <span class="repere" style="left:58.6%;top:20.75%">4</span>
-      <span class="repere" style="left:96.2%;top:17.5%">5</span>
-      <span class="repere" style="left:61.7%;top:29%">6</span>
-      <span class="repere" style="left:25.6%;top:55.1%">7</span>
-      <span class="repere" style="left:66%;top:37.5%">8</span>
-      <span class="repere" style="left:93.75%;top:39.9%">9</span>
+      <span class="repere" style="left:96.2%;top:17.5%">4</span>
+      <span class="repere" style="left:25.6%;top:55.1%">5</span>
     </div>
     <ol class="legende">
-      <li><strong>Contenus</strong> : Accueil, Équipe, Projets, Pages, Contact.</li>
-      <li><strong>Réglages</strong> : Apparence, et Administrateurs (super admin seulement).</li>
-      <li><strong>Votre compte</strong> : Voir le site, Mot de passe, Se déconnecter.</li>
-      <li><strong>Recherche</strong> dans la page.</li>
-      <li><strong>Ajouter</strong> (une vignette, un projet, une page…).</li>
-      <li><strong>Sections</strong> de la page Équipe, en onglets.</li>
-      <li><strong>Poignée</strong> : glisser pour changer l'ordre.</li>
-      <li><strong>Actions</strong> : monter, descendre, modifier, supprimer.</li>
-      <li><strong>Disposition</strong> : nombre de vignettes par ligne.</li>
+      <li><strong>Pages du site</strong> : Accueil, Équipe, Projets, Pages, Contact.</li>
+      <li><strong>Apparence</strong> du site.</li>
+      <li><strong>Votre compte</strong> : voir le site, mot de passe, déconnexion.</li>
+      <li><strong>Ajouter</strong> un élément.</li>
+      <li><strong>Poignée</strong> : glisser pour réordonner.</li>
     </ol>
   </figure>
-  <div class="encadre encadre--astuce"><div><p>Partout dans l'espace admin, le petit lien à côté du titre (par exemple <em>« sur la page Équipe ↗ »</em>) ouvre la page publique correspondante dans un nouvel onglet.</p></div></div>
 
-  <h3 id="admin-equipe">La page Équipe</h3>
-  <p class="resume">Les vignettes (photo, nom, fonctions, parcours) de la page Équipe, rangées par <strong>sections</strong> (Associés &amp; responsables, Accueil &amp; administration…).</p>
-  <h4>Ajouter ou modifier une personne</h4>
+  <h3 id="admin-pages">Les pages</h3>
+  <p class="resume">Une page = des <strong>blocs</strong> empilés. L'aperçu au centre est la page exactement telle qu'elle sera publiée.</p>
   <ol class="etapes">
-    <li><span class="ui">+ Ajouter une vignette</span>, ou cliquez sur le nom d'une personne (ou son crayon).</li>
-    <li><strong>Photo</strong> : glissez une image dans le cadre (ou cliquez dedans). Faites glisser la photo pour la cadrer, la molette ou le curseur pour zoomer. JPEG, PNG ou WebP, 5 Mo au plus.</li>
-    <li><strong>Nom</strong>, <strong>Fonctions</strong> (une par ligne, 6 au plus) et <strong>Parcours</strong> (affiché au survol de la photo ; laissé vide, le nom et les fonctions s'affichent directement sur la photo).</li>
-    <li>Choisissez la <strong>section</strong>, puis <span class="ui">Enregistrer</span>.</li>
-  </ol>
-  <figure class="anime">
-    <a class="ecran agrandir" href="medias/admin-equipe.gif"><img src="medias/admin-equipe.gif" alt="Animation : ouverture de la vignette de Léo Birien, ajout d'une fonction, enregistrement, puis déplacement d'une personne avec la flèche Descendre." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Ajouter une fonction à une vignette, enregistrer, puis changer l'ordre.</figcaption>
-  </figure>
-  <h4>Ordre, sections et disposition</h4>
-  <ul>
-    <li><strong>Ordre</strong> : glissez une ligne par sa poignée, ou utilisez les flèches. C'est enregistré tout de suite.</li>
-    <li><span class="ui">Nouvelle section</span> crée un groupe (avec son titre sur le site).</li>
-    <li><strong>Disposition</strong> (à droite) : le nombre de vignettes sur chaque ligne de la page, avec <span class="ui">–</span> et <span class="ui">+</span>. La dernière ligne réglée vaut pour toutes les suivantes. Sur tablette, 2 par ligne au plus ; sur téléphone, 1.</li>
-    <li><span class="ui">Supprimer</span> (corbeille) demande confirmation : la vignette disparaît définitivement.</li>
-  </ul>
-
-  <h3 id="admin-projets">Les projets</h3>
-  <div class="encadre encadre--astuce"><div><p><strong>Pour les fiches projets, préférez JASP</strong> : il préremplit depuis les affaires, donne accès aux photos du NAS et note la qualité. L'espace admin reste pratique pour une correction rapide depuis n'importe quel ordinateur : les deux outils modifient les mêmes fiches.</p></div></div>
-  <ul>
-    <li>La liste se filtre avec la recherche et les boutons <span class="ui">Tous</span>, <span class="ui">En ligne</span>, <span class="ui">Masqués</span>, <span class="ui">En cours</span>.</li>
-    <li><strong>Glisser une ligne</strong> change sa place sur le site, immédiatement (message « … est maintenant en position 1 »). En survolant une ligne : monter, descendre, placer en tête, masquer (ou publier), voir sur le site (ou aperçu), modifier, supprimer. Le badge « Sans position » signale un projet absent des cartes.</li>
-    <li>Cliquez sur un projet pour ouvrir sa fiche : <strong>Informations</strong> (titre, adresse de la page, année, mission, coût, description), <strong>Images</strong> (vignette, en-tête, galerie), <strong>Partenaires</strong>, <strong>Classement</strong> (catégories), <strong>Localisation</strong> et <strong>Publication</strong> (en ligne, en cours, position).</li>
-  </ul>
-  <figure class="anime">
-    <a class="ecran agrandir" href="medias/admin-projets.gif"><img src="medias/admin-projets.gif" alt="Animation : recherche « rennes » dans la liste des projets, filtre En cours, puis ouverture de la fiche du Vélodrome de Loudéac et défilement du formulaire." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Rechercher, filtrer, ouvrir une fiche.</figcaption>
-  </figure>
-  <figure class="anime">
-    <a class="ecran agrandir" href="medias/admin-projets-ordre.gif"><img src="medias/admin-projets-ordre.gif" alt="Animation : la ligne Complexe sportif Château-Gontier est glissée en tête de liste ; un message confirme sa nouvelle position." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Glisser un projet en tête : c'est enregistré aussitôt.</figcaption>
-  </figure>
-  <h4>Catégories et introduction</h4>
-  <p>Le bouton <span class="ui">Catégories et introduction</span> (en haut de la liste) permet de modifier le <strong>texte d'introduction</strong> de la page Projets, et de gérer les listes <strong>Types de projet</strong> et <strong>Matériaux et techniques</strong> : ajouter, renommer (les liens restent valables), supprimer (la catégorie est retirée des projets).</p>
-  <figure>
-    <a class="ecran agrandir" href="medias/admin-categories.webp"><img src="medias/admin-categories.webp" alt="Page Catégories et introduction : texte d'introduction et listes des types de projet et des matériaux." loading="lazy" width="1280" height="800" /></a>
-    <figcaption>Catégories et introduction de la page Projets.</figcaption>
-  </figure>
-
-  <h3 id="admin-pages">Les pages (éditeur par blocs)</h3>
-  <p class="resume">Les pages comme <strong>Compétences</strong> ou <strong>Recrutement</strong> se construisent en empilant des <strong>blocs</strong> : un titre, un texte, une image, des chiffres clés… L'aperçu au centre est exactement la page telle qu'elle sera publiée.</p>
-  <h4>La liste des pages</h4>
-  <p>Menu <strong>Pages</strong> : <span class="ui">+ Nouvelle page</span>, et pour chaque page : monter / descendre (ordre dans le menu du site), masquer, voir sur le site, dupliquer, <strong>ouvrir l'éditeur</strong>, supprimer. Les pages <strong>Accueil</strong> et <strong>Contact</strong> ont leurs propres réglages (bouton <span class="ui">Paramétrer</span>).</p>
-  <h4>Modifier une page</h4>
-  <ol class="etapes">
-    <li>Ouvrez l'éditeur. À gauche, l'onglet <span class="ui">Blocs</span> ; au centre, la page ; à droite, les réglages de ce qui est sélectionné.</li>
-    <li><strong>Ajouter un bloc</strong> : glissez-le sur la page, ou cliquez dessus pour l'ajouter après le bloc sélectionné.</li>
-    <li><strong>Modifier un bloc</strong> : cliquez dessus dans la page, puis changez ses textes et réglages à droite.</li>
-    <li>Vérifiez sur <strong>ordinateur, tablette et mobile</strong> avec les trois icônes en haut.</li>
-    <li><span class="ui">Enregistrer</span>. Tant que ce n'est pas fait, « Modifications non enregistrées » s'affiche en haut.</li>
+    <li>Menu <strong>Pages</strong> : <span class="ui">+ Nouvelle page</span>, ou <em>Ouvrir l'éditeur</em> d'une page.</li>
+    <li>Glissez un bloc de gauche sur la page (ou cliquez dessus). Cliquez sur un bloc pour le régler à droite.</li>
+    <li>Vérifiez sur ordinateur, tablette et mobile (icônes du haut), puis <span class="ui">Enregistrer</span>.</li>
   </ol>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/admin-pages.gif"><img src="medias/admin-pages.gif" alt="Animation : ouverture de la page Compétences dans l'éditeur, sélection d'un texte, ajout d'un bloc Chiffres clés, aperçu mobile puis tablette, onglet Structure, puis Enregistrer." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Ajouter un bloc « Chiffres clés », vérifier sur mobile et tablette, enregistrer.</figcaption>
+    <figcaption>Ajouter un bloc « Chiffres clés », vérifier sur mobile, enregistrer.</figcaption>
   </figure>
-  <div class="tableau"><table>
-    <thead><tr><th>Bloc</th><th>Pour quoi faire</th></tr></thead>
-    <tbody>
-      <tr><td>Titre, Texte, Titre + texte</td><td>Des titres de section et des paragraphes, avec listes et liens.</td></tr>
-      <tr><td>Citation</td><td>Un témoignage, la parole d'un client.</td></tr>
-      <tr><td>Questions / réponses</td><td>Une foire aux questions, réponses repliables.</td></tr>
-      <tr><td>Image, Image + texte, Galerie</td><td>Une photo avec légende, une photo à côté d'un texte, une grille de photos.</td></tr>
-      <tr><td>Vidéo</td><td>Une vidéo YouTube ou Vimeo (collez son lien).</td></tr>
-      <tr><td>Colonnes</td><td>Plusieurs petits textes côte à côte.</td></tr>
-      <tr><td>Chiffres clés</td><td>De grands nombres avec leur libellé (« 30 collaborateurs »).</td></tr>
-      <tr><td>Bandeau d'appel, Bouton</td><td>Une invitation à agir (« Nous contacter »).</td></tr>
-      <tr><td>Projets</td><td>Une sélection de projets du site, en vignettes.</td></tr>
-      <tr><td>Espace</td><td>Un peu d'air entre deux blocs.</td></tr>
-    </tbody>
-  </table></div>
   <ul>
-    <li>L'onglet <span class="ui">Structure</span> liste les blocs de la page : glissez-les pour les réordonner, cliquez pour en sélectionner un.</li>
-    <li>Chaque bloc a aussi une <strong>disposition</strong> : largeur, alignement, fond (gris, bleu…), espace au-dessus.</li>
-    <li>Une image copiée se colle avec <kbd>Ctrl</kbd>+<kbd>V</kbd> dans le bloc sélectionné.</li>
-    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> annule, <kbd>Ctrl</kbd>+<kbd>Y</kbd> rétablit.</li>
-    <li>Dans les textes : <code>**gras**</code>, <code>*italique*</code>, <code>[texte du lien](https://…)</code>, et un tiret en début de ligne pour une liste.</li>
+    <li><strong>Blocs</strong> : titre, texte, citation, questions / réponses, image, image + texte, galerie, vidéo YouTube ou Vimeo, colonnes, chiffres clés, bandeau d'appel, bouton, sélection de projets, espace.</li>
+    <li><strong>Disposition</strong> d'un bloc : largeur, alignement, fond, espace au-dessus. L'onglet <span class="ui">Structure</span> réordonne les blocs.</li>
+    <li><strong>Réglages de la page</strong> (aucun bloc sélectionné) : titre, adresse, <em>En ligne</em> ou brouillon, <em>Afficher dans le menu</em>.</li>
+    <li>Dans les textes : <code>**gras**</code>, <code>*italique*</code>, <code>[lien](https://…)</code>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</li>
+    <li>Dans la liste des pages : ordre du menu, masquer, dupliquer, supprimer.</li>
   </ul>
-  <h4>Réglages de la page</h4>
-  <p>Sans bloc sélectionné, le panneau de droite montre les <strong>réglages de la page</strong> : titre, adresse (lettres minuscules, chiffres et tirets), <strong>En ligne</strong> (décoché : brouillon visible seulement dans l'espace admin), <strong>Afficher dans le menu</strong> et son libellé, et le style du bandeau de titre (simple ou avec photo).</p>
-  <div class="duo">
-    <figure><a class="ecran agrandir" href="medias/admin-page-bloc.webp"><img src="medias/admin-page-bloc.webp" alt="Bloc Chiffres clés sélectionné : réglages des chiffres et libellés à droite." loading="lazy" width="1280" height="800" /></a><figcaption>Un bloc sélectionné et ses réglages.</figcaption></figure>
-    <figure><a class="ecran agrandir" href="medias/admin-page-structure.webp"><img src="medias/admin-page-structure.webp" alt="Onglet Structure de l'éditeur : la liste des blocs de la page." loading="lazy" width="1280" height="800" /></a><figcaption>L'onglet Structure.</figcaption></figure>
-  </div>
 
-  <h3 id="admin-accueil">La page d'accueil</h3>
-  <p>Menu <strong>Accueil</strong>. La page se règle <strong>par sections</strong>, à gauche ; l'aperçu à droite se met à jour à chaque changement.</p>
+  <h3 id="admin-accueil">Accueil et Contact</h3>
+  <p>Ces deux pages se règlent <strong>par sections</strong>, avec un aperçu en direct. L'interrupteur d'une section l'affiche ou la masque ; la flèche la déplie.</p>
   <ul>
-    <li><strong>Référencement</strong> : le titre de l'onglet du navigateur et le texte proposé à Google.</li>
-    <li><strong>Diaporama</strong> : les grandes photos du haut (le même que dans <a href="#jasp-accueil">JASP</a>).</li>
-    <li><strong>Présentation</strong>, <strong>Actualités et presse</strong>, <strong>Projets récents</strong>, <strong>Carte des projets</strong>, <strong>En quelques mots</strong>.</li>
-    <li>L'interrupteur de chaque section l'affiche ou la cache sur le site ; la flèche la déplie.</li>
+    <li><strong>Accueil</strong> : référencement, diaporama (le même que dans JASP), présentation, actualités, projets récents, carte, « En quelques mots ».</li>
+    <li><strong>Contact</strong> : textes, adresse qui reçoit les messages, agences (aussi affichées dans le pied de page de tout le site).</li>
   </ul>
-  <p>En haut : les icônes ordinateur / tablette / mobile, <span class="ui">Annuler</span>, <span class="ui">Voir la page</span> et <span class="ui">Enregistrer</span>.</p>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/admin-accueil.gif"><img src="medias/admin-accueil.gif" alt="Animation : réglages de la page d'accueil, ouverture de la section Présentation, puis la section Actualités et presse est masquée puis réaffichée, l'aperçu suit." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Déplier une section ; masquer une section et voir l'aperçu changer.</figcaption>
+    <figcaption>Déplier une section, en masquer une : l'aperçu suit.</figcaption>
   </figure>
 
-  <h3 id="admin-contact">La page Contact</h3>
-  <p>Menu <strong>Contact</strong>, même principe que l'accueil :</p>
-  <ul>
-    <li><strong>Page</strong> : titre, texte d'introduction, message affiché après l'envoi du formulaire.</li>
-    <li><strong>Réception des messages</strong> : l'adresse qui reçoit les messages du formulaire.</li>
-    <li><strong>Agences</strong> : adresses et téléphones. Elles s'affichent aussi dans le <strong>pied de page de tout le site</strong>.</li>
-  </ul>
-  <figure>
-    <a class="ecran agrandir" href="medias/admin-contact.webp"><img src="medias/admin-contact.webp" alt="Réglages de la page Contact avec l'aperçu du formulaire." loading="lazy" width="1280" height="800" /></a>
-    <figcaption>Réglages de la page Contact.</figcaption>
+  <h3 id="admin-equipe">L'équipe</h3>
+  <p>Menu <strong>Équipe</strong> : <span class="ui">+ Ajouter une vignette</span> ou cliquez sur un nom. Photo (glisser pour cadrer, 5 Mo au plus), nom, fonctions (une par ligne), parcours, section. Glissez les lignes pour l'ordre ; <strong>Disposition</strong> règle le nombre de vignettes par ligne.</p>
+  <figure class="anime">
+    <a class="ecran agrandir" href="medias/admin-equipe.gif"><img src="medias/admin-equipe.gif" alt="Animation : ouverture de la vignette de Léo Birien, ajout d'une fonction, enregistrement, puis déplacement d'une personne avec la flèche Descendre." loading="lazy" width="896" height="560" /></a>
   </figure>
 
-  <h3 id="admin-apparence">L'apparence du site</h3>
-  <p>Menu <strong>Apparence</strong> : couleurs, polices, tailles, arrondis, ombres, animations, largeurs, logos de l'en-tête et du pied de page, icône de l'onglet. L'aperçu montre une vraie page du site (choix de la page dans la barre du haut).</p>
-  <ul>
-    <li>Une couleur se choisit avec la pastille (nuancier) ou en tapant son code (<code>#0086cb</code>).</li>
-    <li>La flèche courbe <span class="ui">Annuler</span> revient en arrière ; rien n'est en ligne avant <span class="ui">Enregistrer</span>.</li>
-  </ul>
+  <h3 id="admin-projets">Les projets</h3>
+  <p>Pour le contenu des fiches, <strong>préférez JASP</strong>. Ici : glisser une ligne pour changer sa place (enregistré aussitôt), et <span class="ui">Catégories et introduction</span> pour gérer la liste des catégories et le texte d'introduction de la page Projets.</p>
+  <figure class="anime">
+    <a class="ecran agrandir" href="medias/admin-projets-ordre.gif"><img src="medias/admin-projets-ordre.gif" alt="Animation : la ligne Complexe sportif Château-Gontier est glissée en tête de liste ; un message confirme sa nouvelle position." loading="lazy" width="896" height="560" /></a>
+  </figure>
+
+  <h3 id="admin-apparence">L'apparence</h3>
+  <p>Menu <strong>Apparence</strong> : couleurs, polices, arrondis, logos… pour <strong>tout le site</strong> d'un coup. Essayez dans l'aperçu ; rien n'est en ligne avant <span class="ui">Enregistrer</span>.</p>
   <figure class="anime">
     <a class="ecran agrandir" href="medias/admin-apparence.gif"><img src="medias/admin-apparence.gif" alt="Animation : la couleur d'accent est changée en vert, l'aperçu de l'accueil devient vert, puis la modification est annulée." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Essayer une couleur d'accent, puis annuler.</figcaption>
   </figure>
-  <div class="encadre encadre--attention"><div><p>L'apparence change <strong>tout le site</strong> d'un coup. Gardez des couleurs bien contrastées (texte lisible sur le fond) et vérifiez l'aperçu sur mobile avant d'enregistrer.</p></div></div>
 
-  <h3 id="admin-comptes">Les administrateurs <span class="pastille-outil pastille-outil--admin">super admin</span></h3>
-  <p>Ce menu n'apparaît que pour le <strong>super admin</strong>. Un administrateur gère les contenus du site, mais pas les comptes.</p>
-  <h4>Ajouter un administrateur</h4>
-  <ol class="etapes">
-    <li>Saisissez son <strong>adresse e-mail</strong> dans <span class="ui">Ajouter un administrateur</span>.</li>
-    <li>Choisissez le <strong>premier accès</strong> :
-      <ul>
-        <li><span class="ui">Par e-mail</span> : il reçoit une invitation et définit son mot de passe avec un code envoyé à son adresse.</li>
-        <li><span class="ui">Mot de passe provisoire</span> : vous choisissez un mot de passe (12 caractères au moins) et le lui transmettez vous-même ; aucun e-mail n'est envoyé. Il devra le remplacer à sa première connexion.</li>
-      </ul>
-    </li>
-    <li>Cliquez sur <span class="ui">Ajouter</span>.</li>
-  </ol>
-  <figure class="anime">
-    <a class="ecran agrandir" href="medias/admin-administrateurs.gif"><img src="medias/admin-administrateurs.gif" alt="Animation : saisie d'une adresse e-mail, choix « Mot de passe provisoire », saisie du mot de passe, puis Ajouter ; le compte apparaît avec le statut Provisoire." loading="lazy" width="896" height="560" /></a>
-    <figcaption>Ajouter un compte avec un mot de passe provisoire : son statut est « Provisoire » jusqu'à sa première connexion.</figcaption>
-  </figure>
-  <ul>
-    <li><strong>Personne</strong> : associe le compte à une personne de la page Équipe, pour afficher son nom et sa photo dans le menu. Sans effet sur les droits.</li>
-    <li><strong>Mot de passe</strong> : « Défini », « Provisoire » ou « En attente » (invitation pas encore utilisée).</li>
-    <li>La corbeille supprime le compte et ferme aussitôt ses sessions.</li>
-  </ul>
-  <div class="encadre encadre--attention"><div><p>Transmettez un mot de passe provisoire <strong>de vive voix ou par un autre canal que l'e-mail</strong>, et jamais par écrit sur un post-it.</p></div></div>
-
-  <h3 id="admin-mot-de-passe">Changer son mot de passe</h3>
-  <p>Menu du compte (votre nom, en bas à gauche) → <span class="ui">Mot de passe</span>. Un code à 8 chiffres est envoyé à votre adresse, puis vous choisissez le nouveau mot de passe. Changer de mot de passe <strong>déconnecte vos autres sessions</strong> (pratique si vous avez oublié de vous déconnecter sur un autre poste).</p>
   <a class="retour-haut" href="#contenu">↑ Haut de page</a>
 </section>
 
 <!-- ===================================================================== -->
 <section class="partie partie--bonus" id="aide" aria-labelledby="t-aide">
-  <div class="partie__titre"><span class="numero">4</span><h2 id="t-aide">Bon à savoir</h2></div>
-  <p class="partie__chapeau">Les réponses rapides : où, comment, et que faire si ça coince.</p>
+  <div class="partie__titre"><span class="numero">4</span><h2 id="t-aide">Aide</h2></div>
 
-  <h3 id="aide-ou">Où se règle chaque chose ?</h3>
+  <h3 id="aide-ecran">L'écran de JASP</h3>
+  <p class="resume">À gauche la <strong>liste</strong>, à droite la <strong>fiche</strong>. Rien ne part sur le site avant le bouton bleu du bas.</p>
+  <figure>
+    <div class="ecran annotee">
+      <img src="medias/jasp-ecran.webp" alt="L'écran principal de JASP : la liste des projets à gauche et la fiche du Complexe sportif de Château-Gontier à droite." width="1280" height="800" />
+      <span class="repere" style="left:4.7%;top:11.6%">1</span>
+      <span class="repere" style="left:37.4%;top:2.6%">2</span>
+      <span class="repere" style="left:35.4%;top:10%">3</span>
+      <span class="repere" style="left:6.6%;top:52.5%">4</span>
+      <span class="repere" style="left:82%;top:28%">5</span>
+      <span class="repere" style="left:75.5%;top:29%">6</span>
+      <span class="repere" style="left:73%;top:37.9%">7</span>
+      <span class="repere" style="left:54%;top:96.25%">8</span>
+      <span class="repere" style="left:4.9%;top:93.5%">9</span>
+    </div>
+    <ol class="legende">
+      <li><strong>Menu</strong> : Projets, Accueil.</li>
+      <li><strong>Nouveau</strong> projet.</li>
+      <li><strong>Recherche</strong> et filtres.</li>
+      <li><strong>Liste</strong> dans l'ordre du site.</li>
+      <li><strong>Visible sur le site</strong> : montrer ou masquer.</li>
+      <li><strong>Présentation</strong> : ce qu'il manque.</li>
+      <li><strong>Onglets</strong> de la fiche.</li>
+      <li><strong>Barre du bas</strong> : changements et publication.</li>
+      <li><strong>Témoins</strong> : point vert = tout va bien.</li>
+    </ol>
+  </figure>
+  <p><strong>Filtres</strong> : <em>Tout</em>, <em>En ligne</em>, <em>À améliorer</em> ; l'icône à droite donne les autres (<em>Masqués</em>, <em>Pas sur le site</em>, <em>Sans affaire</em>, <em>Modifiés</em>) et le tri.</p>
+
+  <h3 id="aide-raccourcis">Raccourcis de JASP</h3>
   <div class="tableau"><table>
-    <thead><tr><th>Sur le site…</th><th>Avec JASP</th><th>Dans l'espace admin</th></tr></thead>
     <tbody>
-      <tr><td>Diaporama de l'accueil</td><td>✔ Accueil (le plus simple)</td><td>✔ Accueil › Diaporama</td></tr>
-      <tr><td>Autres sections de l'accueil</td><td>—</td><td>✔ Accueil</td></tr>
-      <tr><td>Fiches projets (textes, photos…)</td><td>✔ recommandé</td><td>✔ Projets</td></tr>
-      <tr><td>Ordre des projets</td><td>✔ Ordre du site</td><td>✔ Projets (glisser)</td></tr>
-      <tr><td>Montrer / masquer un projet</td><td>✔ Visible sur le site</td><td>✔ Projets</td></tr>
-      <tr><td>Liste des catégories, introduction de la page Projets</td><td>—</td><td>✔ Projets › Catégories et introduction</td></tr>
-      <tr><td>Relier un projet à son affaire</td><td>✔ Rapprochement</td><td>—</td></tr>
-      <tr><td>Page Équipe</td><td>—</td><td>✔ Équipe</td></tr>
-      <tr><td>Compétences, Recrutement, autres pages, menu</td><td>—</td><td>✔ Pages</td></tr>
-      <tr><td>Page Contact, agences, pied de page</td><td>—</td><td>✔ Contact</td></tr>
-      <tr><td>Couleurs, polices, logos</td><td>—</td><td>✔ Apparence</td></tr>
-      <tr><td>Comptes administrateurs</td><td>—</td><td>✔ Administrateurs (super admin)</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Publier</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nouveau projet</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Échap</kbd></td><td>Rechercher / vider la recherche</td></tr>
+      <tr><td><kbd>F5</kbd></td><td>Tout relire</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Monter / descendre (ordre, diaporama)</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Annuler le dernier déplacement</td></tr>
     </tbody>
   </table></div>
 
-  <h3 id="aide-raccourcis">Tous les raccourcis</h3>
-  <div class="tableau"><table>
-    <thead><tr><th>Touches</th><th>Effet</th><th>Où</th></tr></thead>
-    <tbody>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Publier / enregistrer ce qui est à l'écran</td><td>JASP</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nouveau projet</td><td>JASP</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Aller à la recherche</td><td>JASP</td></tr>
-      <tr><td><kbd>Échap</kbd></td><td>Vider la recherche, fermer un menu</td><td>JASP</td></tr>
-      <tr><td><kbd>F5</kbd></td><td>Tout relire (site et base de gestion)</td><td>JASP</td></tr>
-      <tr><td><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Monter / descendre la ligne choisie</td><td>JASP (ordre, diaporama)</td></tr>
-      <tr><td><kbd>Alt</kbd>+<kbd>Début</kbd> / <kbd>Fin</kbd></td><td>Placer en premier / en dernier</td><td>JASP (ordre)</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Annuler le dernier déplacement</td><td>JASP (ordre)</td></tr>
-      <tr><td><kbd>Suppr</kbd></td><td>Retirer la diapositive choisie</td><td>JASP (diaporama)</td></tr>
-      <tr><td><kbd>Entrée</kbd></td><td>Valider le nom d'un partenaire, des coordonnées</td><td>JASP</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Annuler / rétablir</td><td>Éditeur de pages</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Coller une image copiée</td><td>Éditeur de pages</td></tr>
-    </tbody>
-  </table></div>
-
-  <h3 id="aide-faq">Questions et dépannage</h3>
-  <details class="question"><summary>J'ai publié mais je ne vois pas le changement sur le site.</summary><div>
-    <p>Actualisez la page du site (<kbd>F5</kbd>, ou <kbd>Ctrl</kbd>+<kbd>F5</kbd> pour forcer). Vérifiez aussi que le projet est bien <span class="ui">Visible sur le site</span> : un projet masqué n'apparaît pas au public.</p>
+  <h3 id="aide-faq">Dépannage</h3>
+  <details class="question"><summary>Je ne vois pas mon changement sur le site.</summary><div>
+    <p>Actualisez la page du site (<kbd>Ctrl</kbd>+<kbd>F5</kbd>). Vérifiez que le projet est <em>Visible sur le site</em>.</p>
   </div></details>
-  <details class="question"><summary>Le témoin du globe (en bas du menu de JASP) n'est plus vert.</summary><div>
-    <p>JASP a perdu le contact avec le site (réseau, site en maintenance…). Il réessaie tout seul. Vous pouvez continuer à travailler ; <kbd>F5</kbd> relit tout quand la connexion revient. Survolez le globe pour lire le détail.</p>
-  </div></details>
-  <details class="question"><summary>JASP dit que la base de gestion est inaccessible.</summary><div>
-    <p>Vérifiez que vous êtes sur le réseau de l'entreprise (ou le VPN). Les projets déjà sur le site restent modifiables ; ce sont les informations des affaires (partenaires, mission…) qui manquent. Puis <kbd>F5</kbd>.</p>
+  <details class="question"><summary>Un témoin en bas à gauche de JASP n'est plus vert.</summary><div>
+    <p>Globe : le site ne répond plus, JASP réessaie seul. Base : vérifiez le réseau ou le VPN. Puis <kbd>F5</kbd>.</p>
   </div></details>
   <details class="question"><summary>Les photos du NAS ne s'affichent pas.</summary><div>
-    <p>Le lecteur <strong>X:</strong> doit être connecté sur votre PC (ouvrez-le dans l'Explorateur pour vérifier). Si le dossier de l'affaire n'a pas de sous-dossier « photo », il n'y a rien à afficher : <span class="ui">Ouvrir le dossier</span> permet de vérifier.</p>
+    <p>Le lecteur <strong>X:</strong> doit être connecté. <span class="ui">Ouvrir le dossier</span> montre ce qu'il contient.</p>
   </div></details>
-  <details class="question"><summary>JASP refuse d'enregistrer : « clé refusée » ou « non autorisé ».</summary><div>
-    <p>La clé du site a changé. Demandez la nouvelle clé et collez-la dans les <a href="#jasp-installer">réglages</a> (roue dentée).</p>
-  </div></details>
-  <details class="question"><summary>JASP me demande de choisir entre « Garder ma version » et « Prendre la version du site ».</summary><div>
-    <p>Quelqu'un a modifié ce projet pendant que vous travailliez dessus. Voir <a href="#jasp-plusieurs">Travailler à plusieurs</a>. En cas de doute, prenez la version du site, puis refaites votre modification.</p>
-  </div></details>
-  <details class="question"><summary>J'ai fait une erreur dans une fiche déjà publiée.</summary><div>
-    <p>Corrigez-la et publiez à nouveau : la nouvelle version remplace l'ancienne. Avant de publier, <span class="ui">Annuler</span> (barre du bas) remet la fiche comme sur le site.</p>
+  <details class="question"><summary>JASP refuse d'enregistrer.</summary><div>
+    <p>La clé du site a sans doute changé : demandez la nouvelle et collez-la dans les réglages (roue dentée).</p>
   </div></details>
   <details class="question"><summary>Je n'ai pas reçu le code à 8 chiffres.</summary><div>
-    <p>Regardez dans les indésirables, attendez une minute, vérifiez l'adresse. Le code expire au bout de 15 minutes : redemandez-en un. Si votre compte n'existe pas encore, demandez au super admin de l'ajouter.</p>
-  </div></details>
-  <details class="question"><summary>L'espace admin me renvoie à la page de connexion.</summary><div>
-    <p>La session dure 8 heures, et un changement de mot de passe ferme les autres sessions : reconnectez-vous. Vous revenez ensuite sur la page que vous vouliez ouvrir.</p>
-  </div></details>
-  <details class="question"><summary>Une page enregistrée dans l'éditeur est refusée (« modifiée entre-temps »).</summary><div>
-    <p>Quelqu'un a enregistré la même page pendant que vous l'éditiez. Rechargez la page de l'éditeur pour voir sa version, puis refaites vos changements.</p>
+    <p>Regardez dans les indésirables. Le code expire après 15 minutes : redemandez-en un. Pas encore de compte ? Demandez-en un au responsable du site.</p>
   </div></details>
   <details class="question"><summary>Puis-je casser quelque chose ?</summary><div>
-    <p>Difficilement. JASP ne modifie jamais OST-Gestion ni le NAS. Rien n'est en ligne avant l'enregistrement, et les seules actions définitives (supprimer une vignette, une page, un projet, un compte) demandent toujours une confirmation. Masquer est toujours préférable à supprimer.</p>
+    <p>Difficilement : rien n'est en ligne avant d'enregistrer, OST-Gestion et le NAS ne sont jamais modifiés, et toute suppression demande confirmation. Préférez masquer à supprimer.</p>
   </div></details>
 
-  <h3 id="aide-mots">Petit lexique</h3>
+  <h3 id="aide-mots">Lexique</h3>
   <dl class="glossaire">
-    <dt>Affaire</dt><dd>Un dossier de l'entreprise dans OST-Gestion (numéro comme 24-955). JASP s'en sert pour préremplir les fiches.</dd>
-    <dt>Projet</dt><dd>Une réalisation montrée sur le site, avec sa propre page.</dd>
-    <dt>Fiche</dt><dd>Tout ce qui décrit un projet : titre, textes, photos, partenaires, catégories, lieu.</dd>
-    <dt>Publier</dt><dd>Envoyer ses modifications sur le site (bouton bleu, <kbd>Ctrl</kbd>+<kbd>S</kbd>).</dd>
-    <dt>Masqué</dt><dd>Enregistré sur le site mais invisible du public.</dd>
-    <dt>Image principale</dt><dd>La photo marquée d'une étoile : vignette dans la liste et grande photo en tête de la page du projet.</dd>
-    <dt>Rapprochement</dt><dd>Relier un projet du site à son affaire d'OST-Gestion.</dd>
-    <dt>NAS</dt><dd>Le serveur de fichiers de l'entreprise (lecteur X:), où sont rangées les photos des affaires.</dd>
-    <dt>Clé API</dt><dd>Le « passe » qui autorise JASP à écrire sur le site. Secret.</dd>
-    <dt>Bloc</dt><dd>Un élément d'une page de l'éditeur : titre, texte, image, vidéo…</dd>
-    <dt>Super admin</dt><dd>Le responsable du site : seul à gérer les comptes des administrateurs.</dd>
-    <dt>Mot de passe provisoire</dt><dd>Mot de passe donné par le super admin pour la première connexion, à remplacer aussitôt.</dd>
+    <dt>Affaire</dt><dd>Un dossier d'OST-Gestion (24-955…), qui sert à préremplir les projets.</dd>
+    <dt>Projet</dt><dd>Une réalisation montrée sur le site.</dd>
+    <dt>Publier</dt><dd>Envoyer ses modifications sur le site.</dd>
+    <dt>Masqué</dt><dd>Enregistré sur le site, invisible du public.</dd>
+    <dt>Bloc</dt><dd>Un élément d'une page : titre, texte, image…</dd>
   </dl>
+  <p class="pied" style="padding:24px 0 0;text-align:left">Captures faites sur une copie d'essai du site : noms et adresses peuvent différer.</p>
   <a class="retour-haut" href="#contenu">↑ Haut de page</a>
 </section>
 
   </main>
 </div>
 
-<footer class="pied">Guide de l'administrateur du site web Ouest Structures · JASP et espace admin.</footer>
-
 <script>
-  // Sommaire : surligne la section en cours de lecture.
+  // Sommaire : surligne la section en cours de lecture ; se replie après un clic sur petit écran.
   (() => {
     const liens = new Map([...document.querySelectorAll('.sommaire ol ol a')].map((a) => [a.getAttribute('href').slice(1), a]));
-    const titres = [...liens.keys()].map((id) => document.getElementById(id)).filter(Boolean);
     let actif = null;
     const observateur = new IntersectionObserver((entrees) => {
       for (const e of entrees) {
@@ -896,11 +503,11 @@
         actif?.classList.add('actif');
       }
     }, { rootMargin: '0px 0px -70% 0px' });
-    titres.forEach((t) => observateur.observe(t));
-    // Sur petit écran, le sommaire se replie après un clic.
+    [...liens.keys()].map((id) => document.getElementById(id)).filter(Boolean).forEach((t) => observateur.observe(t));
     const sommaire = document.querySelector('.sommaire');
-    if (matchMedia('(max-width: 1000px)').matches) sommaire.open = false;
-    sommaire.addEventListener('click', (e) => { if (e.target.closest('a') && matchMedia('(max-width: 1000px)').matches) sommaire.open = false; });
+    const etroit = () => matchMedia('(max-width: 1000px)').matches;
+    if (etroit()) sommaire.open = false;
+    sommaire.addEventListener('click', (e) => { if (e.target.closest('a') && etroit()) sommaire.open = false; });
   })();
 </script>
 </body>

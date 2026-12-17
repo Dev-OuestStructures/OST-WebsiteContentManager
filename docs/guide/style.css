@@ -61,19 +61,47 @@ a:hover { color: var(--bleu-nuit); }
 .entete {
   background: linear-gradient(135deg, var(--bleu-nuit) 0%, var(--bleu-fonce) 55%, var(--bleu-vif) 100%);
   color: #fff;
-  padding: 56px 24px 64px;
+  padding: 44px 24px 120px;
 }
-.entete__contenu { max-width: 1180px; margin: 0 auto; display: flex; gap: 28px; align-items: center; }
-.entete img { width: 84px; height: 84px; flex: none; filter: drop-shadow(0 6px 16px rgb(0 0 0 / 25%)); }
+.entete__contenu { max-width: 1132px; margin: 0 auto; display: flex; gap: 28px; align-items: center; }
+.entete img { width: 72px; height: 72px; flex: none; filter: drop-shadow(0 6px 16px rgb(0 0 0 / 25%)); }
 .entete h1 { margin: 0 0 6px; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; font-weight: 650; color: #fff; }
 .entete p { margin: 0; max-width: 720px; font-size: 18px; color: rgb(255 255 255 / 88%); }
 .entete .edition { margin-top: 14px; font-size: 14px; color: rgb(255 255 255 / 70%); }
+
+/* ---------- Les deux rôles, en première page ---------- */
+
+.roles { max-width: 1180px; margin: -92px auto 0; padding: 0 24px; position: relative; }
+.roles__grille { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.role {
+  display: flex; flex-direction: column;
+  background: var(--blanc); border-radius: 16px; box-shadow: var(--ombre);
+  padding: 26px 28px 24px; border-top: 6px solid var(--jasp);
+}
+.role--admin { border-top-color: var(--admin); }
+.role__outil { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.role__outil img { width: 40px; height: 40px; }
+.role__outil b { display: block; font-size: 19px; color: var(--encre); line-height: 1.2; }
+.role__outil span { font-size: 14px; color: var(--discret); }
+.role__but { font-size: clamp(21px, 2.4vw, 26px); line-height: 1.25; font-weight: 700; color: var(--jasp); margin: 0 0 14px; }
+.role--admin .role__but { color: var(--admin); }
+.role ul { margin: 0 0 18px; padding-left: 20px; font-size: 16px; }
+.role ul li { margin-bottom: 4px; }
+.role__lien { margin-top: auto; font-weight: 650; text-decoration: none; }
+.role--admin .role__lien { color: var(--admin); }
+.regle {
+  margin: 18px 0 0; padding: 14px 20px; border-radius: 12px;
+  background: var(--encre); color: #fff; font-size: 17px; text-align: center;
+}
+.regle strong { color: #fff; }
+.regle .j { color: #8fd0f3; font-weight: 700; }
+.regle .a { color: #c9b8f5; font-weight: 700; }
 
 /* ---------- Mise en page : sommaire + contenu ---------- */
 
 .page {
   max-width: 1180px;
-  margin: -32px auto 0;
+  margin: 32px auto 0;
   padding: 0 24px 80px;
   display: grid;
   grid-template-columns: var(--sommaire) minmax(0, 1fr);
@@ -292,7 +320,7 @@ dl.glossaire dd { margin: 0; }
 /* ---------- Petits écrans ---------- */
 
 @media (max-width: 1000px) {
-  .page { grid-template-columns: 1fr; margin-top: -24px; }
+  .page { grid-template-columns: 1fr; margin-top: 24px; }
   .sommaire { position: static; max-height: none; padding: 0; }
   .sommaire summary { display: block; cursor: pointer; padding: 14px 18px; font-weight: 650; color: var(--encre); }
   .sommaire nav { padding: 0 18px 16px; }
@@ -301,7 +329,9 @@ dl.glossaire dd { margin: 0; }
 @media (max-width: 700px) {
   body { font-size: 16px; }
   .entete__contenu { flex-direction: column; align-items: flex-start; }
-  .outils, .duo, .legende { grid-template-columns: 1fr; }
+  .outils, .duo, .legende, .roles__grille { grid-template-columns: 1fr; }
+  .entete { padding-bottom: 110px; }
+  .role { padding: 20px; }
   .echelle { grid-template-columns: 1fr; }
   dl.glossaire { grid-template-columns: 1fr; }
   dl.glossaire dd { margin-bottom: 8px; }
@@ -315,6 +345,8 @@ dl.glossaire dd { margin: 0; }
 @media print {
   body { background: #fff; font-size: 12pt; }
   .entete { background: none; color: var(--encre); padding: 0 0 12pt; }
+  .roles { margin: 0; padding: 0; }
+  .role { box-shadow: none; border: 1px solid var(--filet); }
   .entete h1, .entete p { color: var(--encre); }
   .page { display: block; margin: 0; padding: 0; }
   .sommaire, .retour-haut, .lien-evitement { display: none; }
